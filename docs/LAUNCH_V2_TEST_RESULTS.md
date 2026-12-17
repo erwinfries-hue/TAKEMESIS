@@ -4,6 +4,38 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 
 ---
 
+## PKG-10 — Claim Auditor MVP (P1-A)
+
+**Datum:** 2026-12-17
+
+**Umsetzung:**
+- `src/lib/ai/claim-decomposition.ts` (neu) — fünftes KI-Modul, gleiche Fail-safe-Architektur wie die anderen vier (`study-extraction`, `report-synthesis`, `claim-verification`, `report-chat`): liefert bei leerem Input, fehlgeschlagenem AI-Call oder falschem Antwortformat `null`, **nie ein erfundenes Urteil über die Aussage selbst**. Erzwungener Tool-Use, Prompt-Injection-Schutz über das bestehende `untrusted-content.ts`-Muster, Kosten-/Latenz-Instrumentierung über das bestehende `ai-call-metrics.ts` (neuer Wert `"claim_decomposition"`).
+- `src/app/api/claim-audit/route.ts` + `src/lib/ai/claim-decomposition-route-handler.ts` — eigener, bisher nie limitierter Endpunkt sofort mit Tages-Rate-Limit (`CLAIM_AUDITOR_DAILY_LIMIT = 20`/IP), gleiches Muster wie `/api/report-chat` aus PKG-7.
+- Neuer Kill-Switch `CLAIM_AUDITOR_ENABLED` (Default aus) in `src/lib/env/schema.ts`/`docs/.env.example`.
+- `src/components/claim-auditor-form.tsx` (neu, Client-Component) — Texteingabe (kein URL-Import, Abnahmekriterium erfüllt), zeigt bei nicht prüfbarer Aussage einen ehrlichen Hinweis statt eines Urteils, bei einem fehlgeschlagenen/deaktivierten KI-Call einen ehrlichen Fehler mit Fallback-Button auf die normale Fragen-Suche (nie ein toter Endpunkt).
+- Als 4. Tab in `src/components/question-mode-selector.tsx` ergänzt — **zuletzt** in der Tab-Reihenfolge, Standard-Tab bleibt unverändert "Eigene Frage" (per Test abgesichert), erfüllt damit die im Plan geforderte "nicht-verdrängende Einführung" gegen das wirtschaftliche Risiko, die bewährte Frage-Form zu kannibalisieren.
+- Bei prüfbarer Aussage navigiert "Jetzt prüfen" zu `/search?q=<abgeleitete Frage>&claimOriginal=<Original>&claimSubClaim=<je Teilaussage>` — **volle Wiederverwendung** der bestehenden Such-/Klassifikations-/Checkout-Pipeline, keine Parallellogik. `QuestionClarification` trägt diese Felder jetzt durch die Domain-Bestätigung hindurch (gleiches Muster wie das bestehende `doi`-Feld).
+- `Report.originalQuestion` bleibt die eigene Aussage des Nutzers (Report-Überschrift), `Report.interpretedQuestion` (bisher nie befülltes, aber bereits in der UI vorgesehenes Feld — "Interpretierte Forschungsfrage") wird jetzt erstmals mit der abgeleiteten Forschungsfrage befüllt, die auch tatsächlich durchsucht wird. Normaler Frage-Fluss bleibt unverändert (`interpretedQuestion` weiterhin `null`).
+- Neues additives Feld `Report.claimAuditorSubClaims` (`text[]`, Supabase-Migration `20260818090000`) trägt die Teilaussagen bis zur Report-Erzeugung. In `report-enrichment.ts` werden sie den KI-eigenen Kernaussagen im selben `verifyClaims()`-Call angehängt (PKG-1 direkt wiederverwendet, keine neue Klassifikationslogik) — damit werden sie, sobald der Premium-Report erzeugt wird, einzeln gegen die gefundenen Studien klassifiziert und erscheinen automatisch in den bereits bestehenden PKG-3-Abschnitten ("Evidenz dafür/dagegen"), ohne dass `premium-report-view.tsx` geändert werden musste.
+
+**Bewusste Scope-Entscheidung:** Die Klassifikation der Teilaussagen findet **nicht** schon im kostenlosen Teaser statt, obwohl der Plan sie dort erwähnt — zu diesem Zeitpunkt existieren noch keine KI-extrahierten Studienfelder (`extractStudyFields` läuft erst bei der Premium-Report-Erzeugung), eine Klassifikation ohne diese Daten wäre bei jeder Teilaussage zwangsläufig "nicht eindeutig" gewesen — technisch durchführbar, aber ohne echten Informationswert und mit einem zusätzlichen, dauerhaft nutzlosen KI-Call auf jede kostenlose Vorschau. Stattdessen zeigt der Teaser die Zerlegung bereits vollständig vor der Weiterleitung (Teilaussagen, unklare Begriffe, abgeleitete Frage), und die echte Klassifikation erfolgt erst, wenn echte Studiendaten vorliegen — beim Kauf.
+
+**Tests (neu):**
+- `claim-decomposition.test.ts` (6 Tests), `claim-decomposition-route-handler.test.ts` (6), `claim-decomposition-route-handler-rate-limited.test.ts` (2), `claim-decomposition-route-handler-disabled.test.ts` (1).
+- `claim-auditor-form.test.tsx` (6) — inkl. expliziter Prüfung, dass bei prüfbarer Aussage **nie** ein Wahr/Falsch-Wort im Ergebnis erscheint.
+- `report-enrichment-claim-auditor.test.ts` (3) — Teilaussagen werden dem Verifikations-Call angehängt, auch wenn die Synthese selbst scheitert; normaler Fluss (`claimAuditorSubClaims: null`) unverändert.
+- `generate-report-content.test.ts` (+4) — Suche läuft auf der abgeleiteten Frage, nicht auf der rohen Aussage; `originalQuestion`/`interpretedQuestion` im fertigen Report korrekt getrennt; normaler Fluss unverändert.
+- `question-mode-selector.test.tsx` (+2), `question-clarification.test.tsx` (+2).
+- 1 neuer E2E-Test (`e2e/search.spec.ts`): bei deaktiviertem `CLAIM_AUDITOR_ENABLED` (der tatsächliche Default-Zustand, auch in diesem E2E-Lauf) zeigt die Eingabe einen ehrlichen Fehler mit funktionierendem Fallback auf die normale Fragen-Suche.
+
+**Regressionsdurchlauf:** Lint clean, Typecheck clean, **1049/1049 Unit-Tests** (127 Dateien), 1/1 Integrationstest, sauberer Rebuild (`pkill -9 -f "next"; rm -rf .next; npm run build`) erfolgreich (neue Route `/api/claim-audit` im Build-Output sichtbar), **73/73 E2E-Tests**, **21/21 a11y-Tests**.
+
+**Offen, ehrlich dokumentiert:** Eine echte Live-Prüfung der Zerlegungsqualität gegen das reale Claude-Modell war in dieser Sandbox nicht möglich (kein Netzwerkzugriff zu Anthropic) — dieselbe, bereits mehrfach dokumentierte Einschränkung wie bei PKG-1/PKG-3/PKG-9b. Reale Kostenmessung steht ebenfalls erst nach Deployment mit echtem API-Key aus.
+
+**Status:** TESTED. Noch nicht ACCEPTED — ausstehend: Freigabe durch den Auftraggeber, sowie `CLAIM_AUDITOR_ENABLED=true` und ein echter `ANTHROPIC_API_KEY` in Produktion.
+
+---
+
 ## PKG-1 — Claim-to-Source-Verifikationsschicht
 
 **Commits:** `3fbe8da` (Plan/Konzept), `1601238` (Implementierung)

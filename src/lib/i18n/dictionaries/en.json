@@ -142,6 +142,26 @@
   "questionModeSelector": {
     "tabListLabel": "Choose input mode"
   },
+  "claimAuditorForm": {
+    "heading": "Check a claim",
+    "label": "Your claim",
+    "placeholder": "e.g. Creatine improves memory by 30%",
+    "submit": "Analyze claim",
+    "loadingLabel": "Analyzing your claim …",
+    "warning": "Please do not enter names, documents, or confidential personal data.",
+    "errorHeading": "Automatic analysis unavailable",
+    "errorBody": "Your claim couldn't be broken down automatically right now.",
+    "fallbackToQuestionCta": "Check it as a question instead",
+    "notCheckableHeading": "Not scientifically checkable",
+    "notCheckableBody": "We couldn't derive a checkable scientific question from this claim — for example, because it's an opinion or value judgment rather than a measurable effect. No report is offered for it.",
+    "resultHeading": "Here's how we understood your claim",
+    "subClaimsLabel": "Sub-claims",
+    "unclearTermsLabel": "Unclear terms",
+    "derivedQuestionLabel": "Phrased as a research question",
+    "verificationNote": "If you purchase the premium report, these sub-claims will each be checked individually against the studies found.",
+    "continueCta": "Check it now",
+    "editCta": "Edit claim"
+  },
   "templatedQuestionForm": {
     "heading": "Build a question from a form",
     "measureLabel": "Measure or intervention",

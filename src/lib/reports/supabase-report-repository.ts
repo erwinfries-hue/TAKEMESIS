@@ -35,6 +35,7 @@ interface ReportRow {
   failure_code: string | null;
   confirmation_email_sent_at: string | null;
   last_update_check_at: string | null;
+  claim_auditor_sub_claims: string[] | null;
 }
 
 function toDomain(row: ReportRow): Report {
@@ -63,6 +64,7 @@ function toDomain(row: ReportRow): Report {
     failureCode: row.failure_code,
     confirmationEmailSentAt: row.confirmation_email_sent_at,
     lastUpdateCheckAt: row.last_update_check_at,
+    claimAuditorSubClaims: row.claim_auditor_sub_claims,
   };
 }
 
@@ -92,6 +94,8 @@ function toRowPatch(patch: Partial<Omit<Report, "id" | "createdAt">>): Record<st
   if (patch.confirmationEmailSentAt !== undefined)
     row.confirmation_email_sent_at = patch.confirmationEmailSentAt;
   if (patch.lastUpdateCheckAt !== undefined) row.last_update_check_at = patch.lastUpdateCheckAt;
+  if (patch.claimAuditorSubClaims !== undefined)
+    row.claim_auditor_sub_claims = patch.claimAuditorSubClaims;
   // No DB trigger bumps this on UPDATE (only `default now()` on INSERT), and
   // the in-memory repository always sets it — without this, updatedAt would
   // stay frozen at creation time forever, silently breaking anything that
@@ -107,6 +111,7 @@ export class SupabaseReportRepository implements ReportRepository {
       .insert({
         token_hash: input.tokenHash,
         original_question: input.originalQuestion,
+        interpreted_question: input.interpretedQuestion ?? null,
         locale: input.locale,
         domain_slug: input.domainSlug,
         source_route: input.sourceRoute,
@@ -114,6 +119,7 @@ export class SupabaseReportRepository implements ReportRepository {
         price_version: input.priceVersion,
         search_stats: input.searchStats,
         preview_payload: input.previewPayload,
+        claim_auditor_sub_claims: input.claimAuditorSubClaims ?? null,
       })
       .select()
       .single();

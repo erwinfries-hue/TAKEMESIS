@@ -5,6 +5,7 @@ import { QuestionModeSelector } from "./question-mode-selector";
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 const dict = getDictionary("de");
@@ -45,6 +46,31 @@ describe("QuestionModeSelector", () => {
     );
     expect(screen.getByLabelText(dict.templatedQuestionForm.measureLabel)).toBeInTheDocument();
     expect(screen.queryByLabelText(dict.ownQuestionForm.label)).not.toBeInTheDocument();
+  });
+
+  it("switches to the Claim Auditor tab on click (LAUNCH_V2_PLAN.md PKG-10) — added last, non-displacing, alongside the three proven entry points", () => {
+    render(<QuestionModeSelector dict={dict} locale="de" />);
+
+    fireEvent.click(screen.getByRole("tab", { name: dict.claimAuditorForm.heading }));
+
+    expect(screen.getByRole("tab", { name: dict.claimAuditorForm.heading })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByLabelText(dict.claimAuditorForm.label)).toBeInTheDocument();
+    expect(screen.queryByLabelText(dict.ownQuestionForm.label)).not.toBeInTheDocument();
+  });
+
+  it("defaults to the own-question tab, not the Claim Auditor tab — the new entry point must never compete with the proven default", () => {
+    render(<QuestionModeSelector dict={dict} locale="de" />);
+    expect(screen.getByRole("tab", { name: dict.ownQuestionForm.heading })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("tab", { name: dict.claimAuditorForm.heading })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
   });
 
   it("passes hideHeading through so each form's own <h2> is suppressed", () => {

@@ -9,7 +9,12 @@ import * as Sentry from "@sentry/nextjs";
  * happened, so the real cost impact of new AI features (starting with
  * claim-verification.ts) can be measured instead of guessed.
  */
-export type AiCallName = "study_extraction" | "report_synthesis" | "claim_verification" | "report_chat";
+export type AiCallName =
+  | "study_extraction"
+  | "report_synthesis"
+  | "claim_verification"
+  | "report_chat"
+  | "claim_decomposition";
 export type AiCallOutcome = "success" | "empty" | "malformed" | "error";
 
 export interface AiCallMetric {

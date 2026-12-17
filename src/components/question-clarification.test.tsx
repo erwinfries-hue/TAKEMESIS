@@ -38,4 +38,40 @@ describe("QuestionClarification", () => {
     expect(screen.getByRole("checkbox", { name: "Topic B" })).not.toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Topic C" })).not.toBeChecked();
   });
+
+  it("carries the Claim Auditor's original claim and sub-claims through confirmation as hidden inputs (LAUNCH_V2_PLAN.md PKG-10), same pattern as doi", () => {
+    const { container } = render(
+      <QuestionClarification
+        dict={dict}
+        question="Verbessert Kreatin die Gedächtnisleistung?"
+        candidates={[topicA]}
+        fallbackTopics={[topicA, topicB, topicC]}
+        claimOriginal="Kreatin verbessert das Gedächtnis um 30%."
+        claimSubClaims={["Kreatin verbessert das Gedächtnis.", "Der Effekt beträgt 30%."]}
+      />,
+    );
+
+    expect(container.querySelector('input[name="claimOriginal"]')).toHaveValue(
+      "Kreatin verbessert das Gedächtnis um 30%.",
+    );
+    const subClaimInputs = container.querySelectorAll('input[name="claimSubClaim"]');
+    expect(Array.from(subClaimInputs).map((el) => (el as HTMLInputElement).value)).toEqual([
+      "Kreatin verbessert das Gedächtnis.",
+      "Der Effekt beträgt 30%.",
+    ]);
+  });
+
+  it("omits the Claim Auditor hidden inputs for the normal question flow", () => {
+    const { container } = render(
+      <QuestionClarification
+        dict={dict}
+        question="Welche Frage?"
+        candidates={[topicA]}
+        fallbackTopics={[topicA, topicB, topicC]}
+      />,
+    );
+
+    expect(container.querySelector('input[name="claimOriginal"]')).not.toBeInTheDocument();
+    expect(container.querySelector('input[name="claimSubClaim"]')).not.toBeInTheDocument();
+  });
 });

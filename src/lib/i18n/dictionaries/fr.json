@@ -142,6 +142,26 @@
   "questionModeSelector": {
     "tabListLabel": "Choisir le mode de saisie"
   },
+  "claimAuditorForm": {
+    "heading": "Vérifier une affirmation",
+    "label": "Ton affirmation",
+    "placeholder": "p. ex. La créatine améliore la mémoire de 30 %",
+    "submit": "Analyser l'affirmation",
+    "loadingLabel": "Analyse de ton affirmation …",
+    "warning": "Merci de ne saisir aucun nom, document ou donnée personnelle confidentielle.",
+    "errorHeading": "Analyse automatique indisponible",
+    "errorBody": "Ton affirmation n'a pas pu être décomposée automatiquement pour le moment.",
+    "fallbackToQuestionCta": "Vérifier plutôt comme une question",
+    "notCheckableHeading": "Non vérifiable scientifiquement",
+    "notCheckableBody": "Nous n'avons pas pu dériver de question scientifique vérifiable à partir de cette affirmation — par exemple parce qu'il s'agit d'une opinion ou d'un jugement de valeur plutôt que d'un effet mesurable. Aucun rapport n'est proposé pour celle-ci.",
+    "resultHeading": "Voici comment nous avons compris ton affirmation",
+    "subClaimsLabel": "Affirmations partielles",
+    "unclearTermsLabel": "Termes imprécis",
+    "derivedQuestionLabel": "Formulée comme question de recherche",
+    "verificationNote": "Si tu achètes le rapport premium, ces affirmations partielles seront chacune vérifiées individuellement par rapport aux études trouvées.",
+    "continueCta": "Vérifier maintenant",
+    "editCta": "Modifier l'affirmation"
+  },
   "templatedQuestionForm": {
     "heading": "Construire une question via un formulaire",
     "measureLabel": "Mesure ou intervention",

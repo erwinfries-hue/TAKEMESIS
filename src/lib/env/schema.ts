@@ -49,6 +49,11 @@ export const serverEnvSchema = z.object({
   // study extraction/synthesis. Defaults to false: a new, cost-relevant AI
   // call must be deliberately turned on, not silently active.
   CLAIM_VERIFICATION_ENABLED: booleanFromString.default(false),
+  // Independent kill-switch for the Claim Auditor MVP's claim-decomposition
+  // AI call (docs/LAUNCH_V2_PLAN.md PKG-10) — a new, additional entry
+  // point, so it gets its own flag rather than piggybacking on
+  // AI_EXTRACTION_ENABLED. Defaults to false.
+  CLAIM_AUDITOR_ENABLED: booleanFromString.default(false),
   // Cheapest current Claude model by Erwin's explicit choice (2026-07-26) —
   // per-report AI cost matters far more than model capability at this
   // extraction/synthesis task and beta scale (15 users). See

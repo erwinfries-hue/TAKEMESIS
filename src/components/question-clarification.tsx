@@ -50,6 +50,8 @@ export function QuestionClarification({
   candidates,
   fallbackTopics,
   doi,
+  claimOriginal,
+  claimSubClaims,
 }: {
   dict: Dictionary;
   question: string;
@@ -57,6 +59,9 @@ export function QuestionClarification({
   fallbackTopics: CandidateOption[];
   /** Set only in the "compare a study you already have" flow — carried through confirmation so the final search can exclude the seed study from its own comparison list. */
   doi?: string;
+  /** Set only for a Claim Auditor report (LAUNCH_V2_PLAN.md PKG-10) — same carry-through pattern as `doi`, so confirming a domain doesn't lose the user's original claim text or its decomposed sub-claims. */
+  claimOriginal?: string;
+  claimSubClaims?: string[];
 }) {
   const options = candidates.length > 0 ? candidates : fallbackTopics;
 
@@ -68,6 +73,10 @@ export function QuestionClarification({
     >
       <input type="hidden" name="q" value={question} />
       {doi && <input type="hidden" name="doi" value={doi} />}
+      {claimOriginal && <input type="hidden" name="claimOriginal" value={claimOriginal} />}
+      {claimSubClaims?.map((subClaim) => (
+        <input key={subClaim} type="hidden" name="claimSubClaim" value={subClaim} />
+      ))}
       <h2 className="text-lg font-semibold text-brand-navy-900">
         {candidates.length > 0
           ? dict.searchPage.clarificationHeading

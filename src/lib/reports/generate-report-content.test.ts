@@ -215,4 +215,129 @@ describe("generateReportContent", () => {
     const updated = await reportRepository.findById(report.id);
     expect(updated?.status).toBe("failed");
   });
+
+  describe("Claim Auditor reports (LAUNCH_V2_PLAN.md PKG-10)", () => {
+    async function setUpClaimAuditorReport() {
+      const reportRepository = new InMemoryReportRepository();
+      const report = await reportRepository.create({
+        tokenHash: "hash",
+        originalQuestion: "Kreatin verbessert das Gedächtnis um 30%.",
+        interpretedQuestion: "Verbessert Kreatin die Gedächtnisleistung bei gesunden Erwachsenen?",
+        locale: "de",
+        domainSlug: "lernen-bildung",
+        sourceRoute: null,
+        eligibility: "eligible",
+        priceVersion: "MVP-01",
+        searchStats: FAKE_SEARCH_STATS,
+        previewPayload: FAKE_TEASER,
+        claimAuditorSubClaims: ["Kreatin verbessert das Gedächtnis.", "Der Effekt beträgt 30%."],
+      });
+      await transitionReportStatus(reportRepository, report.id, "preview_ready");
+      await transitionReportStatus(reportRepository, report.id, "checkout_started");
+      await transitionReportStatus(reportRepository, report.id, "paid", { email: "buyer@example.com" });
+      return { reportRepository, report };
+    }
+
+    it("searches on the derived research question, not the user's raw claim text", async () => {
+      const { reportRepository, report } = await setUpClaimAuditorReport();
+      const runSearch = vi.fn().mockResolvedValue(FAKE_SEARCH_RESULT);
+
+      await generateReportContent(
+        {
+          reportRepository,
+          runSearch,
+          assessEligibility: vi.fn().mockReturnValue(FAKE_ELIGIBILITY),
+          enrichPremiumReportWithAi: vi.fn().mockImplementation(async ({ report: baseReport }) => baseReport),
+          sendEmail: vi.fn().mockResolvedValue(undefined),
+          reportUrlFor: (token) => `https://tekmesis.com/report/${token}`,
+        },
+        report.id,
+        "raw-token-123",
+      );
+
+      expect(runSearch).toHaveBeenCalledWith(
+        "Verbessert Kreatin die Gedächtnisleistung bei gesunden Erwachsenen?",
+        "lernen-bildung",
+        "de",
+      );
+    });
+
+    it("keeps the user's own claim as originalQuestion and the derived question as interpretedQuestion in the finished report, instead of buildPremiumReportData's default of echoing back whatever was searched", async () => {
+      const { reportRepository, report } = await setUpClaimAuditorReport();
+
+      await generateReportContent(
+        {
+          reportRepository,
+          runSearch: vi.fn().mockResolvedValue(FAKE_SEARCH_RESULT),
+          assessEligibility: vi.fn().mockReturnValue(FAKE_ELIGIBILITY),
+          enrichPremiumReportWithAi: vi.fn().mockImplementation(async ({ report: baseReport }) => baseReport),
+          sendEmail: vi.fn().mockResolvedValue(undefined),
+          reportUrlFor: (token) => `https://tekmesis.com/report/${token}`,
+        },
+        report.id,
+        "raw-token-123",
+      );
+
+      const updated = await reportRepository.findById(report.id);
+      expect(updated?.finalPayload?.originalQuestion).toBe("Kreatin verbessert das Gedächtnis um 30%.");
+      expect(updated?.finalPayload?.interpretedQuestion).toBe(
+        "Verbessert Kreatin die Gedächtnisleistung bei gesunden Erwachsenen?",
+      );
+    });
+
+    it("passes the stored sub-claims through to enrichPremiumReportWithAi", async () => {
+      const { reportRepository, report } = await setUpClaimAuditorReport();
+      const enrichPremiumReportWithAi = vi
+        .fn()
+        .mockImplementation(async ({ report: baseReport }) => baseReport);
+
+      await generateReportContent(
+        {
+          reportRepository,
+          runSearch: vi.fn().mockResolvedValue(FAKE_SEARCH_RESULT),
+          assessEligibility: vi.fn().mockReturnValue(FAKE_ELIGIBILITY),
+          enrichPremiumReportWithAi,
+          sendEmail: vi.fn().mockResolvedValue(undefined),
+          reportUrlFor: (token) => `https://tekmesis.com/report/${token}`,
+        },
+        report.id,
+        "raw-token-123",
+      );
+
+      expect(enrichPremiumReportWithAi).toHaveBeenCalledWith(
+        expect.objectContaining({
+          claimAuditorSubClaims: ["Kreatin verbessert das Gedächtnis.", "Der Effekt beträgt 30%."],
+        }),
+      );
+    });
+
+    it("behaves exactly as the normal question flow when interpretedQuestion/claimAuditorSubClaims are null", async () => {
+      const { reportRepository, report } = await setUpPaidReport();
+      const runSearch = vi.fn().mockResolvedValue(FAKE_SEARCH_RESULT);
+      const enrichPremiumReportWithAi = vi
+        .fn()
+        .mockImplementation(async ({ report: baseReport }) => baseReport);
+
+      await generateReportContent(
+        {
+          reportRepository,
+          runSearch,
+          assessEligibility: vi.fn().mockReturnValue(FAKE_ELIGIBILITY),
+          enrichPremiumReportWithAi,
+          sendEmail: vi.fn().mockResolvedValue(undefined),
+          reportUrlFor: (token) => `https://tekmesis.com/report/${token}`,
+        },
+        report.id,
+        "raw-token-123",
+      );
+
+      expect(runSearch).toHaveBeenCalledWith("Hilft Kreatin beim Muskelaufbau?", "fitness-leistungsfaehigkeit", "de");
+      expect(enrichPremiumReportWithAi).toHaveBeenCalledWith(
+        expect.objectContaining({ claimAuditorSubClaims: null }),
+      );
+      const updated = await reportRepository.findById(report.id);
+      expect(updated?.finalPayload?.originalQuestion).toBe("Hilft Kreatin beim Muskelaufbau?");
+      expect(updated?.finalPayload?.interpretedQuestion).toBeNull();
+    });
+  });
 });

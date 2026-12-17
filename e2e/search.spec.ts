@@ -55,6 +55,21 @@ test("confirming a domain runs the real search pipeline (this sandbox has no net
   );
 });
 
+test("Claim Auditor: submitting a claim shows an honest error (CLAIM_AUDITOR_ENABLED is off by default, as in this e2e env) with a working fallback into the normal question flow, never a fabricated verdict (LAUNCH_V2_PLAN.md PKG-10)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Aussage prüfen" }).click();
+  await page.getByLabel("Deine Aussage").fill("Kreatin verbessert das Gedächtnis um 30%.");
+  await page.getByRole("button", { name: "Aussage analysieren" }).click();
+
+  await expect(page.getByText("Automatische Analyse nicht möglich")).toBeVisible();
+
+  await page.getByRole("button", { name: "Stattdessen als eigene Frage prüfen" }).click();
+  await expect(page).toHaveURL(/\/search\?q=/);
+  await expect(page.getByText("Kreatin verbessert das Gedächtnis um 30%.")).toBeVisible();
+});
+
 test("the domain-confirmation step offers optional search filters, all study types selected by default", async ({
   page,
 }) => {

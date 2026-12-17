@@ -142,6 +142,26 @@
   "questionModeSelector": {
     "tabListLabel": "Eingabemodus wählen"
   },
+  "claimAuditorForm": {
+    "heading": "Aussage prüfen",
+    "label": "Deine Aussage",
+    "placeholder": "z. B. Kreatin verbessert das Gedächtnis um 30%",
+    "submit": "Aussage analysieren",
+    "loadingLabel": "Analysiere deine Aussage …",
+    "warning": "Bitte geben Sie keine Namen, Dokumente oder vertraulichen persönlichen Daten ein.",
+    "errorHeading": "Automatische Analyse nicht möglich",
+    "errorBody": "Deine Aussage konnte gerade nicht automatisch zerlegt werden.",
+    "fallbackToQuestionCta": "Stattdessen als eigene Frage prüfen",
+    "notCheckableHeading": "Nicht wissenschaftlich prüfbar",
+    "notCheckableBody": "Wir konnten aus dieser Aussage keine überprüfbare wissenschaftliche Frage ableiten — zum Beispiel, weil es sich um eine Meinung oder Wertung handelt, nicht um eine messbare Wirkung. Es wird deshalb kein Report angeboten.",
+    "resultHeading": "So haben wir deine Aussage verstanden",
+    "subClaimsLabel": "Teilaussagen",
+    "unclearTermsLabel": "Unklare Begriffe",
+    "derivedQuestionLabel": "Als Forschungsfrage formuliert",
+    "verificationNote": "Die Teilaussagen werden, falls du den Premium-Report kaufst, einzeln gegen die gefundenen Studien geprüft.",
+    "continueCta": "Jetzt prüfen",
+    "editCta": "Aussage ändern"
+  },
   "templatedQuestionForm": {
     "heading": "Frage per Formular bauen",
     "measureLabel": "Massnahme oder Mittel",

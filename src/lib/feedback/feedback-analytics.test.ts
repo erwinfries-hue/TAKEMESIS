@@ -46,6 +46,7 @@ function makeReport(overrides: Partial<Report> = {}): Report {
     failureCode: null,
     confirmationEmailSentAt: null,
     lastUpdateCheckAt: null,
+    claimAuditorSubClaims: null,
     ...overrides,
   };
 }

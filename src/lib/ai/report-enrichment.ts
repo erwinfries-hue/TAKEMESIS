@@ -15,6 +15,13 @@ export interface EnrichPremiumReportParams {
   detailedRecords: NormalizedRecord[];
   /** Recorded on cache hits/writes only (docs/CONCEPT_STUDY_KNOWLEDGE_BASE.md) — never gates or changes the report itself. */
   topicSlug?: string | null;
+  /**
+   * The user's own sub-claims, set only for a Claim Auditor report
+   * (LAUNCH_V2_PLAN.md PKG-10) — verified alongside (not instead of) the
+   * AI's own synthesized key findings, reusing claim-verification.ts (PKG-1)
+   * as-is rather than building a second classification pass.
+   */
+  claimAuditorSubClaims?: string[] | null;
 }
 
 export interface EnrichPremiumReportDeps {
@@ -70,7 +77,7 @@ async function extractWithCache(
  * (evidence integrity rule: unknown stays null, never guessed).
  */
 export async function enrichPremiumReportWithAi(
-  { report, detailedRecords, topicSlug = null }: EnrichPremiumReportParams,
+  { report, detailedRecords, topicSlug = null, claimAuditorSubClaims = null }: EnrichPremiumReportParams,
   deps: EnrichPremiumReportDeps = {},
 ): Promise<PremiumReportData> {
   if (!serverEnv.AI_EXTRACTION_ENABLED || !serverEnv.ANTHROPIC_API_KEY) {
@@ -117,14 +124,18 @@ export async function enrichPremiumReportWithAi(
     // each key finding against the same per-study fields, never against the
     // synthesis's own prose. Gated separately from AI_EXTRACTION_ENABLED so
     // this one cost-relevant step can be disabled on its own. A disabled
-    // flag, missing key findings, or a failed/malformed AI response all
+    // flag, no claims to verify, or a failed/malformed AI response all
     // leave claimVerifications at the report's existing value (null unless
-    // already set) — never silently presented as "verified".
+    // already set) — never silently presented as "verified". Claim Auditor
+    // sub-claims (PKG-10) are appended to the AI's own key findings so both
+    // get classified in the same call — not gated on synthesis having
+    // succeeded, since the user's own sub-claims don't depend on it.
+    const claimsToVerify = [...(synthesis?.keyFindings ?? []), ...(claimAuditorSubClaims ?? [])];
     const claimVerifications =
-      serverEnv.CLAIM_VERIFICATION_ENABLED && synthesis?.keyFindings.length
+      serverEnv.CLAIM_VERIFICATION_ENABLED && claimsToVerify.length > 0
         ? (await verifyClaims({
             question: report.originalQuestion,
-            claims: synthesis.keyFindings,
+            claims: claimsToVerify,
             studies: report.profiles.map((profile, index) => ({
               studyId: profile.citation,
               citation: profile.citation,

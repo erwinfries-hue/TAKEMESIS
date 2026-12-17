@@ -61,12 +61,31 @@ export default async function SearchPage({
     studyTypeGroup?: string | string[];
     studyRegion?: string | string[];
     doi?: string;
+    /** Claim Auditor MVP (LAUNCH_V2_PLAN.md PKG-10) — set only when `q` is a derived research question, not the user's own words; carried through so the report keeps the user's original claim as its headline. */
+    claimOriginal?: string;
+    claimSubClaim?: string | string[];
   }>;
 }) {
   const locale = await getLocale();
   const dict = getDictionary(locale);
-  const { q, domain, maxAgeYears, studyTypeGroup, studyRegion, doi: rawDoi } = await searchParams;
+  const {
+    q,
+    domain,
+    maxAgeYears,
+    studyTypeGroup,
+    studyRegion,
+    doi: rawDoi,
+    claimOriginal,
+    claimSubClaim,
+  } = await searchParams;
   let question = q?.trim() ?? "";
+  const claimAuditorSubClaims = claimOriginal
+    ? Array.isArray(claimSubClaim)
+      ? claimSubClaim
+      : claimSubClaim
+        ? [claimSubClaim]
+        : []
+    : null;
   const filters = parseFiltersFromParams({ maxAgeYears, studyTypeGroup, studyRegion });
 
   // "Compare a study you already have" mode: doi is present on every
@@ -194,6 +213,8 @@ export default async function SearchPage({
           candidates={candidates}
           fallbackTopics={fallbackTopics}
           doi={seedDoi ?? undefined}
+          claimOriginal={claimOriginal}
+          claimSubClaims={claimAuditorSubClaims ?? undefined}
         />
       </main>
     );
@@ -281,6 +302,10 @@ export default async function SearchPage({
     const retryParams = domainParams(new URLSearchParams({ q: question }));
     if (maxAgeYears) retryParams.set("maxAgeYears", maxAgeYears);
     if (rawDoi) retryParams.set("doi", rawDoi);
+    if (claimOriginal) retryParams.set("claimOriginal", claimOriginal);
+    for (const subClaim of claimAuditorSubClaims ?? []) {
+      retryParams.append("claimSubClaim", subClaim);
+    }
     for (const group of Array.isArray(studyTypeGroup) ? studyTypeGroup : studyTypeGroup ? [studyTypeGroup] : []) {
       retryParams.append("studyTypeGroup", group);
     }
@@ -331,7 +356,14 @@ export default async function SearchPage({
     const reportRepository = new SupabaseReportRepository();
     const created = await reportRepository.create({
       tokenHash,
-      originalQuestion: question,
+      // Claim Auditor reports (LAUNCH_V2_PLAN.md PKG-10) keep the user's
+      // own claim text as originalQuestion (shown as the report's
+      // headline) and the derived question actually searched on as
+      // interpretedQuestion — for the normal question flow, claimOriginal
+      // is absent, so this is unchanged (originalQuestion: question,
+      // interpretedQuestion: undefined → stored as null).
+      originalQuestion: claimOriginal ?? question,
+      interpretedQuestion: claimOriginal ? question : null,
       locale,
       domainSlug: confirmedTopics[0].slug,
       sourceRoute: confirmedTopics[0].sourceRoute,
@@ -339,6 +371,7 @@ export default async function SearchPage({
       priceVersion: priceConfig.version,
       searchStats: buildSearchStatsSummary(searchResult),
       previewPayload: teaser,
+      claimAuditorSubClaims,
     });
     await transitionReportStatus(reportRepository, created.id, "preview_ready");
     reportId = created.id;

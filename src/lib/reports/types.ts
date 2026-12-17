@@ -40,11 +40,22 @@ export interface Report {
   confirmationEmailSentAt: string | null;
   /** Set each time the one-time Evidenz-Update-Check (decision #7) runs — rate-limits re-triggering (update-check.ts's MIN_UPDATE_CHECK_INTERVAL_HOURS), independent of confirmationEmailSentAt. */
   lastUpdateCheckAt: string | null;
+  /**
+   * The user's own sub-claims (LAUNCH_V2_PLAN.md PKG-10, Claim Auditor
+   * MVP), set only when this report originated from the Claim Auditor
+   * entry point instead of a direct question — null otherwise. Carried
+   * through to report generation so claim-verification.ts (PKG-1) can
+   * classify these specific sub-claims, not just the AI's own synthesized
+   * key findings.
+   */
+  claimAuditorSubClaims: string[] | null;
 }
 
 export interface CreateReportInput {
   tokenHash: string;
   originalQuestion: string;
+  /** The Claim Auditor's derived research question, set only for that entry path — displayed as "Interpretierte Forschungsfrage" alongside the user's own originalQuestion. Omitted (stays null) for the normal question flow. */
+  interpretedQuestion?: string | null;
   locale: Locale;
   domainSlug: string;
   sourceRoute: string | null;
@@ -52,4 +63,6 @@ export interface CreateReportInput {
   priceVersion: string;
   searchStats: SearchStatsSummary;
   previewPayload: TeaserData;
+  /** See Report.claimAuditorSubClaims. Omitted (stays null) for the normal question flow. */
+  claimAuditorSubClaims?: string[] | null;
 }

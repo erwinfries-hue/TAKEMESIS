@@ -15,7 +15,7 @@ export class InMemoryReportRepository implements ReportRepository {
       eligibility: input.eligibility,
       domainSlug: input.domainSlug,
       originalQuestion: input.originalQuestion,
-      interpretedQuestion: null,
+      interpretedQuestion: input.interpretedQuestion ?? null,
       locale: input.locale,
       sourceRoute: input.sourceRoute,
       searchStats: input.searchStats,
@@ -33,6 +33,7 @@ export class InMemoryReportRepository implements ReportRepository {
       failureCode: null,
       confirmationEmailSentAt: null,
       lastUpdateCheckAt: null,
+      claimAuditorSubClaims: input.claimAuditorSubClaims ?? null,
     };
     this.reports.set(report.id, report);
     return report;

@@ -6,8 +6,9 @@ import type { Locale } from "@/lib/i18n/config";
 import { OwnQuestionForm } from "@/components/own-question-form";
 import { StudyLookupForm } from "@/components/study-lookup-form";
 import { TemplatedQuestionForm } from "@/components/templated-question-form";
+import { ClaimAuditorForm } from "@/components/claim-auditor-form";
 
-type Mode = "question" | "template" | "doi";
+type Mode = "question" | "template" | "doi" | "claim";
 
 /**
  * Replaces the homepage's previous side-by-side OwnQuestionForm +
@@ -26,6 +27,11 @@ export function QuestionModeSelector({ dict, locale }: { dict: Dictionary; local
     { mode: "question", label: dict.ownQuestionForm.heading },
     { mode: "template", label: dict.templatedQuestionForm.heading },
     { mode: "doi", label: dict.studyLookupForm.heading },
+    // Added last (LAUNCH_V2_PLAN.md PKG-10) — a non-displacing, equal-weight
+    // addition alongside the three proven entry points, not a replacement
+    // for the default "question" tab (plan's own economic-risk mitigation:
+    // this must never compete with or distract from the existing flow).
+    { mode: "claim", label: dict.claimAuditorForm.heading },
   ];
 
   return (
@@ -75,8 +81,10 @@ export function QuestionModeSelector({ dict, locale }: { dict: Dictionary; local
           </Suspense>
         ) : mode === "template" ? (
           <TemplatedQuestionForm dict={dict} locale={locale} hideHeading />
-        ) : (
+        ) : mode === "doi" ? (
           <StudyLookupForm dict={dict} hideHeading />
+        ) : (
+          <ClaimAuditorForm dict={dict} locale={locale} hideHeading />
         )}
       </div>
     </div>

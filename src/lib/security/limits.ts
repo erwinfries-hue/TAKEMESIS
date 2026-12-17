@@ -28,3 +28,10 @@ export const REPORT_CHAT_DAILY_LIMIT = 30;
  * secret a few times never gets locked out.
  */
 export const ADMIN_LOGIN_DAILY_LIMIT = 20;
+
+/**
+ * Per IP per UTC day, on POST /api/claim-audit (LAUNCH_V2_PLAN.md PKG-10) —
+ * a real, billed Anthropic call per submission, same reasoning as
+ * REPORT_CHAT_DAILY_LIMIT.
+ */
+export const CLAIM_AUDITOR_DAILY_LIMIT = 20;

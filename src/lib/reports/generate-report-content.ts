@@ -53,14 +53,27 @@ export async function generateReportContent(
       throw new Error(`Report ${reportId} has no domainSlug — cannot re-run its search`);
     }
 
-    const searchResult = await runSearch(report.originalQuestion, report.domainSlug, report.locale);
+    // Claim Auditor reports (LAUNCH_V2_PLAN.md PKG-10) store the derived
+    // research question as interpretedQuestion and keep the user's own
+    // claim text as originalQuestion — search on the derived question
+    // (cleaner for the search pipeline), but buildPremiumReportData always
+    // echoes back whatever text was searched on, so both fields are
+    // restored from the report row afterward. For the normal question flow
+    // interpretedQuestion is null, so this is a no-op (unchanged behavior).
+    const searchQuestion = report.interpretedQuestion ?? report.originalQuestion;
+    const searchResult = await runSearch(searchQuestion, report.domainSlug, report.locale);
     const eligibility = assessEligibility(searchResult);
-    const baseReport = buildPremiumReportData({ searchResult, eligibility, locale: report.locale });
+    const baseReport = {
+      ...buildPremiumReportData({ searchResult, eligibility, locale: report.locale }),
+      originalQuestion: report.originalQuestion,
+      interpretedQuestion: report.interpretedQuestion,
+    };
     const detailedRecords = searchResult.detailed.map((scored) => scored.deduped.record);
     const finalPayload = await enrichPremiumReportWithAi({
       report: baseReport,
       detailedRecords,
       topicSlug: searchResult.topicSlug,
+      claimAuditorSubClaims: report.claimAuditorSubClaims,
     });
 
     await transitionReportStatus(deps.reportRepository, reportId, "ready", {
