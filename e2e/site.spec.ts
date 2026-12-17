@@ -102,13 +102,18 @@ test("example-report preview renders all 9 premium report sections with a clear 
   ).toBeVisible();
 
   for (const heading of [
+    "Ergebnis auf einen Blick",
+    "Evidenz-Profil",
+    "Evidenz dafür und dagegen",
+    "Warum widersprechen sich die Ergebnisse?",
+    "Praktische Einordnung",
+    "Wissenschaftliche Details",
     "Frage, Umfang & Methode",
     "Evidenzlandschaft",
     "Studienvergleich",
     "Detaillierte Studienprofile",
     "Integrierte Synthese",
     "Evidenzsicherheit",
-    "Praktische Einordnung",
     "Offene Fragen & Quellen",
   ]) {
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
@@ -119,3 +124,24 @@ test("example-report preview renders all 9 premium report sections with a clear 
 
   await expect(page.getByRole("button", { name: "Als PDF speichern / drucken" })).toBeVisible();
 });
+
+// LAUNCH_V2_PLAN.md PKG-3 acceptance criterion: no horizontal scrollbar at
+// the directive's 4 required breakpoints on the report's new structure.
+const REPORT_BREAKPOINTS = [
+  { name: "mobile 375px", width: 375, height: 800 },
+  { name: "mobile 390px", width: 390, height: 844 },
+  { name: "tablet 768px", width: 768, height: 1024 },
+  { name: "desktop 1440px", width: 1440, height: 900 },
+];
+
+for (const { name, width, height } of REPORT_BREAKPOINTS) {
+  test(`example-report has no horizontal overflow at ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/example-report");
+    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+  });
+}

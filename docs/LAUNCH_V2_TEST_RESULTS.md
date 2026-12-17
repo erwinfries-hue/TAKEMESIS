@@ -61,6 +61,31 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 
 ---
 
+## PKG-3 — Report V2.0 Restrukturierung
+
+**Commit:** `077e827`
+**Datum:** 2026-12-17
+
+| Prüfung | Befehl | Ergebnis |
+|---|---|---|
+| Lint | `npm run lint` | PASS — keine Findings |
+| Typecheck | `npm run typecheck` | PASS — keine Fehler |
+| Unit-Tests | `npm run test` | PASS — 927/927 Tests, 114/114 Dateien (18 neu) |
+| Build | `npm run build` | PASS — Produktionsbuild erfolgreich |
+| E2E/a11y | `npx playwright test --trace off` | PASS — 68/68 Tests, inkl. `/example-report` axe-core WCAG-2.1a/aa/2.2aa-Check (bestätigt korrekte Heading-Hierarchie nach der Restrukturierung) |
+
+**Neue Testabdeckung:**
+- `src/lib/reports/evidence-verdict.test.ts` (17 Tests) — `deriveEvidenceVerdict`, `buildEvidenceForAgainst`, `explainContradiction`: u. a. beweist, dass ohne unabhängige Claim-Verifikation nie über "partially_supported" hinaus eskaliert wird, dass widersprüchliche Klassifikationen korrekt als "contradictory" erkannt werden, und dass Populations-/Interventions-Unterschiede nur bei tatsächlich abweichendem Text (nie erraten) gemeldet werden.
+- `src/lib/i18n/get-dictionary.test.ts` — Guardrail: "nicht überzeugend unterstützt" wird in keiner Sprache als "widerlegt" formuliert; das Wort taucht ausschliesslich in der expliziten Verneinung bei `not_convincing` auf, nirgends sonst.
+
+**Umgesetzt:** Neue Reportstruktur mit den vom Auftrag geforderten Abschnitten (Evidence Verdict, Evidence Passport prominent, Evidenz dafür/dagegen mit Disclaimer gegen Mehrheitsentscheid-Fehlschluss, Warum-Widersprüche mit ehrlichem "nicht bestimmbar"-Fallback, Praktische Einordnung, Wissenschaftliche Details als Sammel-Abschnitt mit vollständig erhaltener bisheriger Tiefe).
+
+**Bekannte Einschränkung:** `claimVerifications` wird nur befüllt, wenn `CLAIM_VERIFICATION_ENABLED` mit echtem API-Key aktiv läuft (siehe PKG-1). Bis dahin zeigen Verdict/Dafür-Dagegen/Widersprüche-Abschnitte ihren ehrlichen "nicht automatisiert geprüft"-Zustand — das ist beabsichtigtes Fail-Safe-Verhalten, kein Fehler. **3 echte Showcase-Reports** (vom Auftrag für Gate G1 gefordert) konnten in dieser Sandbox-Umgebung nicht erstellt werden, da dafür echter Netzwerkzugriff zu den wissenschaftlichen Quellen-APIs und zu Anthropic nötig ist — bleibt offen bis zum Deployment.
+
+**Status:** TESTED. Noch nicht ACCEPTED — ausstehend: reale Showcase-Reports nach Deployment, Freigabe durch den Auftraggeber.
+
+---
+
 ## PKG-5 — Homepage & Customer-Journey-Messaging
 
 **Commit:** `a651836`
