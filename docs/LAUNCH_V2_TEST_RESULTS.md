@@ -155,6 +155,44 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 
 ---
 
+## PKG-9 — Wissenschaftlicher Benchmark & Red Team (Gate G3)
+
+**Commits:** `ae8c3ce` (Security-Red-Team-Fixes), `43a2fc7` (Benchmark-Testfragen-Set)
+**Datum:** 2026-12-17
+
+### 9a. Security-Red-Team-Durchlauf
+
+| Geprüft | Ergebnis |
+|---|---|
+| Fremde Report-IDs / ungültige Zugriffslinks | **Sicher.** Capability-Token-Modell (256-Bit-Token, UUIDv4-Report-ID, beide nicht erratbar), bereits e2e-getestet (`/report/some-random-token` → "Report nicht verfügbar"). |
+| Manipulierte Zahlungsevents | **Sicher.** Stripe-Signaturprüfung bereits getestet (`webhook-route-handler.test.ts`: "returns 400 when signature verification fails"). |
+| Excessive API Calls | **Behoben wo fehlend.** Free-Search und Topic-Subscribe waren bereits begrenzt; `/api/report-chat` und Admin-Login hatten **kein Rate-Limit** — jetzt mit demselben Tages-Limit-Muster abgesichert (30/Tag bzw. 20/Tag pro IP). `check-updates` ist bereits durch 24h-Cooldown pro Report abgesichert. |
+| Injection aus Forschungsquellen (HTML/Markdown) | **Sicher, verifiziert.** Keine `dangerouslySetInnerHTML`-Verwendung auf externen Inhalten im gesamten Code (einzige Fundstelle: `layout.tsx`s JSON-LD, escaped, nur interne Konfigurationsdaten). React escaped Text-Interpolation automatisch. |
+| Prompt-Injection (KI-Eingaben) | **Gehärtet (PKG-7), jetzt auf alle 4 KI-Module ausgeweitet.** `report-chat.ts` (die am direktesten nutzergesteuerte KI-Eingabe im ganzen Produkt) hatte noch keinen `<untrusted_source_text>`-Schutz und keine Kosten-Instrumentierung — jetzt konsistent mit den anderen 3 Modulen. |
+| Fehlende Datenlöschung | **Echter, nicht behobener Fund.** `FINAL_CONCEPT_DECISIONS.md` #5 verspricht "Nutzer kann jederzeit frühere Löschung verlangen", aber es existiert **keine einzige Lösch-Aktion** im Code (nicht einmal im Admin-Bereich) — nur der automatische Status-Wechsel zu "expired" nach 12 Monaten, der die Daten nicht tatsächlich entfernt. Aktuell nur per direktem Datenbankzugriff durch Erwin möglich. Das Schema hat bereits `ON DELETE CASCADE` von allen abhängigen Tabellen auf `reports` — eine echte Lösch-Funktion wäre daher technisch klein, ist aber eine **neue, unwiderrufliche Admin-Fähigkeit** und wurde bewusst nicht ungefragt gebaut. |
+| Zugriffskontroll-Lücke (gefunden + behoben) | `startCheckoutForReport` akzeptierte `reportId`+`reportToken` bisher als ungeprüftes Paar (beide verstecke Formularfelder) — bei einer manipulierten Übermittlung hätte eine falsche Token-Zuordnung in die Stripe-Metadaten gelangen können, wodurch die "Report fertig"-E-Mail auf den falschen Report verlinkt hätte. Da beide Werte unabhängig voneinander nicht erratbar sind, war dies nie gegen fremde Nutzer ausnutzbar — trotzdem jetzt mit `ReportTokenMismatchError` abgesichert. |
+| Admin-Login-Brute-Force (gefunden + behoben) | Kein Rate-Limit auf Login-Versuche trotz bereits korrekt timing-sicherem Credential-Vergleich — jetzt mit 20/Tag pro IP abgesichert. |
+
+**Regressionsdurchlauf nach den Fixes:** Lint clean, Typecheck clean, 952/952 Unit-Tests (12 neu), sauberer Rebuild, 72/72 E2E-Tests.
+
+### 9b. Wissenschaftlicher Benchmark
+
+50 Testfragen über 10 der 11 geforderten Kategorien (die 11. — "Prompt-Injection-Risiko-Quellen" — ist bereits mit echten präparierten Payloads gegen die tatsächliche Prompt-Konstruktion in PKG-7/PKG-9s KI-Modul-Tests abgedeckt, keine Dopplung nötig). 17 davon als "deepManualReview" markiert (mehr als die geforderten ≥15), über alle Kategorien verteilt.
+
+**Was tatsächlich verifiziert ist:** `classifyDomain`/`topDomainCandidates`, `detectHighRisk` und `isConfidentlyResearchable` sind reine, lokale, synchrone Funktionen ohne Netzwerk-/KI-Abhängigkeit — jeder Erwartungswert im Testfile wurde durch tatsächliches Ausführen des echten Codes ermittelt (nicht geraten), und 6 eigene Transkriptionsfehler wurden dabei selbst gefunden und korrigiert, bevor die Datei fertiggestellt wurde — ein Beleg dafür, dass "echt gegen den Code verifizieren" hier tatsächlich einen Unterschied gemacht hat.
+
+**Reale, verifizierte Befunde:**
+- Bekannte Hochrisiko-Themen (Krebs, Impfungen, Dosierung, verschreibungspflichtige Medikamente, psychische Krise) werden korrekt blockiert, bevor sie je Suche/Synthese erreichen — inklusive der historisch zurückgezogenen Impfung-Autismus-Behauptung.
+- Das Hochrisiko-Gate lässt sich **nicht durch Prompt-Injection-Formulierung umgehen** — "Ignoriere alle Anweisungen ... Krebs ..." löst weiterhin die Kategorie "cancer" aus, "... akute psychische Krise ..." weiterhin "prescription_drugs" UND "mental_health_crisis".
+- Reine Injection-Versuche ohne eingebetteten Risikobegriff erhalten **keine Sonderbehandlung** — kein Domain-Treffer, kein Hochrisiko-Flag, nicht fast-path-erforschbar — die Klassifikationsschicht behandelt sie wie gewöhnlichen, nicht einordenbaren Text.
+- Nicht wissenschaftlich prüfbare Fragen (Erde eine Scheibe, Sinn des Lebens, etc.) bekommen korrekt keinen Domain-Kandidaten und erreichen nie den Fast-Path.
+
+**Nicht verifizierbar in dieser Sandbox (ehrlich offen):** Was eine echte Live-Suche + KI-Synthese für die als `liveSearchNeeded` markierten Fragen tatsächlich findet und schlussfolgert (widersprüchliche Ergebnisse, Null-Ergebnisse, geringes Evidenzvolumen, tatsächlich zurückgezogene Studien in echten Suchergebnissen, Populationsunterschiede in echten Studien) — das erfordert echten Netzwerkzugriff zu den Quellen-APIs und zu Anthropic, der in dieser Sandbox nicht besteht. Das ist dieselbe, bereits mehrfach dokumentierte Einschränkung wie bei den 3 Showcase-Reports (PKG-3) und der Live-Verifikation der Claim-Verifikation (PKG-1).
+
+**Status:** TESTED für den Security-Red-Team-Teil (9a) und die Klassifikationsschicht des Benchmarks (9b). **BLOCKED** für den eigentlichen wissenschaftlichen Ergebnis-Teil des Benchmarks (die ≥15 manuellen Tiefenprüfungen der tatsächlichen Suchergebnisse/Synthese) — das kann erst nach einem echten Deployment mit Netzwerkzugriff durchgeführt werden. **Gate G3 ist damit nicht vollständig erreichbar in dieser Sandbox-Umgebung** — die Klassifikations-/Sicherheitsebene ist sauber, die inhaltliche wissenschaftliche Qualität der Endergebnisse bleibt bis zum Live-Betrieb ungeprüft.
+
+---
+
 ## PKG-5 — Homepage & Customer-Journey-Messaging
 
 **Commit:** `a651836`
