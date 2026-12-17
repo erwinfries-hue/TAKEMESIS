@@ -24,7 +24,7 @@ export function StudyProfileCard({
   return (
     <article className="rounded-xl border border-brand-neutral-200 bg-white p-5 print:break-inside-avoid">
       <p className="font-medium text-brand-navy-900">{profile.citation}</p>
-      <p className="mt-1 flex items-center gap-2 text-sm text-brand-neutral-600">
+      <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-brand-neutral-600">
         {dict.premiumReportPage.profileDesignLabel}:
         <StudyDesignBadge type={profile.design} dict={dict} />
       </p>

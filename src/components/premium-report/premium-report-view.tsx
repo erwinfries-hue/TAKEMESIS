@@ -97,7 +97,7 @@ export function PremiumReportView({
             <dt className="text-xs text-brand-neutral-600">{p.includedLabel}</dt>
             <dd className="font-medium text-brand-navy-900">{report.includedCount}</dd>
           </div>
-          <div className="rounded-lg bg-brand-teal-100 p-2">
+          <div className="min-w-0 rounded-lg bg-brand-teal-100 p-2">
             <dt className="text-xs text-brand-neutral-600">{p.confidenceHeading}</dt>
             <dd>
               <ConfidenceGauge label={report.confidenceLabel} dict={dict} size="sm" />

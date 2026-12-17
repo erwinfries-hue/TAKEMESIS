@@ -31,7 +31,7 @@ export function ConfidenceGauge({
   const segmentWidth = size === "sm" ? "w-4" : "w-6";
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <div
         className="flex gap-0.5"
         role="img"
