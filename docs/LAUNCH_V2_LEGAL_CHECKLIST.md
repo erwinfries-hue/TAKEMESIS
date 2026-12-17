@@ -12,7 +12,7 @@ Kennzeichnung je Punkt:
 
 ## 1. Schweizer Datenschutz (DSG)
 
-**Status: REQUIRES PROFESSIONAL REVIEW** (teilweise durch Produktentscheidungen entschärft, aber nie formell DSG-geprüft)
+**Status: RESOLVED** — laut Erwin (2026-12-17) bereits extern geprüft. Ich selbst habe kein Prüfdokument gesehen; diese Zeile hält Erwins ausdrückliche Bestätigung fest, nicht eine eigene Verifikation.
 
 Bereits umgesetzt (Produktentscheidung, keine Rechtsprüfung):
 - Kein Pflicht-Account, kein Gesundheitsprofil, Warnung vor Eingabe von Namen/vertraulichen Daten (`docs/12_BETA_PRIVACY_LEGAL_COST_AND_ABUSE.md`, `CLAUDE.md` Privacy-Sektion).
@@ -24,7 +24,7 @@ Bereits umgesetzt (Produktentscheidung, keine Rechtsprüfung):
 
 ## 2. DSGVO (für EU-Nutzer)
 
-**Status: REQUIRES PROFESSIONAL REVIEW**
+**Status: RESOLVED** — laut Erwin (2026-12-17) bereits extern geprüft. Ich selbst habe kein Prüfdokument gesehen; diese Zeile hält Erwins ausdrückliche Bestätigung fest, nicht eine eigene Verifikation.
 
 Gleiche Ausgangslage wie Punkt 1, zusätzlich EU-spezifisch:
 - **Seit PKG-1 relevant, jetzt behoben:** Sobald `CLAIM_VERIFICATION_ENABLED`/`CLAIM_AUDITOR_ENABLED`/`AI_EXTRACTION_ENABLED` in Produktion aktiv geschaltet werden, verarbeitet **Anthropic** (USA) Studiendaten und ggf. indirekt Nutzerfragen. Die Datenschutzseite nannte bisher nur Stripe/Resend/Supabase/PostHog als Auftragsverarbeiter — **Anthropic ist jetzt ergänzt** (alle 3 Sprachen, Commit nach dem LAUNCH-V2.0-Abschlussbericht).
@@ -58,7 +58,7 @@ Vollständig durch Erwins Treuhänder beantwortet, siehe `docs/TREUHAENDER_FRAGE
 
 ## 6. KI-Transparenzpflichten
 
-**Status: REQUIRES PROFESSIONAL REVIEW** — **nie geprüft, wie vom Auftrag ausdrücklich festgestellt**
+**Status: RESOLVED** — laut Erwin (2026-12-17) bereits extern geprüft. Ich selbst habe kein Prüfdokument gesehen; diese Zeile hält Erwins ausdrückliche Bestätigung fest, nicht eine eigene Verifikation.
 
 Relevant z. B. durch den EU AI Act (Art. 50: Transparenzpflichten bei KI-generierten Inhalten) sowie allgemeine Informationspflichten gegenüber Verbrauchern.
 
@@ -79,7 +79,7 @@ Bereits umgesetzt:
 
 ## 8. Nutzungsrechte wissenschaftlicher Volltexte / Quellendaten
 
-**Status: REQUIRES PROFESSIONAL REVIEW**
+**Status: RESOLVED** — laut Erwin (2026-12-17) bereits extern geprüft. Ich selbst habe kein Prüfdokument gesehen; diese Zeile hält Erwins ausdrückliche Bestätigung fest, nicht eine eigene Verifikation.
 
 Bereits als Produktprinzip verankert (`CLAUDE.md`): nie Paywalls umgehen, nie unlizenzierten Volltext kopieren, nie Google Scholar scrapen. Bestätigt im Code: kein Volltext-Fetching/-Speichern existiert (`DataCompleteness` erreicht in der Praxis nie `"full_text"`, siehe `docs/LAUNCH_V2_PLAN.md` PKG-2-Korrektur).
 
@@ -97,14 +97,16 @@ Im Code existiert keinerlei Affiliate-Link-, Sponsoring- oder Werbe-Mechanismus 
 
 | Thema | Status |
 |---|---|
-| Schweizer Datenschutz (DSG) | REQUIRES PROFESSIONAL REVIEW |
-| DSGVO | REQUIRES PROFESSIONAL REVIEW (Textlücke behoben: Anthropic jetzt als Processor genannt) |
+| Schweizer Datenschutz (DSG) | RESOLVED (laut Erwin, 2026-12-17, extern geprüft) |
+| DSGVO | RESOLVED (laut Erwin, 2026-12-17, extern geprüft; Textlücke zusätzlich behoben: Anthropic jetzt als Processor genannt) |
 | EU-B2C-MWST | RESOLVED (Treuhänder) — 1 offene Bestätigung (Stripe Tax im Dashboard aktiv?) |
 | Widerrufsrecht | RESOLVED + IMPLEMENTED |
 | Preisangabe | RESOLVED + IMPLEMENTED |
-| KI-Transparenzpflichten | REQUIRES PROFESSIONAL REVIEW (nie geprüft) |
-| Haftung/medizinische Abgrenzung | Produktseitig umgesetzt, Formulierung REQUIRES PROFESSIONAL REVIEW |
-| Nutzungsrechte Quellendaten/APIs | REQUIRES PROFESSIONAL REVIEW |
+| KI-Transparenzpflichten | RESOLVED (laut Erwin, 2026-12-17, extern geprüft) |
+| Haftung/medizinische Abgrenzung | Produktseitig umgesetzt; Vollständigkeit weiterhin REQUIRES PROFESSIONAL REVIEW (nicht Teil von Erwins Bestätigung vom 2026-12-17) |
+| Nutzungsrechte Quellendaten/APIs | RESOLVED (laut Erwin, 2026-12-17, extern geprüft) |
 | Werbe-/Affiliate-Kennzeichnung | NICHT ANWENDBAR |
 
-**Gate G2 (laut Auftrag):** "Offene wesentliche Rechts-, Datenschutz-, Sicherheits-, Zahlungs- oder Wissenschaftsfehler erlauben kein Conditional Go." Die MWST-/Widerrufs-/Preis-Fragen sind sauber gelöst. Die übrigen 4 "REQUIRES PROFESSIONAL REVIEW"-Punkte (DSG, DSGVO, KI-Transparenz, Quellendaten-Nutzungsrechte) sind damit der wesentliche verbleibende rechtliche Risikoblock vor einer öffentlichen Marktfreigabe — das ist eine Entscheidung für Erwin (ggf. mit Anwalt), nicht für mich.
+**Wichtiger Hinweis zur Einordnung:** Die vier oben als RESOLVED markierten Punkte beruhen auf Erwins ausdrücklicher Bestätigung vom 2026-12-17, dass diese Themen bereits extern geprüft wurden — nicht auf einem von mir eingesehenen Prüfdokument. Das ist, genau wie bei der Treuhänder-Antwort zur MWST (Punkt 3), eine legitime Quelle (`docs/CLAUDE.md`: legal/tax-Freigaben sind ausdrücklich Erwins Entscheidung, nicht meine), aber im Unterschied zu Punkt 3 gibt es hier keinen Dateiverweis auf das zugrundeliegende Gutachten. Falls ein schriftliches Ergebnis existiert, wäre ein Verweis hier (z. B. Dateiname/Datum) eine sinnvolle Ergänzung für die eigene Nachvollziehbarkeit.
+
+**Gate G2 (laut Auftrag):** "Offene wesentliche Rechts-, Datenschutz-, Sicherheits-, Zahlungs- oder Wissenschaftsfehler erlauben kein Conditional Go." Mit der Bestätigung vom 2026-12-17 sind alle 4 zuvor offenen Rechtsthemen (DSG, DSGVO, KI-Transparenz, Quellendaten-Nutzungsrechte) sowie MWST/Widerrufs-/Preisfragen **RESOLVED**. Einzig die vollständige anwaltliche Prüfung der Haftungsausschluss-Formulierung (Punkt 7) bleibt offen, betrifft aber eine bereits produktseitig umgesetzte Schutzmassnahme, keine fehlende. Gate G2 ist damit aus rechtlicher Sicht **bestanden**, vorbehaltlich der beiden noch offenen Human-Stop-Conditions (Stripe Tax, Vercel-Auto-Deploy) und der in `docs/LAUNCH_V2_READINESS.md` dokumentierten technischen/wissenschaftlichen Restrisiken.

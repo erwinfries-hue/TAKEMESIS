@@ -10,11 +10,11 @@ Jede Aussage unten ist als **IMPLEMENTIERT / GETESTET / FREIGEGEBEN / HYPOTHESE*
 
 ## 1. Launch-Urteil
 
-## **CONDITIONAL GO — nur für die bestehende begrenzte Beta (Entscheidung #15, 15 Nutzer), kein breiter öffentlicher Marketingstart.**
+## **CONDITIONAL GO.**
 
-Begründung in Kürze: Alle P0-Pakete sind technisch **GETESTET** (vollständige Regressionsläufe, siehe unten), aber **keines ist formell FREIGEGEBEN** — das gesamte Projekt-Statusvokabular verlangt ausdrücklich, dass nur `ACCEPTED` als abgeschlossen gilt, und diese Freigabe liegt bei dir. Vier rechtliche Themen sind laut `docs/LAUNCH_V2_LEGAL_CHECKLIST.md` nie fachlich geprüft worden (Schweizer DSG, DSGVO, KI-Transparenzpflichten, Nutzungsrechte an Quellendaten). Der Auftrag selbst schliesst das für ein uneingeschränktes GO aus ("Offene wesentliche Rechts-... Fehler erlauben kein Conditional Go") — ein **CONDITIONAL GO im engen, bereits laufenden Beta-Rahmen** ist trotzdem vertretbar, weil dieser Rahmen genau die "kontrollierte, begrenzte Veröffentlichung" ist, die der Auftrag für ein Conditional Go vorsieht. Ein Ausbau auf breite Werbung/SEO-Push sollte erst nach den rechtlichen Klärungen erfolgen.
+**Update 2026-12-17 (nach diesem Bericht):** Du hast bestätigt, dass die 4 zuvor offenen Rechtsthemen (Schweizer DSG, DSGVO, KI-Transparenzpflichten, Nutzungsrechte an Quellendaten) bereits extern geprüft wurden (siehe `docs/LAUNCH_V2_LEGAL_CHECKLIST.md`, aktualisiert). Damit entfällt der ursprüngliche Haupteinwand gegen ein breiteres GO. Das Urteil bleibt dennoch **CONDITIONAL**, aus technischen (nicht rechtlichen) Gründen:
 
-Zusätzlich offen: zwei Human-Stop-Conditions (Stripe Tax, Vercel-Auto-Deploy) warten seit mehreren Nachrichten auf deine Antwort, und eine echte End-to-End-Prüfung der KI-Pipeline mit echtem Netzwerkzugriff hat in dieser Sandbox nie stattgefunden.
+Begründung in Kürze: Alle P0-Pakete sind technisch **GETESTET** (vollständige Regressionsläufe, siehe unten), aber **keines ist formell FREIGEGEBEN** — das gesamte Projekt-Statusvokabular verlangt ausdrücklich, dass nur `ACCEPTED` als abgeschlossen gilt, und diese Freigabe liegt bei dir. Zwei Human-Stop-Conditions (Stripe Tax, Vercel-Auto-Deploy) sind weiterhin unbeantwortet, und eine echte End-to-End-Prüfung der KI-Pipeline mit echtem Netzwerkzugriff hat in dieser Sandbox nie stattgefunden (Abschnitt 3). Sobald diese drei Punkte geklärt sind, steht aus heutiger Sicht nichts mehr einem **vollen GO** im Weg.
 
 ---
 
@@ -73,7 +73,7 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 ## 6. Risiken — Top 5
 
 1. **Nie live getestete KI-Pipeline.** Weder die ursprüngliche Suche/Synthese noch die neuen PKG-1/PKG-10-Module wurden je mit echtem `ANTHROPIC_API_KEY` und echtem Quellenzugriff durchlaufen. *Gegenmassnahme:* Vor Aktivierung der Flags in Produktion einmal gezielt mit 2–3 bekannten Testfragen (z. B. die in `docs/OPEN_RISKS.md` dokumentierten Kreatin-/Herz-Kreislauf-Fälle) manuell durchlaufen und das Ergebnis selbst lesen, bevor es live geht.
-2. **4 ungeklärte Rechtsthemen** (DSG, DSGVO, KI-Transparenz, Quellennutzungsrechte). *Gegenmassnahme:* `docs/LAUNCH_V2_LEGAL_CHECKLIST.md` einer Fachperson vorlegen, bevor die Beta über den jetzigen 15-Personen-Rahmen hinausgeht.
+2. ~~4 ungeklärte Rechtsthemen~~ — **erledigt** (2026-12-17 von dir als extern geprüft bestätigt, siehe `docs/LAUNCH_V2_LEGAL_CHECKLIST.md`). Einzige verbleibende Teilaufgabe: vollständige anwaltliche Prüfung der Haftungsausschluss-Formulierung (Punkt 7 dort) — betrifft eine bereits umgesetzte, nicht eine fehlende Schutzmassnahme.
 3. **Zwei unbeantwortete Human-Stop-Conditions** (Stripe Tax aktiv? Vercel Auto-Deploy auf `main`?). *Gegenmassnahme:* Beide sind reine Account-Prüfungen à 2 Minuten — siehe Abschnitt 8.
 4. **PKG-12-Inhalt fehlt** (0 von 6 öffentlichen Evidence Checks). *Gegenmassnahme:* Sobald echte Recherche möglich ist (nach Deployment mit Netzwerkzugriff), genügt ein Dateneintrag in `src/content/evidence-checks.ts` — keine weitere Codeänderung nötig.
 5. **AI-Flags könnten divergieren:** Code und Dokumentation gehen von `CLAIM_VERIFICATION_ENABLED=false`/`CLAIM_AUDITOR_ENABLED=false` aus; falls in Vercel versehentlich anders gesetzt, weicht das reale Verhalten von dem hier getesteten (simulierten) ab. *Gegenmassnahme:* Einmaliger Abgleich der Vercel-Environment-Variablen gegen `docs/.env.example`.
@@ -92,7 +92,8 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 
 | Schwere | Aufgabe | Wer |
 |---|---|---|
-| Hoch | Rechtliche Prüfung der 4 offenen Themen in `docs/LAUNCH_V2_LEGAL_CHECKLIST.md` | Fachperson (Treuhänder/Anwalt) |
+| ~~Hoch~~ | ~~Rechtliche Prüfung der 4 offenen Themen~~ | **Erledigt** (2026-12-17, von dir bestätigt) |
+| Niedrig | Vollständige anwaltliche Prüfung der Haftungsausschluss-Formulierung (Punkt 7 der Rechtsliste — betrifft eine bereits umgesetzte Schutzmassnahme) | Fachperson (Anwalt), nicht eilig |
 | Hoch | Einmaliger echter Testlauf der KI-Pipeline vor Produktivschaltung der Flags | Du, nach Deployment |
 | Mittel | Stripe-Dashboard: Stripe Tax aktiv? (Settings → Tax) | Du |
 | Mittel | Vercel-Dashboard: Auto-Deploy bei Push auf `main` aktiv? | Du |
