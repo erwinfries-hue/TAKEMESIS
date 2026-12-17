@@ -36,6 +36,31 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 
 ---
 
+## PKG-12 — Public Evidence Library (P1-C)
+
+**Datum:** 2026-12-17
+
+**Umsetzung (technisches Gerüst):**
+- `src/content/evidence-checks.ts` (neu) — `EvidenceCheck`-Datentyp (Frage, Kurzantwort, Evidenzstatus, zentrale Einschränkung, Quellen, Aktualisierungsdatum, je Locale), **bewusst leeres Array**.
+- `src/app/[locale]/evidence/page.tsx` (neu) — Übersichtsseite, zeigt ehrlich einen leeren Zustand statt erfundener Einträge.
+- `src/app/[locale]/evidence/[slug]/page.tsx` (neu) — Detailseite, `notFound()` bei unbekanntem Slug, Evidenzstatus über das **direkt wiederverwendete** PKG-3-Vokabular (`dict.premiumReportPage.evidenceVerdictLabels`/`evidenceVerdictDescriptions`).
+- `src/app/sitemap.ts` erweitert: `/evidence` immer gelistet, einzelne Checks datengetrieben aus `evidenceChecks` (aktuell 0 Einträge → 0 zusätzliche URLs, korrekt).
+- Kein neuer Code für Open Graph nötig — das bestehende globale `opengraph-image.tsx` deckt jede neue Route automatisch ab (Next-Konvention).
+- **Echter, in dieser Session gefundener und behobener Bug:** `generateStaticParams()` mit leerem Array verursachte bei jedem unbekannten Slug einen `DYNAMIC_SERVER_USAGE`-Fehler (HTTP 500 statt eines sauberen 404) — reproduziert über einen echten Playwright-Testlauf, nicht vermutet. Behoben durch Verzicht auf statische Generierung, solange `evidenceChecks` leer ist (dokumentiert als Punkt für eine spätere Wiedereinführung, sobald echte Inhalte vorliegen).
+
+**Tests (neu):**
+- `sitemap.test.ts` (+2): `/evidence` in allen 3 Sprachen gelistet.
+- `sitemap-evidence-checks.test.ts` (neu, 1 Test, mit gemocktem `evidenceChecks`-Fixture): ein realer Eintrag erzeugt tatsächlich 3 zusätzliche Sitemap-URLs.
+- 5 neue E2E-Tests (`e2e/site.spec.ts`): Übersichtsseite rendert Überschrift + a11y-frei; ehrlicher leerer Zustand sichtbar; unbekannter Slug liefert echten 404 (nicht 500 — deckt den oben gefundenen Bug ab); korrekte Canonical-/hreflang-Tags für alle 3 Sprachen.
+
+**Regressionsdurchlauf:** Lint clean, Typecheck clean, **1051/1051 Unit-Tests** (128 Dateien), 1/1 Integrationstest, sauberer Rebuild (`pkill -9 -f "next"; rm -rf .next; npm run build`) erfolgreich (neue Routen `/[locale]/evidence` und `/[locale]/evidence/[slug]` im Build-Output sichtbar), **78/78 E2E-Tests**, **22/22 a11y-Tests**.
+
+**BLOCKED — bewusst nicht umgesetzt:** Die eigentlichen 6 redaktionell geprüften Evidence-Check-Inhalte. Jeder Eintrag wäre eine echte, öffentlich indexierbare Aussage über wissenschaftlichen Evidenzstatus mit echten Quellenangaben — ihn ohne echte Recherche zu erfinden verletzt `docs/CLAUDE.md`s Evidenz-Integritätsregeln unmittelbar ("Never invent: citations, results, ... source coverage"). Das Befüllen braucht echten Netzwerkzugriff zur Recherche-Pipeline (Quellen-APIs + Anthropic), der in dieser Sandbox nicht besteht — dieselbe Einschränkung wie bei den 3 Showcase-Reports (PKG-3) und dem wissenschaftlichen Teil von PKG-9b. Sobald echte Inhalte recherchiert sind, genügt ein Eintrag in `src/content/evidence-checks.ts` — keine weitere Codeänderung.
+
+**Status:** Technisches Gerüst TESTED. Inhalt BLOCKED (sandbox-bedingt). Gesamtpaket damit **nicht ACCEPTED** — ausstehend: echte Recherche nach Deployment, Freigabe durch den Auftraggeber.
+
+---
+
 ## PKG-1 — Claim-to-Source-Verifikationsschicht
 
 **Commits:** `3fbe8da` (Plan/Konzept), `1601238` (Implementierung)

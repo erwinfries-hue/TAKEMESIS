@@ -17,6 +17,12 @@ const contentPages = [
   // "token genuinely doesn't exist" branch, which has its own heading.
   { path: "/report/some-random-token", heading: "Report nicht verfügbar" },
   { path: "/this-page-does-not-exist", heading: "Diese Seite konnten wir nicht finden" },
+  // LAUNCH_V2_PLAN.md PKG-12 — real, testable now even though
+  // evidenceChecks is empty: the index page's honest empty state. Locale-
+  // prefixed (unlike the legacy bare paths above): /evidence never existed
+  // before path-based i18n, so it gets no legacy redirect in middleware.ts
+  // — every internal link to it is already locale-prefixed.
+  { path: "/de/evidence", heading: "Evidence Library" },
 ];
 
 for (const { path, heading } of contentPages) {
@@ -42,6 +48,38 @@ test("an unknown URL returns a real 404 status with a branded not-found page", a
   await expect(page.getByText("Fehler 404")).toBeVisible();
   await page.getByRole("link", { name: "Zur Startseite" }).click();
   await expect(page).toHaveURL(/\/de$/);
+});
+
+test("an unknown evidence-check slug returns a real 404, not a fabricated page (LAUNCH_V2_PLAN.md PKG-12)", async ({
+  page,
+}) => {
+  const response = await page.goto("/de/evidence/this-check-does-not-exist");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByText("Fehler 404")).toBeVisible();
+});
+
+test("the evidence library shows an honest empty state (no fabricated checks) while none are published yet", async ({
+  page,
+}) => {
+  await page.goto("/de/evidence");
+  await expect(page.getByText("Noch keine Evidence Checks veröffentlicht")).toBeVisible();
+});
+
+test("the evidence library has correct hreflang alternates for all three locales", async ({ page }) => {
+  await page.goto("/de/evidence");
+  await expect(page.locator('link[rel="alternate"][hreflang="de"]')).toHaveAttribute(
+    "href",
+    /\/de\/evidence$/,
+  );
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+    "href",
+    /\/en\/evidence$/,
+  );
+  await expect(page.locator('link[rel="alternate"][hreflang="fr"]')).toHaveAttribute(
+    "href",
+    /\/fr\/evidence$/,
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/de\/evidence$/);
 });
 
 test("main navigation links reach every content page", async ({ page }) => {

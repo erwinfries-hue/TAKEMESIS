@@ -292,6 +292,24 @@
     "liveStatusCheckedAtLabel": "Checked at",
     "liveStatusLoading": "Checking sources …"
   },
+  "evidenceLibraryPage": {
+    "heading": "Evidence Library",
+    "intro": "Publicly viewable, short evidence checks on specific questions — checked against the same rules as every premium report.",
+    "emptyHeading": "No evidence checks published yet",
+    "emptyBody": "The first public evidence checks will appear here soon."
+  },
+  "evidenceCheckPage": {
+    "shortAnswerHeading": "Short answer",
+    "keyLimitationHeading": "Key limitation",
+    "sourcesHeading": "Sources",
+    "lastUpdatedLabel": "Last checked on",
+    "ctaHeading": "Get the full premium report",
+    "ctaBody": "This check only shows the core finding. The full report shows every study found, the methodology, and a practical interpretation.",
+    "ctaButton": "Ask your own question",
+    "notFoundHeading": "Evidence check not found",
+    "notFoundBody": "This evidence check doesn't exist or was removed.",
+    "backToLibraryCta": "Back to Evidence Library"
+  },
   "privacyPage": {
     "heading": "Privacy",
     "intro": "TEKMESIS is built to collect as little personal data as possible.",

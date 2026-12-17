@@ -2,9 +2,17 @@ import { describe, expect, it } from "vitest";
 import sitemap from "./sitemap";
 
 describe("sitemap", () => {
-  it("emits one entry per route per locale (8 routes x 3 locales)", () => {
+  it("emits one entry per route per locale (9 routes x 3 locales)", () => {
     const entries = sitemap();
-    expect(entries).toHaveLength(24);
+    expect(entries).toHaveLength(27);
+  });
+
+  it("includes every locale variant of /evidence even while no evidence checks are published yet (LAUNCH_V2_PLAN.md PKG-12)", () => {
+    const entries = sitemap();
+    const urls = entries.map((entry) => entry.url);
+    expect(urls).toContain("http://localhost:3000/de/evidence");
+    expect(urls).toContain("http://localhost:3000/en/evidence");
+    expect(urls).toContain("http://localhost:3000/fr/evidence");
   });
 
   it("uses the configured base URL and a locale-prefixed path for every entry", () => {

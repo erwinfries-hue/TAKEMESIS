@@ -295,6 +295,24 @@
     "liveStatusCheckedAtLabel": "Vérifié à",
     "liveStatusLoading": "Vérification des sources …"
   },
+  "evidenceLibraryPage": {
+    "heading": "Evidence Library",
+    "intro": "Vérifications d'évidence courtes et publiques sur des questions précises — contrôlées selon les mêmes règles que chaque rapport premium.",
+    "emptyHeading": "Aucune vérification d'évidence publiée pour l'instant",
+    "emptyBody": "Les premières vérifications d'évidence publiques apparaîtront ici bientôt."
+  },
+  "evidenceCheckPage": {
+    "shortAnswerHeading": "Réponse courte",
+    "keyLimitationHeading": "Limite principale",
+    "sourcesHeading": "Sources",
+    "lastUpdatedLabel": "Dernière vérification le",
+    "ctaHeading": "Obtenir le rapport premium complet",
+    "ctaBody": "Cette vérification ne montre que le résultat principal. Le rapport complet montre toutes les études trouvées, la méthodologie et une interprétation pratique.",
+    "ctaButton": "Poser ta propre question",
+    "notFoundHeading": "Vérification d'évidence introuvable",
+    "notFoundBody": "Cette vérification d'évidence n'existe pas ou a été supprimée.",
+    "backToLibraryCta": "Retour à l'Evidence Library"
+  },
   "privacyPage": {
     "heading": "Protection des données",
     "intro": "TEKMESIS est conçu pour générer le moins de données personnelles possible.",

@@ -295,6 +295,24 @@
     "liveStatusCheckedAtLabel": "Geprüft um",
     "liveStatusLoading": "Prüfe Quellen …"
   },
+  "evidenceLibraryPage": {
+    "heading": "Evidence Library",
+    "intro": "Öffentlich einsehbare, kurze Evidenz-Checks zu konkreten Fragen — nach denselben Regeln geprüft wie jeder Premium-Report.",
+    "emptyHeading": "Noch keine Evidence Checks veröffentlicht",
+    "emptyBody": "Hier erscheinen in Kürze die ersten öffentlichen Evidenz-Checks."
+  },
+  "evidenceCheckPage": {
+    "shortAnswerHeading": "Kurzantwort",
+    "keyLimitationHeading": "Wichtigste Einschränkung",
+    "sourcesHeading": "Quellen",
+    "lastUpdatedLabel": "Zuletzt geprüft am",
+    "ctaHeading": "Vollständigen Premium-Report erhalten",
+    "ctaBody": "Dieser Check zeigt nur die Kernaussage. Der vollständige Report zeigt alle gefundenen Studien, die Methodik und eine praktische Einordnung.",
+    "ctaButton": "Eigene Frage stellen",
+    "notFoundHeading": "Evidence Check nicht gefunden",
+    "notFoundBody": "Dieser Evidenz-Check existiert nicht oder wurde entfernt.",
+    "backToLibraryCta": "Zur Evidence Library"
+  },
   "privacyPage": {
     "heading": "Datenschutz",
     "intro": "TEKMESIS ist so gebaut, dass so wenig personenbezogene Daten wie möglich anfallen.",
