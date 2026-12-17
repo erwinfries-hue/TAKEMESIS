@@ -9,3 +9,13 @@ export const MAX_TEMPLATE_FIELD_LENGTH = 100;
 
 /** Per IP per UTC day, on POST /api/topics/subscribe — abuse protection for a public, unauthenticated signup form. */
 export const TOPIC_SUBSCRIBE_DAILY_LIMIT = 10;
+
+/**
+ * Per IP per UTC day, on POST /api/report-chat (LAUNCH_V2_PLAN.md PKG-7 —
+ * this endpoint had no rate limit at all before, and every call is a real,
+ * billed Anthropic request, unlike the free-search path's local
+ * classification step). A legitimate reader asking several follow-up
+ * questions on one or a few reports stays well under this; it only stops
+ * unbounded repeated calls from running up AI cost.
+ */
+export const REPORT_CHAT_DAILY_LIMIT = 30;

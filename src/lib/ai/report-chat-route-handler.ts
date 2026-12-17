@@ -2,6 +2,10 @@ import "server-only";
 import { z } from "zod";
 import { serverEnv } from "@/lib/env/server";
 import { askReportChat, REPORT_CHAT_MAX_QUESTION_CHARS, type ReportChatResult } from "./report-chat";
+import { dailyWindowKey, hashRateLimitKey } from "@/lib/security/rate-limit-key";
+import { getRateLimiter } from "@/lib/security/get-rate-limiter";
+import type { RateLimiter } from "@/lib/security/rate-limiter";
+import { REPORT_CHAT_DAILY_LIMIT } from "@/lib/security/limits";
 
 const STUDY_FIELDS_SCHEMA = z
   .object({
@@ -39,9 +43,24 @@ const REQUEST_SCHEMA = z.object({
 export async function handleReportChatRequest(
   request: Request,
   askReportChatFn: typeof askReportChat = askReportChat,
+  rateLimiter: RateLimiter = getRateLimiter(),
 ): Promise<Response> {
   if (!serverEnv.AI_EXTRACTION_ENABLED || !serverEnv.ANTHROPIC_API_KEY) {
     return Response.json({ error: "AI report chat is not configured" }, { status: 503 });
+  }
+
+  // Every call here is a real, billed Anthropic request (LAUNCH_V2_PLAN.md
+  // PKG-7) — unlike the free-search path, this endpoint had no rate limit
+  // at all before. Fails open (no check) if RATE_LIMIT_SECRET isn't
+  // configured, same as every other rate-limited endpoint in this app.
+  const clientIdentifier =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const hashedKey = hashRateLimitKey(`report-chat:${clientIdentifier}`);
+  if (hashedKey) {
+    const { allowed } = await rateLimiter.consume(dailyWindowKey(hashedKey), REPORT_CHAT_DAILY_LIMIT);
+    if (!allowed) {
+      return Response.json({ error: "rate_limited" }, { status: 429 });
+    }
   }
 
   let body: unknown;

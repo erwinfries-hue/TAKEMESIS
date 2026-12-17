@@ -5,6 +5,7 @@ import type { NormalizedRecord } from "@/lib/source-adapters/types";
 import { serverEnv } from "@/lib/env/server";
 import { getAnthropicClient } from "./anthropic-client";
 import { recordAiCallMetric, timeAiCall } from "./ai-call-metrics";
+import { ANTI_PROMPT_INJECTION_CLAUSE, wrapUntrustedText } from "./untrusted-content";
 
 /** Minimal slice of the SDK this module needs — lets tests pass a fake client instead of constructing a real one (which requires ANTHROPIC_API_KEY), same DI pattern as EmailSendingClient/Stripe's webhooks client. */
 export type AiMessagesClient = Pick<Anthropic["messages"], "create">;
@@ -87,7 +88,9 @@ Rules:
 - Never infer, guess, or add outside knowledge, even if you recognize the study.
 - If a field is not stated in the text, its value must be null. Do not write "not mentioned", "unclear", or similar text — use null.
 - Never turn a correlation the study reports into a causal claim.
-- Keep each field to 1-2 concise sentences, in the same language as the input text.`;
+- Keep each field to 1-2 concise sentences, in the same language as the input text.
+
+${ANTI_PROMPT_INJECTION_CLAUSE}`;
 
 export async function extractStudyFields(
   record: Pick<NormalizedRecord, "title" | "abstract">,
@@ -106,7 +109,10 @@ export async function extractStudyFields(
       tools: [EXTRACTION_TOOL],
       tool_choice: { type: "tool", name: EXTRACTION_TOOL_NAME },
       messages: [
-        { role: "user", content: `Title and abstract:\n\n${text.slice(0, serverEnv.AI_MAX_INPUT_CHARS)}` },
+        {
+          role: "user",
+          content: `Title and abstract:\n\n${wrapUntrustedText(text.slice(0, serverEnv.AI_MAX_INPUT_CHARS))}`,
+        },
       ],
     }),
   );

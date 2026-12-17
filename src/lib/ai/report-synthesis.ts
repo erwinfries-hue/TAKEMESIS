@@ -4,6 +4,7 @@ import { z } from "zod";
 import { serverEnv } from "@/lib/env/server";
 import { getAnthropicClient } from "./anthropic-client";
 import { recordAiCallMetric, timeAiCall } from "./ai-call-metrics";
+import { ANTI_PROMPT_INJECTION_CLAUSE, wrapUntrustedText } from "./untrusted-content";
 import type { AiMessagesClient, ExtractedStudyFields } from "./study-extraction";
 
 export interface ReportSynthesisStudyInput {
@@ -70,7 +71,9 @@ const SYSTEM_PROMPT = `You synthesize a set of already-extracted study summaries
 - Never claim "no evidence of an effect" means "evidence of no effect".
 - The practical interpretation must stay general orientation, not individualized medical, legal, or financial advice, and must not replace professional consultation.
 - Write in the same language as the question.
-- Reflect the given overall confidence level honestly in your tone.`;
+- Reflect the given overall confidence level honestly in your tone.
+
+${ANTI_PROMPT_INJECTION_CLAUSE}`;
 
 function formatStudy(study: ReportSynthesisStudyInput, index: number): string {
   const f = study.fields;
@@ -95,7 +98,7 @@ export async function synthesizeReport(
   }
 
   const studySummaries = input.studies.map(formatStudy).join("\n\n");
-  const userContent = `Question: ${input.question}\nOverall evidence confidence: ${input.confidenceLabel}\n\nStudy summaries:\n\n${studySummaries.slice(0, serverEnv.AI_MAX_INPUT_CHARS)}`;
+  const userContent = `Question: ${input.question}\nOverall evidence confidence: ${input.confidenceLabel}\n\nStudy summaries:\n\n${wrapUntrustedText(studySummaries.slice(0, serverEnv.AI_MAX_INPUT_CHARS))}`;
 
   const { response, durationMs } = await timeAiCall("report_synthesis", () =>
     client.create({
