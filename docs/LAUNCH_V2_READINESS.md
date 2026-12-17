@@ -1,0 +1,112 @@
+# LAUNCH V2.0 — Abschliessende Bewertung
+
+**Datum:** 2026-12-17
+**Grundlage:** `docs/LAUNCH_V2_PLAN.md` (12 Arbeitspakete), `docs/LAUNCH_V2_TEST_RESULTS.md` (alle tatsächlich ausgeführten Testläufe), `docs/LAUNCH_V2_LEGAL_CHECKLIST.md`, `docs/OPEN_RISKS.md`
+**Verfasst von:** Claude Code, im Auftrag des LAUNCH-V2.0-Auftrags (Abschnitt 13/14)
+
+Jede Aussage unten ist als **IMPLEMENTIERT / GETESTET / FREIGEGEBEN / HYPOTHESE** gekennzeichnet, wie vom Auftrag gefordert. Kein Eintrag behauptet einen Testlauf, der nicht tatsächlich stattgefunden hat (`docs/CLAUDE.md`).
+
+---
+
+## 1. Launch-Urteil
+
+## **CONDITIONAL GO — nur für die bestehende begrenzte Beta (Entscheidung #15, 15 Nutzer), kein breiter öffentlicher Marketingstart.**
+
+Begründung in Kürze: Alle P0-Pakete sind technisch **GETESTET** (vollständige Regressionsläufe, siehe unten), aber **keines ist formell FREIGEGEBEN** — das gesamte Projekt-Statusvokabular verlangt ausdrücklich, dass nur `ACCEPTED` als abgeschlossen gilt, und diese Freigabe liegt bei dir. Vier rechtliche Themen sind laut `docs/LAUNCH_V2_LEGAL_CHECKLIST.md` nie fachlich geprüft worden (Schweizer DSG, DSGVO, KI-Transparenzpflichten, Nutzungsrechte an Quellendaten). Der Auftrag selbst schliesst das für ein uneingeschränktes GO aus ("Offene wesentliche Rechts-... Fehler erlauben kein Conditional Go") — ein **CONDITIONAL GO im engen, bereits laufenden Beta-Rahmen** ist trotzdem vertretbar, weil dieser Rahmen genau die "kontrollierte, begrenzte Veröffentlichung" ist, die der Auftrag für ein Conditional Go vorsieht. Ein Ausbau auf breite Werbung/SEO-Push sollte erst nach den rechtlichen Klärungen erfolgen.
+
+Zusätzlich offen: zwei Human-Stop-Conditions (Stripe Tax, Vercel-Auto-Deploy) warten seit mehreren Nachrichten auf deine Antwort, und eine echte End-to-End-Prüfung der KI-Pipeline mit echtem Netzwerkzugriff hat in dieser Sandbox nie stattgefunden.
+
+---
+
+## 2. Was tatsächlich umgesetzt wurde (IMPLEMENTIERT + GETESTET)
+
+Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbeitet. Commits `15be513` … `e3008ba` auf Branch `claude/takemesis-mvp-app-f622xx`.
+
+| Paket | Ergebnis | Status |
+|---|---|---|
+| PKG-1 Claim-to-Source-Verifikation | Unabhängiger zweiter KI-Prüfpass klassifiziert jede Kernaussage gegen Studiendaten; `null` statt erfundenem "geprüft" bei Ausfall. Kosten-/Latenz-Logging für alle KI-Calls. | GETESTET |
+| PKG-2 Evidence-Integrity-Härtung | Evidence Passport zeigt unbekannten Retraction-Status explizit statt ihn zu verstecken. | GETESTET |
+| PKG-3 Report V2.0 | Neue 6-Abschnitt-Struktur: Evidence Verdict (festes 5-Werte-Vokabular, "nicht überzeugend" nie als "widerlegt"), Evidenz dafür/dagegen, Widerspruchserklärung. Ein echter, vorbestehender Mobile-Overflow-Bug gefunden und behoben. | GETESTET |
+| PKG-4 Kosten-/Latenz-Instrumentierung | In PKG-1 integriert (wie geplant), nicht separat. | GETESTET |
+| PKG-5 Homepage-Messaging | Neue Hero-Headline nach deiner Freigabe. | GETESTET |
+| PKG-6 Zahlungs-/Delivery-Regression | 8 geforderte Testfälle auf bestehende grüne Tests zurückgeführt, plus 2 echte historische Live-Käufe als Beleg. | GETESTET |
+| PKG-7 API-Resilienz & Security | Prompt-Injection-Schutz auf alle 4 KI-Module ausgeweitet. 2 echte Lücken gefunden+behoben: `AI_TIMEOUT_MS`/`AI_MAX_RETRIES` nie an den Anthropic-Client übergeben; `/api/report-chat` ohne Rate-Limit. | GETESTET |
+| PKG-8 Rechtliche Prüfliste | Siehe Abschnitt 5 unten — Dokument fertig, 4 Themen offen für Fachperson. | GETESTET (Dokument) |
+| PKG-9 Benchmark & Red Team | Security-Red-Team: 2 weitere echte Lücken gefunden+behoben (Checkout-Token-Mismatch, Admin-Login-Brute-Force). Benchmark: 50 Testfragen, Klassifikationsschicht vollständig gegen echten Code verifiziert. | GETESTET für Sicherheits-/Klassifikationsteil; **BLOCKED** für den wissenschaftlichen Ergebnis-Teil (siehe Abschnitt 6) |
+| Lösch-Funktion (ausserhalb des Originalplans, auf deine Anfrage) | Admin kann einen Report inkl. aller Daten unwiderruflich löschen, mit Tippen-zum-Bestätigen und Audit-Log. | GETESTET |
+| PKG-10 Claim Auditor MVP | Neuer 4. Eingabemodus, nicht-verdrängend. Zerlegt eine Aussage, nie ein Urteil über ihre Wahrheit. Teilaussagen werden bei Kauf über die bestehende PKG-1-Logik klassifiziert. | GETESTET |
+| PKG-11 Evidence Cards | Bestehende Funktion verifiziert, erfüllt alle Anforderungen, keine Codeänderung am Feature nötig. | GETESTET |
+| PKG-12 Public Evidence Library | Technisches Gerüst (Routing, SEO, Sitemap) vollständig; die 6 echten Inhalte bewusst nicht erfunden. | Gerüst GETESTET, Inhalt **BLOCKED** |
+
+**Gesamter Regressionsstand nach dem letzten Paket (PKG-12):** Lint clean, Typecheck clean, **1051/1051 Unit-Tests**, 1/1 Integrationstest, sauberer Produktionsbuild, **78/78 E2E-Tests**, **22/22 a11y-Tests**. Jeder einzelne Zwischenstand ist mit Befehl und Ergebnis in `docs/LAUNCH_V2_TEST_RESULTS.md` dokumentiert.
+
+---
+
+## 3. Wissenschaftliche Qualität
+
+**IMPLEMENTIERT:** Die Kontrollschicht-Architektur ist vollständig: unabhängige Claim-Verifikation (PKG-1), festes Evidence-Verdict-Vokabular ohne Fehlschluss-Risiko (PKG-3), Retraction-Transparenz (PKG-2), Prompt-Injection-Schutz auf allen 4 KI-Modulen (PKG-7).
+
+**GETESTET (Klassifikationsebene):** Das Hochrisiko-Gate lässt sich nicht durch Formulierungstricks umgehen; Prompt-Injection-Payloads gegen alle KI-Module führen nachweislich zu keiner Sonderbehandlung; die Studien-Design-Klassifikation für 50 reale Testfragen wurde gegen den tatsächlichen Code verifiziert (6 eigene Tippfehler dabei selbst gefunden und korrigiert).
+
+**HYPOTHESE, nicht GETESTET:** Ob eine echte Live-Suche + KI-Synthese für eine reale Frage tatsächlich die richtigen Studien findet, korrekt zusammenfasst und korrekt klassifiziert — das konnte in dieser Sandbox **nie** geprüft werden, weil kein Netzwerkzugriff zu den Quellen-APIs oder zu Anthropic besteht. Das betrifft: die 3 im Auftrag geforderten Showcase-Reports (nie erstellt), die ≥15 manuellen Tiefenprüfungen aus PKG-9 (nie durchgeführt), und jede reale Kostenmessung pro Report (nie gemessen, nur geschätzt). **Das ist die grösste verbleibende Unsicherheit vor einem vollen GO** — eine Architektur kann technisch sauber sein und trotzdem in der Praxis unerwartete Ergebnisse liefern, bis sie einmal echt gelaufen ist.
+
+---
+
+## 4. UX und Conversion
+
+**IMPLEMENTIERT + GETESTET:** Neue Report-Struktur mit sofort sichtbarem Verdict, neue Hero-Headline, Claim Auditor als zusätzlicher (nicht verdrängender) Eingabepfad, durchgängig mobilfreundlich (4 Breakpoints automatisiert geprüft), barrierefrei (22 a11y-Tests grün).
+
+**HYPOTHESE:** Ob die neue Report-Struktur und die neue Headline tatsächlich mehr Käufe auslösen, ist unbelegt — dafür braucht es echte Besucherdaten nach dem Livegang, wie der Auftrag selbst festhält ("Conversion... müssen nach der technischen Abnahme mit realen Nutzern validiert werden").
+
+---
+
+## 5. Kosten
+
+**BELEGT:** Keine neuen laufenden Fixkosten durch LAUNCH V2.0 (Sentry/PostHog/Resend/Supabase/Stripe bereits vorhanden und unverändert). Alle neuen KI-Module nutzen denselben bereits konfigurierten `AI_MODEL` (Claude Haiku, Erwins expliziter Kostenentscheid).
+
+**GESCHÄTZT, nicht GEMESSEN:** Die tatsächliche Kostenwirkung pro Report durch PKG-1 (Claim-Verifikation) und PKG-10 (Claim-Zerlegung) — je ein zusätzlicher Haiku-Call. Die dafür gebaute Kosten-/Latenz-Instrumentierung (PKG-4, integriert in PKG-1) liefert echte Zahlen, sobald `CLAIM_VERIFICATION_ENABLED`/`CLAIM_AUDITOR_ENABLED` in Produktion aktiv sind — vorher bleibt es eine Schätzung.
+
+**UNBEKANNT, muss von dir bestätigt werden:** Ob `AI_EXTRACTION_ENABLED` (und seit heute `CLAIM_VERIFICATION_ENABLED`/`CLAIM_AUDITOR_ENABLED`) in der echten Vercel-Produktionsumgebung aktiv sind — ich kann die dortige Umgebungskonfiguration nicht einsehen. Alle drei sind standardmässig **aus**.
+
+---
+
+## 6. Risiken — Top 5
+
+1. **Nie live getestete KI-Pipeline.** Weder die ursprüngliche Suche/Synthese noch die neuen PKG-1/PKG-10-Module wurden je mit echtem `ANTHROPIC_API_KEY` und echtem Quellenzugriff durchlaufen. *Gegenmassnahme:* Vor Aktivierung der Flags in Produktion einmal gezielt mit 2–3 bekannten Testfragen (z. B. die in `docs/OPEN_RISKS.md` dokumentierten Kreatin-/Herz-Kreislauf-Fälle) manuell durchlaufen und das Ergebnis selbst lesen, bevor es live geht.
+2. **4 ungeklärte Rechtsthemen** (DSG, DSGVO, KI-Transparenz, Quellennutzungsrechte). *Gegenmassnahme:* `docs/LAUNCH_V2_LEGAL_CHECKLIST.md` einer Fachperson vorlegen, bevor die Beta über den jetzigen 15-Personen-Rahmen hinausgeht.
+3. **Zwei unbeantwortete Human-Stop-Conditions** (Stripe Tax aktiv? Vercel Auto-Deploy auf `main`?). *Gegenmassnahme:* Beide sind reine Account-Prüfungen à 2 Minuten — siehe Abschnitt 8.
+4. **PKG-12-Inhalt fehlt** (0 von 6 öffentlichen Evidence Checks). *Gegenmassnahme:* Sobald echte Recherche möglich ist (nach Deployment mit Netzwerkzugriff), genügt ein Dateneintrag in `src/content/evidence-checks.ts` — keine weitere Codeänderung nötig.
+5. **AI-Flags könnten divergieren:** Code und Dokumentation gehen von `CLAIM_VERIFICATION_ENABLED=false`/`CLAIM_AUDITOR_ENABLED=false` aus; falls in Vercel versehentlich anders gesetzt, weicht das reale Verhalten von dem hier getesteten (simulierten) ab. *Gegenmassnahme:* Einmaliger Abgleich der Vercel-Environment-Variablen gegen `docs/.env.example`.
+
+## 7. Chancen — Top 5
+
+1. **Claim Auditor (PKG-10)** — neuer, differenzierender Eingabepfad speziell für "Ist das wirklich wahr?"-Momente, direkt auf die neue Markenbotschaft einzahlend. *Erwartete Wirkung:* mittel-hoch, *Unsicherheit:* hoch (unbelegt bis echte Nutzerdaten vorliegen).
+2. **Evidence Verdict mit festem Vokabular (PKG-3)** — sofort verständliches Ergebnis statt Fliesstext, senkt die Hürde, den Report überhaupt zu lesen. *Erwartete Wirkung:* mittel, *Unsicherheit:* mittel.
+3. **Public Evidence Library (PKG-12), sobald befüllt** — organischer SEO-Zugang ohne Werbekosten, passend zur Priorität "organisches Wachstum vor bezahlter Reichweite". *Erwartete Wirkung:* hoch, aber langfristig, *Unsicherheit:* hoch (0 Inhalte bisher).
+4. **Claim-Verifikationsschicht (PKG-1)** als Vertrauenssignal im Marketing ("jede Aussage unabhängig gegengeprüft") — ein konkretes, überprüfbares Unterscheidungsmerkmal gegenüber generischer KI-Textproduktion. *Erwartete Wirkung:* mittel, *Unsicherheit:* mittel.
+5. **Lösch-Funktion** schliesst ein bisher offenes Datenschutzversprechen — relevant für Vertrauen und evtl. künftige DSGVO-Konformität. *Erwartete Wirkung:* gering direkt, aber Voraussetzung für Punkt 2 der Risikoliste. *Unsicherheit:* gering.
+
+---
+
+## 8. Offene Aufgaben, nach Schwere priorisiert
+
+| Schwere | Aufgabe | Wer |
+|---|---|---|
+| Hoch | Rechtliche Prüfung der 4 offenen Themen in `docs/LAUNCH_V2_LEGAL_CHECKLIST.md` | Fachperson (Treuhänder/Anwalt) |
+| Hoch | Einmaliger echter Testlauf der KI-Pipeline vor Produktivschaltung der Flags | Du, nach Deployment |
+| Mittel | Stripe-Dashboard: Stripe Tax aktiv? (Settings → Tax) | Du |
+| Mittel | Vercel-Dashboard: Auto-Deploy bei Push auf `main` aktiv? | Du |
+| Mittel | Alle 12 Pakete formell als ACCEPTED gegenzeichnen (oder gezielt Nacharbeit anfordern) | Du |
+| Niedrig | 6 echte Evidence-Check-Inhalte recherchieren, sobald möglich (PKG-12) | Du / nach Deployment |
+| Niedrig | Anthropic als Auftragsverarbeiter auf der Datenschutzseite ergänzen, sobald KI-Funktionen aktiv geschaltet werden | Code-Änderung, kann ich übernehmen |
+
+---
+
+## 9. Konkreter Vermarktungsstart
+
+**HYPOTHESE / Vorschlag, nicht umgesetzt** — kein eigenes GTM-Playbook wurde in diesem Zyklus erstellt (nicht angefordert). Kurzskizze, abgeleitet aus dem bereits Gebauten:
+
+- **Kanäle:** Organisch zuerst (SEO über `/topics`, `/methodology`, später `/evidence`), passend zur Auftragspriorität "organisches Wachstum vor bezahlter Reichweite". Kein bezahltes Marketing ohne deine ausdrückliche Freigabe (No-Go-Liste, Abschnitt 11.3 des Originalauftrags).
+- **Inhalte:** Sobald rechtlich geklärt, die neue Hero-Headline ("Ist das wirklich wissenschaftlich belegt?") als zentrale Botschaft; 2–3 echte, verifizierte Beispiel-Fragen als erste Public-Evidence-Library-Einträge, die auch als Social-Share-Material taugen (Evidence Cards, PKG-11, bereits fertig).
+- **Messgrössen:** Bereits vorhandene PostHog-Analytics weiterverwenden (keine neue Instrumentierung nötig); Kosten-/Latenz-Daten aus PKG-1/PKG-4 als Frühindikator für Skalierbarkeit beobachten, sobald die KI-Flags aktiv sind.
+- **Nächste konkrete Aktion:** Beta im jetzigen 15-Personen-Rahmen fortsetzen, parallel rechtliche Klärung einleiten — erst danach den Rahmen erweitern.
