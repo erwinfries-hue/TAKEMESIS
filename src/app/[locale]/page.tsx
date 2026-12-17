@@ -37,8 +37,9 @@ export default async function Home() {
           {dict.brand.claim}
         </p>
         <h1 className="max-w-4xl text-2xl font-semibold leading-tight text-brand-navy-900">
-          {dict.home.description}
+          {dict.home.heroHeadline}
         </h1>
+        <p className="max-w-2xl text-brand-neutral-600">{dict.home.description}</p>
         <LiveDemoPreview dict={dict} teaser={demoTeaser} locale={locale} />
       </section>
 
