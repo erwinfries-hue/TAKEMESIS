@@ -170,4 +170,9 @@ export class SupabaseReportRepository implements ReportRepository {
     if (error) throw error;
     return (data as ReportRow[]).map(toDomain);
   }
+
+  async deleteById(id: string): Promise<void> {
+    const { error } = await getSupabaseClient().from("reports").delete().eq("id", id);
+    if (error) throw error;
+  }
 }

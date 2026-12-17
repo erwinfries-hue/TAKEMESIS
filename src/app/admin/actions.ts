@@ -7,6 +7,7 @@ import { SupabasePaymentRepository } from "@/lib/payments/supabase-payment-repos
 import { SupabaseAuditLogRepository } from "@/lib/admin/supabase-audit-log-repository";
 import {
   blockReport,
+  deleteReportAndData,
   markRefundPending,
   recordRefunded,
   retryReport,
@@ -82,5 +83,16 @@ export async function recordRefundedAction(formData: FormData): Promise<void> {
 export async function retryReportAction(formData: FormData): Promise<void> {
   const deps = await actionDeps();
   await retryReport(deps, reportIdFrom(formData));
+  revalidatePath("/admin");
+}
+
+export async function deleteReportAction(formData: FormData): Promise<void> {
+  const deps = await actionDeps();
+  const confirmation = formData.get("confirmDelete");
+  await deleteReportAndData(
+    deps,
+    reportIdFrom(formData),
+    typeof confirmation === "string" ? confirmation : "",
+  );
   revalidatePath("/admin");
 }

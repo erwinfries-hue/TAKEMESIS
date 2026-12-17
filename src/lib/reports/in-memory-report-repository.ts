@@ -73,4 +73,8 @@ export class InMemoryReportRepository implements ReportRepository {
   async listAll(): Promise<Report[]> {
     return Array.from(this.reports.values()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
+
+  async deleteById(id: string): Promise<void> {
+    this.reports.delete(id);
+  }
 }

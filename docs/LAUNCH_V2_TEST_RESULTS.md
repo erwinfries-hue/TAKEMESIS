@@ -169,7 +169,7 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 | Excessive API Calls | **Behoben wo fehlend.** Free-Search und Topic-Subscribe waren bereits begrenzt; `/api/report-chat` und Admin-Login hatten **kein Rate-Limit** — jetzt mit demselben Tages-Limit-Muster abgesichert (30/Tag bzw. 20/Tag pro IP). `check-updates` ist bereits durch 24h-Cooldown pro Report abgesichert. |
 | Injection aus Forschungsquellen (HTML/Markdown) | **Sicher, verifiziert.** Keine `dangerouslySetInnerHTML`-Verwendung auf externen Inhalten im gesamten Code (einzige Fundstelle: `layout.tsx`s JSON-LD, escaped, nur interne Konfigurationsdaten). React escaped Text-Interpolation automatisch. |
 | Prompt-Injection (KI-Eingaben) | **Gehärtet (PKG-7), jetzt auf alle 4 KI-Module ausgeweitet.** `report-chat.ts` (die am direktesten nutzergesteuerte KI-Eingabe im ganzen Produkt) hatte noch keinen `<untrusted_source_text>`-Schutz und keine Kosten-Instrumentierung — jetzt konsistent mit den anderen 3 Modulen. |
-| Fehlende Datenlöschung | **Echter, nicht behobener Fund.** `FINAL_CONCEPT_DECISIONS.md` #5 verspricht "Nutzer kann jederzeit frühere Löschung verlangen", aber es existiert **keine einzige Lösch-Aktion** im Code (nicht einmal im Admin-Bereich) — nur der automatische Status-Wechsel zu "expired" nach 12 Monaten, der die Daten nicht tatsächlich entfernt. Aktuell nur per direktem Datenbankzugriff durch Erwin möglich. Das Schema hat bereits `ON DELETE CASCADE` von allen abhängigen Tabellen auf `reports` — eine echte Lösch-Funktion wäre daher technisch klein, ist aber eine **neue, unwiderrufliche Admin-Fähigkeit** und wurde bewusst nicht ungefragt gebaut. |
+| Fehlende Datenlöschung | **Behoben, siehe eigener Abschnitt unten.** `FINAL_CONCEPT_DECISIONS.md` #5 verspricht "Nutzer kann jederzeit frühere Löschung verlangen" — es gab **keine einzige Lösch-Aktion** im Code. Nach ausdrücklicher Freigabe ("lösch-funktion bauen bitte") jetzt als Admin-Funktion mit Bestätigungs-Phrase und Audit-Log-Eintrag umgesetzt. |
 | Zugriffskontroll-Lücke (gefunden + behoben) | `startCheckoutForReport` akzeptierte `reportId`+`reportToken` bisher als ungeprüftes Paar (beide verstecke Formularfelder) — bei einer manipulierten Übermittlung hätte eine falsche Token-Zuordnung in die Stripe-Metadaten gelangen können, wodurch die "Report fertig"-E-Mail auf den falschen Report verlinkt hätte. Da beide Werte unabhängig voneinander nicht erratbar sind, war dies nie gegen fremde Nutzer ausnutzbar — trotzdem jetzt mit `ReportTokenMismatchError` abgesichert. |
 | Admin-Login-Brute-Force (gefunden + behoben) | Kein Rate-Limit auf Login-Versuche trotz bereits korrekt timing-sicherem Credential-Vergleich — jetzt mit 20/Tag pro IP abgesichert. |
 
@@ -190,6 +190,26 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 **Nicht verifizierbar in dieser Sandbox (ehrlich offen):** Was eine echte Live-Suche + KI-Synthese für die als `liveSearchNeeded` markierten Fragen tatsächlich findet und schlussfolgert (widersprüchliche Ergebnisse, Null-Ergebnisse, geringes Evidenzvolumen, tatsächlich zurückgezogene Studien in echten Suchergebnissen, Populationsunterschiede in echten Studien) — das erfordert echten Netzwerkzugriff zu den Quellen-APIs und zu Anthropic, der in dieser Sandbox nicht besteht. Das ist dieselbe, bereits mehrfach dokumentierte Einschränkung wie bei den 3 Showcase-Reports (PKG-3) und der Live-Verifikation der Claim-Verifikation (PKG-1).
 
 **Status:** TESTED für den Security-Red-Team-Teil (9a) und die Klassifikationsschicht des Benchmarks (9b). **BLOCKED** für den eigentlichen wissenschaftlichen Ergebnis-Teil des Benchmarks (die ≥15 manuellen Tiefenprüfungen der tatsächlichen Suchergebnisse/Synthese) — das kann erst nach einem echten Deployment mit Netzwerkzugriff durchgeführt werden. **Gate G3 ist damit nicht vollständig erreichbar in dieser Sandbox-Umgebung** — die Klassifikations-/Sicherheitsebene ist sauber, die inhaltliche wissenschaftliche Qualität der Endergebnisse bleibt bis zum Live-Betrieb ungeprüft.
+
+### Nachtrag: Lösch-Funktion (nach ausdrücklicher Freigabe "lösch-funktion bauen bitte")
+
+Der bei 9a gefundene, bewusst nicht ungefragt behobene Fund ("Fehlende Datenlöschung") ist jetzt geschlossen.
+
+**Umsetzung:**
+- `ReportRepository.deleteById(id)` — neue Methode im Interface, implementiert in `SupabaseReportRepository` (`DELETE FROM reports WHERE id = ...`, nutzt das bereits vorhandene `ON DELETE CASCADE` auf allen abhängigen Tabellen) und `InMemoryReportRepository`.
+- `deleteReportAndData(deps, reportId, confirmation)` in `src/lib/admin/report-actions.ts` — folgt demselben Muster wie `revokeReport`/`blockReport`/etc.: lädt den Report zuerst (um Existenz zu prüfen und `previousStatus`/`createdAt` für das Audit-Log zu erfassen), prüft serverseitig, dass `confirmation === "LÖSCHEN"` (`DeleteConfirmationMismatchError` sonst), löscht dann, protokolliert danach im `admin_audit_log` (Aktion `delete_report_and_data`). Das Audit-Log-Metadata enthält bewusst **nicht** die ursprüngliche Fragestellung — das würde den Zweck der Löschung teilweise unterlaufen (CLAUDE.md: "no unnecessary personal data").
+- `deleteReportAction(formData)` in `src/app/admin/actions.ts` — Server-Action-Wrapper, liest `confirmDelete` aus dem Formular, ruft `revalidatePath("/admin")`.
+- UI in `src/app/admin/page.tsx`: pro Report-Zeile ein eigenes Formular mit Texteingabe (`pattern="^LÖSCHEN$"`, HTML-natives Tippen-zum-Bestätigen, kein JS-Dialog nötig — die Admin-Seite ist komplett serverseitig gerendert) und Button "Endgültig löschen", verfügbar unabhängig vom Lifecycle-Status (eine Löschanfrage kann in jedem Zustand eintreffen).
+- Unsichtbar bleibt der clientseitige Zustand: kein neuer Client-Component nötig, kein neuer Farb-Token (wiederverwendet `text-brand-warning-600`, da kein dediziertes Gefahren-Rot im Projekt existiert).
+
+**Tests (neu in `src/lib/admin/report-actions.test.ts`):**
+- Falsche Bestätigungsphrase → `DeleteConfirmationMismatchError`, Report bleibt, kein Audit-Log-Eintrag.
+- Korrekte Phrase → Report ist weg (`findById` liefert `null`), Audit-Log-Eintrag mit `action: "delete_report_and_data"` und Metadata, die ausschliesslich `previousStatus`/`createdAt` enthält (keine Fragetext-Felder).
+- Nicht existierender Report → wirft, ohne etwas zu löschen oder zu protokollieren.
+
+**Regressionsdurchlauf:** Lint clean, Typecheck clean, **1010/1010 Unit-Tests** (119 Dateien), 1/1 Integrationstest, sauberer Rebuild (`pkill -9 -f "next"; rm -rf .next; npm run build`) erfolgreich, **72/72 E2E-Tests**, **21/21 a11y-Tests** (die Admin-Seite selbst ist wie bisher nicht Teil der a11y-Suite, da sie Login voraussetzt — unverändert gegenüber dem bisherigen Stand).
+
+**Status:** TESTED. Noch nicht ACCEPTED — ausstehend: Freigabe durch den Auftraggeber.
 
 ---
 

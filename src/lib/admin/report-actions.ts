@@ -15,6 +15,20 @@ export interface AdminActionDeps {
   adminEmail: string;
 }
 
+/**
+ * Typed into a plain text input (no JS confirm dialog — the admin page is
+ * fully server-rendered) as a deliberate extra step before an irreversible
+ * delete, on top of the HTML `pattern` attribute on that same input.
+ */
+export const DELETE_REPORT_CONFIRMATION_PHRASE = "LÖSCHEN";
+
+export class DeleteConfirmationMismatchError extends Error {
+  constructor() {
+    super(`Confirmation phrase must be exactly "${DELETE_REPORT_CONFIRMATION_PHRASE}"`);
+    this.name = "DeleteConfirmationMismatchError";
+  }
+}
+
 /** Link revocation is a flag independent of lifecycle status — a report can be revoked regardless of what state it's in, same self-revoke mechanic decision #6 gives the buyer, exposed here for admin use (e.g. abuse reports). */
 export async function revokeReport(deps: AdminActionDeps, reportId: string): Promise<Report> {
   const report = await deps.reportRepository.update(reportId, {
@@ -91,4 +105,34 @@ export async function retryReport(
     targetId: reportId,
   });
   return report;
+}
+
+/**
+ * Permanent erasure (FINAL_CONCEPT_DECISIONS.md #5: "user can request
+ * earlier deletion anytime") — irreversible, so it requires the admin to
+ * type a fixed confirmation phrase first. The audit log entry deliberately
+ * excludes the original question text: keeping even a truncated copy of it
+ * would partially defeat the point of deleting personal data (CLAUDE.md:
+ * "no unnecessary personal data").
+ */
+export async function deleteReportAndData(
+  deps: AdminActionDeps,
+  reportId: string,
+  confirmation: string,
+): Promise<void> {
+  if (confirmation !== DELETE_REPORT_CONFIRMATION_PHRASE) {
+    throw new DeleteConfirmationMismatchError();
+  }
+  const report = await deps.reportRepository.findById(reportId);
+  if (!report) {
+    throw new Error(`Report ${reportId} not found`);
+  }
+  await deps.reportRepository.deleteById(reportId);
+  await deps.auditLogRepository.record({
+    adminEmail: deps.adminEmail,
+    action: "delete_report_and_data",
+    targetType: "report",
+    targetId: reportId,
+    metadata: { previousStatus: report.status, createdAt: report.createdAt },
+  });
 }

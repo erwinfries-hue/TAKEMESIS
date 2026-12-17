@@ -4,6 +4,9 @@ import { transitionReportStatus } from "@/lib/reports/report-service";
 import { InMemoryAuditLogRepository } from "./in-memory-audit-log-repository";
 import {
   blockReport,
+  DeleteConfirmationMismatchError,
+  deleteReportAndData,
+  DELETE_REPORT_CONFIRMATION_PHRASE,
   markRefundPending,
   recordRefunded,
   retryReport,
@@ -134,5 +137,42 @@ describe("retryReport", () => {
       action: "retry_report",
       targetId: deps.reportId,
     });
+  });
+});
+
+describe("deleteReportAndData", () => {
+  it("rejects a wrong confirmation phrase without deleting or logging anything", async () => {
+    const deps = await setUp();
+    await expect(deleteReportAndData(deps, deps.reportId, "delete")).rejects.toThrow(
+      DeleteConfirmationMismatchError,
+    );
+
+    const stillThere = await deps.reportRepository.findById(deps.reportId);
+    expect(stillThere).not.toBeNull();
+    expect(await deps.auditLogRepository.listRecent()).toHaveLength(0);
+  });
+
+  it("deletes the report and logs the action without the original question text", async () => {
+    const deps = await setUp();
+    await deleteReportAndData(deps, deps.reportId, DELETE_REPORT_CONFIRMATION_PHRASE);
+
+    expect(await deps.reportRepository.findById(deps.reportId)).toBeNull();
+
+    const log = await deps.auditLogRepository.listRecent();
+    expect(log[0]).toMatchObject({
+      adminEmail: "admin@tekmesis.com",
+      action: "delete_report_and_data",
+      targetId: deps.reportId,
+      metadata: { previousStatus: "draft" },
+    });
+    expect(Object.keys(log[0].metadata ?? {}).sort()).toEqual(["createdAt", "previousStatus"]);
+  });
+
+  it("throws when the report does not exist, without deleting or logging", async () => {
+    const deps = await setUp();
+    await expect(
+      deleteReportAndData(deps, "00000000-0000-0000-0000-000000000000", DELETE_REPORT_CONFIRMATION_PHRASE),
+    ).rejects.toThrow();
+    expect(await deps.auditLogRepository.listRecent()).toHaveLength(0);
   });
 });

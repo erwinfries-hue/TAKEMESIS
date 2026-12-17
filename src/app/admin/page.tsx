@@ -7,8 +7,10 @@ import type { Report } from "@/lib/reports/types";
 import type { ReportStatus } from "@/lib/reports/lifecycle";
 import { isReportStuck, STUCK_REPORT_THRESHOLD_MINUTES } from "@/lib/reports/stuck-report";
 import { adminLogoutAction } from "./login/actions";
+import { DELETE_REPORT_CONFIRMATION_PHRASE } from "@/lib/admin/report-actions";
 import {
   blockReportAction,
+  deleteReportAction,
   markRefundPendingAction,
   recordRefundedAction,
   retryReportAction,
@@ -196,6 +198,22 @@ export default async function AdminOverviewPage() {
                           </button>
                         </form>
                       )}
+                      <form action={deleteReportAction} className="flex items-center gap-1">
+                        <input type="hidden" name="reportId" value={report.id} />
+                        <input
+                          type="text"
+                          name="confirmDelete"
+                          required
+                          pattern={`^${DELETE_REPORT_CONFIRMATION_PHRASE}$`}
+                          placeholder={DELETE_REPORT_CONFIRMATION_PHRASE}
+                          title={`Zum endgültigen Löschen "${DELETE_REPORT_CONFIRMATION_PHRASE}" eingeben`}
+                          aria-label={`Löschung bestätigen: "${DELETE_REPORT_CONFIRMATION_PHRASE}" eingeben`}
+                          className="w-24 rounded border border-brand-neutral-200 px-1 py-0.5 text-xs"
+                        />
+                        <button type="submit" className="text-brand-warning-600 hover:underline">
+                          Endgültig löschen
+                        </button>
+                      </form>
                     </div>
                   </td>
                 </tr>
