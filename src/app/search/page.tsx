@@ -31,6 +31,7 @@ import { StudyLookupNotice } from "@/components/study-lookup-notice";
 import { SeedStudyPanel } from "@/components/seed-study-panel";
 import type { NormalizedRecord } from "@/lib/source-adapters/types";
 import { MAX_QUESTION_LENGTH } from "@/lib/security/limits";
+import { MAX_SUB_CLAIMS, MAX_SUB_CLAIM_CHARS } from "@/lib/ai/claim-decomposition";
 import { checkFreeSearchLimit } from "@/lib/security/check-free-search-limit";
 import { checkResearchability } from "@/lib/classification/researchability";
 import { track } from "@/lib/analytics/track";
@@ -79,12 +80,15 @@ export default async function SearchPage({
     claimSubClaim,
   } = await searchParams;
   let question = q?.trim() ?? "";
+  // Defensive cap independent of claim-decomposition.ts's own schema limits
+  // (MAX_SUB_CLAIMS/MAX_SUB_CLAIM_CHARS) — those only bound what the AI
+  // module itself returns; a URL can be hand-crafted directly (e.g. many
+  // repeated claimSubClaim params) without ever going through that AI call,
+  // so this route needs its own limit before anything is stored.
   const claimAuditorSubClaims = claimOriginal
-    ? Array.isArray(claimSubClaim)
-      ? claimSubClaim
-      : claimSubClaim
-        ? [claimSubClaim]
-        : []
+    ? (Array.isArray(claimSubClaim) ? claimSubClaim : claimSubClaim ? [claimSubClaim] : [])
+        .slice(0, MAX_SUB_CLAIMS)
+        .map((subClaim) => subClaim.slice(0, MAX_SUB_CLAIM_CHARS))
     : null;
   const filters = parseFiltersFromParams({ maxAgeYears, studyTypeGroup, studyRegion });
 

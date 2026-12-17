@@ -4,6 +4,29 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 
 ---
 
+## Nachtrag: Security-/Korrektheits-Review der neuesten Teile (Claim Auditor + Admin-Löschfunktion)
+
+**Datum:** 2026-12-17
+**Anlass:** Auf eigene Initiative durchgeführt, während Erwin eine längere Pause machte — gezielt auf die beiden zuletzt hinzugefügten, noch nicht gegengecheckten Teile (PKG-10, Lösch-Funktion).
+
+**1. Echter, signifikanter Fund: Lösch-Funktion konnte keinen bezahlten Report löschen.**
+
+`stripe_webhook_events.report_id` hatte als einzige `report_id`-Fremdschlüsselspalte im gesamten Schema **kein** `ON DELETE CASCADE` (und auch kein `SET NULL`) — Postgres' Standardverhalten (`NO ACTION`) hätte jedes `DELETE FROM reports` für einen bezahlten Report mit einem Fremdschlüssel-Fehler blockiert, da `recordIfNew()` (`src/lib/payments/supabase-webhook-event-repository.ts`) bei jedem Checkout-Webhook einen Eintrag mit `report_id` anlegt. **Die neue Lösch-Funktion hätte also genau bei den Reports versagt, die am ehesten eine echte Löschanfrage betreffen** (bezahlte, nicht Entwürfe) — unentdeckt in dieser Sandbox, weil keine Unit-Tests (InMemoryReportRepository kennt keine Fremdschlüssel) und keine echte Postgres-Verbindung existieren, um das zu bemerken.
+
+Behoben per neuer Migration `supabase/migrations/20260819090000_cascade_delete_stripe_webhook_events.sql`: `ON DELETE CASCADE` statt `NO ACTION`. Bewusst Cascade statt Set-Null gewählt — die Zeile enthält das rohe Stripe-Webhook-Payload (Kunden-E-Mail, Session-/Payment-IDs), ein blosses Entkoppeln hätte diese personenbezogenen Daten stehen gelassen und den Zweck der Löschfunktion unterlaufen. Verifiziert, dass `recordIfNew()`s Idempotenz-Prüfung auf der Stripe-Event-ID schlüsselt, nicht auf `report_id` — das Löschen der Events eines Reports beeinflusst also nie die Idempotenz für andere Reports. **Nicht gegen eine echte Datenbank testbar in dieser Sandbox** (wie jede Migration hier) — muss nach Deployment einmal real verifiziert werden (z. B.: Testreport bezahlen, dann löschen, prüft, dass kein Fehler auftritt und `stripe_webhook_events` leer ist).
+
+**2. Kleinerer, vorsorglicher Fund: unbegrenzte KI-Ausgabe wird zu URL-Parametern.** `claim-decomposition.ts`s Zod-Schema hatte keine Grössenbegrenzung für `subClaims`/`unclearTerms` (derselbe Zustand wie im bereits bestehenden `report-synthesis.ts`s `keyFindings` — kein neues Muster). Neu und spezifisch riskant bei PKG-10: `subClaims` wird vom Client als **wiederholte `claimSubClaim`-Query-Parameter** in die `/search`-URL geschrieben — eine fehlerhafte oder böswillige KI-Antwort mit sehr vielen/sehr langen Einträgen hätte praktische URL-Längengrenzen sprengen können. Behoben mit zwei unabhängigen Schichten:
+- Schema-Ebene (`claim-decomposition.ts`): `subClaims`/`unclearTerms` auf je max. 10 Einträge, je max. 300 Zeichen begrenzt; eine Antwort, die das überschreitet, wird wie jede andere fehlerhafte Form behandelt — `null` statt eines teilweise vertrauten Ergebnisses.
+- Anwendungs-Ebene (`/search/page.tsx`): unabhängige eigene Begrenzung beim Einlesen der `claimSubClaim`-Parameter, da eine URL auch direkt von Hand manipuliert werden kann, ganz ohne den KI-Aufruf zu durchlaufen.
+
+Echter manueller Test: Dev-Server gestartet, `curl` mit 50 Sub-Claims à 2000 Zeichen → vom HTTP-Server selbst mit `431 Request Header Fields Too Large` abgewiesen (bereits bestehender Schutz, unabhängig von dieser Änderung); mit 20 Sub-Claims à 500 Zeichen (deutlich über den neuen Grenzen, aber innerhalb normaler URL-Längen) → `200 OK`, Seite rendert normal, kein Absturz.
+
+**Neue Tests:** 2 neue Fälle in `claim-decomposition.test.ts` (zu viele Sub-Claims → `null`; ein einzelner überlanger Sub-Claim → `null`).
+
+**Regressionsdurchlauf:** Lint clean, Typecheck clean, **1053/1053 Unit-Tests** (128 Dateien), sauberer Rebuild, **78/78 E2E-Tests**.
+
+---
+
 ## PKG-10 — Claim Auditor MVP (P1-A)
 
 **Datum:** 2026-12-17

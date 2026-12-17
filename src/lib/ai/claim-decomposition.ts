@@ -8,11 +8,26 @@ import { recordAiCallMetric, timeAiCall } from "./ai-call-metrics";
 import { ANTI_PROMPT_INJECTION_CLAUSE, wrapUntrustedText } from "./untrusted-content";
 import type { AiMessagesClient } from "./study-extraction";
 
+/**
+ * A real claim realistically decomposes into a handful of sub-claims at
+ * most — these caps exist purely as a fail-safe against a malformed or
+ * adversarial AI response (found 2026-12-17: an unbounded subClaims array
+ * becomes repeated `claimSubClaim` query params when the Claim Auditor
+ * navigates to /search, so an absurd response could blow past practical
+ * URL-length limits). A response that exceeds these is treated the same as
+ * any other malformed shape: safeParse rejects it and the caller gets
+ * `null` — never a truncated, partially-trusted result.
+ */
+export const MAX_SUB_CLAIMS = 10;
+const MAX_UNCLEAR_TERMS = 10;
+export const MAX_SUB_CLAIM_CHARS = 300;
+const MAX_ITEM_CHARS = MAX_SUB_CLAIM_CHARS;
+
 const CLAIM_DECOMPOSITION_RESULT_SCHEMA = z.object({
   isCheckable: z.boolean(),
-  subClaims: z.array(z.string()),
-  unclearTerms: z.array(z.string()),
-  derivedQuestion: z.string(),
+  subClaims: z.array(z.string().max(MAX_ITEM_CHARS)).max(MAX_SUB_CLAIMS),
+  unclearTerms: z.array(z.string().max(MAX_ITEM_CHARS)).max(MAX_UNCLEAR_TERMS),
+  derivedQuestion: z.string().max(MAX_QUESTION_LENGTH),
 });
 
 export type ClaimDecomposition = z.infer<typeof CLAIM_DECOMPOSITION_RESULT_SCHEMA>;

@@ -71,4 +71,24 @@ describe("decomposeClaim", () => {
       "network down",
     );
   });
+
+  it("returns null (not a truncated result) when the AI returns an excessive number of sub-claims — a malformed response must never silently become oversized query params on the client", async () => {
+    const tooManySubClaims: ClaimDecomposition = {
+      ...CHECKABLE,
+      subClaims: Array.from({ length: 50 }, (_, i) => `Teilaussage ${i}`),
+    };
+    const client = fakeClient(tooManySubClaims);
+    const result = await decomposeClaim("Kreatin verbessert das Gedächtnis.", client);
+    expect(result).toBeNull();
+  });
+
+  it("returns null when a single sub-claim is implausibly long", async () => {
+    const oversizedSubClaim: ClaimDecomposition = {
+      ...CHECKABLE,
+      subClaims: ["a".repeat(1000)],
+    };
+    const client = fakeClient(oversizedSubClaim);
+    const result = await decomposeClaim("Kreatin verbessert das Gedächtnis.", client);
+    expect(result).toBeNull();
+  });
 });
