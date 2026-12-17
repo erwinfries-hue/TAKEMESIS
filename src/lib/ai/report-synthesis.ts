@@ -3,6 +3,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { serverEnv } from "@/lib/env/server";
 import { getAnthropicClient } from "./anthropic-client";
+import { recordAiCallMetric, timeAiCall } from "./ai-call-metrics";
 import type { AiMessagesClient, ExtractedStudyFields } from "./study-extraction";
 
 export interface ReportSynthesisStudyInput {
@@ -96,25 +97,36 @@ export async function synthesizeReport(
   const studySummaries = input.studies.map(formatStudy).join("\n\n");
   const userContent = `Question: ${input.question}\nOverall evidence confidence: ${input.confidenceLabel}\n\nStudy summaries:\n\n${studySummaries.slice(0, serverEnv.AI_MAX_INPUT_CHARS)}`;
 
-  const response = await client.create({
-    model: serverEnv.AI_MODEL,
-    max_tokens: 1536,
-    system: SYSTEM_PROMPT,
-    tools: [SYNTHESIS_TOOL],
-    tool_choice: { type: "tool", name: SYNTHESIS_TOOL_NAME },
-    messages: [{ role: "user", content: userContent }],
-  });
+  const { response, durationMs } = await timeAiCall("report_synthesis", () =>
+    client.create({
+      model: serverEnv.AI_MODEL,
+      max_tokens: 1536,
+      system: SYSTEM_PROMPT,
+      tools: [SYNTHESIS_TOOL],
+      tool_choice: { type: "tool", name: SYNTHESIS_TOOL_NAME },
+      messages: [{ role: "user", content: userContent }],
+    }),
+  );
 
   const toolUse = response.content.find(
     (block): block is Anthropic.ToolUseBlock => block.type === "tool_use",
   );
   if (!toolUse) {
+    recordAiCallMetric({ call: "report_synthesis", durationMs, outcome: "empty" });
     return null;
   }
   const parsed = REPORT_SYNTHESIS_RESULT_SCHEMA.safeParse(toolUse.input);
   if (!parsed.success) {
     console.error("AI report synthesis returned an unexpected shape:", parsed.error);
+    recordAiCallMetric({ call: "report_synthesis", durationMs, outcome: "malformed" });
     return null;
   }
+  recordAiCallMetric({
+    call: "report_synthesis",
+    durationMs,
+    outcome: "success",
+    inputTokens: response.usage?.input_tokens,
+    outputTokens: response.usage?.output_tokens,
+  });
   return parsed.data;
 }

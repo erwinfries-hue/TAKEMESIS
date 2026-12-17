@@ -67,6 +67,7 @@ describe("buildPremiumReportData", () => {
     });
 
     expect(report.keyFindings).toBeNull();
+    expect(report.claimVerifications).toBeNull();
     expect(report.interpretedQuestion).toBeNull();
     expect(report.synthesisAvailable).toBe(false);
     expect(report.synthesisText).toBeNull();

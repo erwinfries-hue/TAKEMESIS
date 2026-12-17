@@ -68,10 +68,11 @@ describe("enrichPremiumReportWithAi (AI_EXTRACTION_ENABLED=true, mocked env)", (
 
     const extractStudyFields = vi.fn().mockResolvedValue(FIELDS);
     const synthesizeReport = vi.fn().mockResolvedValue(SYNTHESIS);
+    const verifyClaims = vi.fn();
 
     const enriched = await enrichPremiumReportWithAi(
       { report, detailedRecords: [record] },
-      { extractStudyFields, synthesizeReport },
+      { extractStudyFields, synthesizeReport, verifyClaims },
     );
 
     expect(enriched.profiles[0]).toMatchObject(FIELDS);
@@ -83,6 +84,11 @@ describe("enrichPremiumReportWithAi (AI_EXTRACTION_ENABLED=true, mocked env)", (
     expect(enriched.synthesisText).toBe(SYNTHESIS.synthesis);
     expect(enriched.practicalInterpretationAvailable).toBe(true);
     expect(enriched.practicalInterpretationText).toBe(SYNTHESIS.practicalInterpretation);
+    // CLAIM_VERIFICATION_ENABLED is unset in this file's mocked env — the
+    // independent verification pass must stay off by its own kill-switch
+    // even though AI_EXTRACTION_ENABLED is on.
+    expect(verifyClaims).not.toHaveBeenCalled();
+    expect(enriched.claimVerifications).toBeNull();
   });
 
   it("falls back to the unchanged report if the AI call throws — never crashes, never fabricates", async () => {

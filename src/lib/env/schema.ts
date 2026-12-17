@@ -43,6 +43,12 @@ export const serverEnvSchema = z.object({
 
   ANTHROPIC_API_KEY: z.string().optional(),
   AI_EXTRACTION_ENABLED: booleanFromString.default(false),
+  // Independent kill-switch for the claim-to-source verification pass
+  // (docs/LAUNCH_V2_PLAN.md PKG-1 / docs/EVIDENCE_QUALITY_V2.md) — lets this
+  // one AI step be disabled without turning off AI_EXTRACTION_ENABLED's
+  // study extraction/synthesis. Defaults to false: a new, cost-relevant AI
+  // call must be deliberately turned on, not silently active.
+  CLAIM_VERIFICATION_ENABLED: booleanFromString.default(false),
   // Cheapest current Claude model by Erwin's explicit choice (2026-07-26) —
   // per-report AI cost matters far more than model capability at this
   // extraction/synthesis task and beta scale (15 users). See

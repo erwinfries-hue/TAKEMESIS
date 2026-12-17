@@ -9,6 +9,7 @@ import type { SearchRunResult } from "@/lib/search/run-search";
 import type { EligibilityAssessment } from "@/lib/eligibility/eligibility";
 import { deriveConfidenceLabel, type ConfidenceLabel } from "@/lib/eligibility/teaser";
 import { buildEvidencePassport, type EvidencePassportData } from "@/lib/eligibility/evidence-passport";
+import type { ClaimVerificationItem } from "@/lib/ai/claim-verification";
 
 export const PREMIUM_REPORT_VERSION = "premium-v1";
 
@@ -43,6 +44,13 @@ export interface PremiumReportData {
   evidencePassport: EvidencePassportData;
   /** 5-7 key findings — always null until AI-based synthesis exists; never fabricated. */
   keyFindings: string[] | null;
+  /**
+   * Claim-to-source verification (docs/LAUNCH_V2_PLAN.md PKG-1 / docs/EVIDENCE_QUALITY_V2.md)
+   * — one entry per keyFindings statement, or null when the verification
+   * pass didn't run (disabled, or AI unavailable/failed). Null here must
+   * render as "not automatically checked", never as a passed check.
+   */
+  claimVerifications: ClaimVerificationItem[] | null;
   comparison: PremiumComparisonRow[];
   profiles: PremiumStudyProfile[];
   synthesisAvailable: boolean;
@@ -171,6 +179,7 @@ export function buildPremiumReportData(params: BuildPremiumReportParams): Premiu
     confidenceLabel: deriveConfidenceLabel(eligibility),
     evidencePassport: buildEvidencePassport(searchResult, eligibility),
     keyFindings: null,
+    claimVerifications: null,
     comparison: detailedRecords.map((record) => ({
       citation: buildCitation(record, locale),
       year: record.year,

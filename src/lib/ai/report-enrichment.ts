@@ -7,6 +7,7 @@ import { SupabaseStudyCacheRepository } from "@/lib/studies/supabase-study-cache
 import { studyKeyFor } from "@/lib/studies/types";
 import { extractStudyFields as defaultExtractStudyFields, type ExtractedStudyFields } from "./study-extraction";
 import { synthesizeReport as defaultSynthesizeReport } from "./report-synthesis";
+import { verifyClaims as defaultVerifyClaims } from "./claim-verification";
 
 export interface EnrichPremiumReportParams {
   report: PremiumReportData;
@@ -19,6 +20,7 @@ export interface EnrichPremiumReportParams {
 export interface EnrichPremiumReportDeps {
   extractStudyFields?: typeof defaultExtractStudyFields;
   synthesizeReport?: typeof defaultSynthesizeReport;
+  verifyClaims?: typeof defaultVerifyClaims;
   /** Read-through cache for AI-extracted study fields, keyed by DOI/source-ID. Defaults to Supabase; pass an in-memory fake in tests. */
   studyCache?: StudyCacheRepository;
 }
@@ -77,6 +79,7 @@ export async function enrichPremiumReportWithAi(
 
   const extractStudyFields = deps.extractStudyFields ?? defaultExtractStudyFields;
   const synthesizeReport = deps.synthesizeReport ?? defaultSynthesizeReport;
+  const verifyClaims = deps.verifyClaims ?? defaultVerifyClaims;
   const studyCache = deps.studyCache ?? new SupabaseStudyCacheRepository();
 
   try {
@@ -110,11 +113,33 @@ export async function enrichPremiumReportWithAi(
       })),
     });
 
+    // Independent control layer (docs/EVIDENCE_QUALITY_V2.md): classifies
+    // each key finding against the same per-study fields, never against the
+    // synthesis's own prose. Gated separately from AI_EXTRACTION_ENABLED so
+    // this one cost-relevant step can be disabled on its own. A disabled
+    // flag, missing key findings, or a failed/malformed AI response all
+    // leave claimVerifications at the report's existing value (null unless
+    // already set) — never silently presented as "verified".
+    const claimVerifications =
+      serverEnv.CLAIM_VERIFICATION_ENABLED && synthesis?.keyFindings.length
+        ? (await verifyClaims({
+            question: report.originalQuestion,
+            claims: synthesis.keyFindings,
+            studies: report.profiles.map((profile, index) => ({
+              studyId: profile.citation,
+              citation: profile.citation,
+              design: profile.design,
+              fields: extractedPerStudy[index],
+            })),
+          }))?.claims ?? null
+        : report.claimVerifications;
+
     return {
       ...report,
       profiles,
       comparison,
       keyFindings: synthesis?.keyFindings ?? report.keyFindings,
+      claimVerifications,
       synthesisAvailable: synthesis !== null,
       synthesisText: synthesis?.synthesis ?? null,
       practicalInterpretationAvailable: synthesis !== null,

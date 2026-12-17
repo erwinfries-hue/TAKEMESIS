@@ -43,6 +43,7 @@ const FAKE_FINAL_PAYLOAD: PremiumReportData = {
     includedCount: 1,
   },
   keyFindings: null,
+  claimVerifications: null,
   comparison: [],
   profiles: [],
   synthesisAvailable: false,

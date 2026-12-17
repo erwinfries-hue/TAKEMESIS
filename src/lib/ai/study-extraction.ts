@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { NormalizedRecord } from "@/lib/source-adapters/types";
 import { serverEnv } from "@/lib/env/server";
 import { getAnthropicClient } from "./anthropic-client";
+import { recordAiCallMetric, timeAiCall } from "./ai-call-metrics";
 
 /** Minimal slice of the SDK this module needs — lets tests pass a fake client instead of constructing a real one (which requires ANTHROPIC_API_KEY), same DI pattern as EmailSendingClient/Stripe's webhooks client. */
 export type AiMessagesClient = Pick<Anthropic["messages"], "create">;
@@ -97,27 +98,38 @@ export async function extractStudyFields(
     return null;
   }
 
-  const response = await client.create({
-    model: serverEnv.AI_MODEL,
-    max_tokens: 1024,
-    system: SYSTEM_PROMPT,
-    tools: [EXTRACTION_TOOL],
-    tool_choice: { type: "tool", name: EXTRACTION_TOOL_NAME },
-    messages: [
-      { role: "user", content: `Title and abstract:\n\n${text.slice(0, serverEnv.AI_MAX_INPUT_CHARS)}` },
-    ],
-  });
+  const { response, durationMs } = await timeAiCall("study_extraction", () =>
+    client.create({
+      model: serverEnv.AI_MODEL,
+      max_tokens: 1024,
+      system: SYSTEM_PROMPT,
+      tools: [EXTRACTION_TOOL],
+      tool_choice: { type: "tool", name: EXTRACTION_TOOL_NAME },
+      messages: [
+        { role: "user", content: `Title and abstract:\n\n${text.slice(0, serverEnv.AI_MAX_INPUT_CHARS)}` },
+      ],
+    }),
+  );
 
   const toolUse = response.content.find(
     (block): block is Anthropic.ToolUseBlock => block.type === "tool_use",
   );
   if (!toolUse) {
+    recordAiCallMetric({ call: "study_extraction", durationMs, outcome: "empty" });
     return null;
   }
   const parsed = EXTRACTED_STUDY_FIELDS_SCHEMA.safeParse(toolUse.input);
   if (!parsed.success) {
     console.error("AI study extraction returned an unexpected shape:", parsed.error);
+    recordAiCallMetric({ call: "study_extraction", durationMs, outcome: "malformed" });
     return null;
   }
+  recordAiCallMetric({
+    call: "study_extraction",
+    durationMs,
+    outcome: "success",
+    inputTokens: response.usage?.input_tokens,
+    outputTokens: response.usage?.output_tokens,
+  });
   return parsed.data;
 }
