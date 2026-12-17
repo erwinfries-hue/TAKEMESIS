@@ -634,7 +634,39 @@
     "navSynthesis": "Synthesis",
     "navConfidence": "Evidence Confidence",
     "navInterpretation": "Interpretation",
-    "navSources": "Sources"
+    "navSources": "Sources",
+    "verdictHeading": "Verdict at a glance",
+    "navVerdict": "Verdict",
+    "navPassport": "Evidence Passport",
+    "evidenceVerdictLabels": {
+      "mostly_supported": "Mostly supported",
+      "partially_supported": "Partially supported",
+      "contradictory": "Contradictory results",
+      "not_convincing": "No convincing support found",
+      "insufficient_evidence": "Insufficient evidence"
+    },
+    "evidenceVerdictDescriptions": {
+      "mostly_supported": "The included studies independently back this question consistently.",
+      "partially_supported": "The included studies partially back this question, with limitations or mixed results.",
+      "contradictory": "The included studies disagree — some back this question, others contradict it.",
+      "not_convincing": "The included studies don't provide convincing support. This doesn't mean the question is scientifically disproven — only that the evidence found doesn't back it.",
+      "insufficient_evidence": "There isn't yet enough evidence to reliably assess this question."
+    },
+    "evidenceForAgainstHeading": "Evidence for and against",
+    "navForAgainst": "For & against",
+    "evidenceForAgainstDisclaimer": "The number of studies in each column is not a measure of scientific quality and not a majority vote — a single methodologically strong study can outweigh several weaker ones.",
+    "evidenceForAgainstSupportingLabel": "Speaks for it",
+    "evidenceForAgainstContradictingLabel": "Speaks against it",
+    "evidenceForAgainstNeutralLabel": "Not clearly classified",
+    "evidenceForAgainstNone": "None",
+    "contradictionHeading": "Why do the results disagree?",
+    "navContradiction": "Disagreements",
+    "contradictionNoDisagreement": "No noticeable disagreement shows up among the included studies for this question.",
+    "contradictionNotDeterminable": "Based on the available data, why the results differ can't be reliably determined.",
+    "contradictionPopulationDiffers": "The populations studied differ between the studies that speak for and against this question.",
+    "contradictionInterventionDiffers": "The intervention or exposure studied differs between the studies that speak for and against this question.",
+    "scientificDetailsHeading": "Scientific details",
+    "navScientificDetails": "Details"
   },
   "recentSearches": {
     "heading": "Your recent questions",

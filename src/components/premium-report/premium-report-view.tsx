@@ -17,6 +17,10 @@ import { CitationExportButtons } from "./citation-export-buttons";
 import { ReadAloudButton } from "./read-aloud-button";
 import { ReportChatWidget } from "./report-chat-widget";
 import { serverEnv } from "@/lib/env/server";
+import { EvidenceVerdictSection } from "./evidence-verdict-section";
+import { EvidenceForAgainstSection } from "./evidence-for-against-section";
+import { ContradictionSection } from "./contradiction-section";
+import { buildEvidenceForAgainst, deriveEvidenceVerdict, explainContradiction } from "@/lib/reports/evidence-verdict";
 
 /** Card treatment on screen; collapses back to plain flowing content when printed (the print cover page + page-break rules already handle print layout). */
 const SECTION_CARD =
@@ -24,14 +28,12 @@ const SECTION_CARD =
 
 const NAV_SECTIONS = [
   ["cover", "navCover"],
-  ["scope", "navScope"],
-  ["landscape", "navLandscape"],
-  ["comparison", "navComparison"],
-  ["profiles", "navProfiles"],
-  ["synthesis", "navSynthesis"],
-  ["confidence", "navConfidence"],
+  ["verdict", "navVerdict"],
+  ["passport", "navPassport"],
+  ["forAgainst", "navForAgainst"],
+  ["contradiction", "navContradiction"],
   ["interpretation", "navInterpretation"],
-  ["sources", "navSources"],
+  ["scientificDetails", "navScientificDetails"],
 ] as const;
 
 export function PremiumReportView({
@@ -43,6 +45,9 @@ export function PremiumReportView({
 }) {
   const p = dict.premiumReportPage;
   const notReported = p.notReported;
+  const verdict = deriveEvidenceVerdict(report);
+  const forAgainst = buildEvidenceForAgainst(report);
+  const contradictionExplanation = forAgainst ? explainContradiction(forAgainst) : null;
 
   return (
     <article className="flex w-full max-w-4xl flex-col gap-10 text-left print:max-w-none">
@@ -121,9 +126,48 @@ export function PremiumReportView({
         )}
       </section>
 
-      {/* 2. Question, Scope, Target Context, and Method */}
-      <section id="scope" className={`scroll-mt-16 ${SECTION_CARD}`}>
-        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">{p.scopeMethodHeading}</h2>
+      {/* Evidence Verdict — immediately visible, fixed vocabulary */}
+      <section id="verdict" className={`scroll-mt-16 ${SECTION_CARD}`}>
+        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">{p.verdictHeading}</h2>
+        <EvidenceVerdictSection dict={dict} verdict={verdict} />
+      </section>
+
+      {/* Evidence Passport — moved up from the old confidence section so it's prominent, not buried in detail */}
+      <section id="passport" className="scroll-mt-16">
+        <EvidencePassport dict={dict} passport={report.evidencePassport} variant="full" headingLevel="h2" />
+      </section>
+
+      {/* Evidence for and against */}
+      <section id="forAgainst" className={`scroll-mt-16 ${SECTION_CARD}`}>
+        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">
+          {p.evidenceForAgainstHeading}
+        </h2>
+        <EvidenceForAgainstSection dict={dict} forAgainst={forAgainst} />
+      </section>
+
+      {/* Why the results disagree */}
+      <section id="contradiction" className={`scroll-mt-16 ${SECTION_CARD}`}>
+        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">{p.contradictionHeading}</h2>
+        <ContradictionSection dict={dict} explanation={contradictionExplanation} />
+      </section>
+
+      {/* Practical meaning — moved up from the end of the report, right after the verdict/evidence sections it explains the implications of */}
+      <section id="interpretation" className={`scroll-mt-16 ${SECTION_CARD}`}>
+        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">{p.interpretationHeading}</h2>
+        {report.practicalInterpretationAvailable && report.practicalInterpretationText ? (
+          <p className="text-sm text-brand-neutral-600">{report.practicalInterpretationText}</p>
+        ) : (
+          <PendingAiNotice dict={dict} variant="short" />
+        )}
+      </section>
+
+      {/* Scientific details — everything from the original 06_PREMIUM_REPORT_SPECIFICATION.md depth, kept in full, grouped under one heading instead of each being an equal-weight top-level section */}
+      <section id="scientificDetails" className={`scroll-mt-16 ${SECTION_CARD} flex flex-col gap-8`}>
+        <h2 className="text-xl font-semibold text-brand-navy-900">{p.scientificDetailsHeading}</h2>
+
+      {/* Question, Scope, Target Context, and Method */}
+      <section id="scope" className="scroll-mt-16">
+        <h3 className="mb-3 text-lg font-semibold text-brand-navy-900">{p.scopeMethodHeading}</h3>
         <p className="text-sm text-brand-neutral-600">{p.interpretedQuestionLabel}</p>
         <p className="mb-3 font-medium text-brand-navy-900">
           {orNotReported(report.interpretedQuestion, notReported)}
@@ -161,23 +205,23 @@ export function PremiumReportView({
         <p className="mt-3 text-xs text-brand-neutral-600">{p.scopeOutOfScopeNote}</p>
       </section>
 
-      {/* 3. Evidence Landscape */}
-      <section id="landscape" className={`scroll-mt-16 ${SECTION_CARD}`}>
-        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">
+      {/* Evidence Landscape */}
+      <section id="landscape" className="scroll-mt-16 border-t border-brand-neutral-200 pt-8">
+        <h3 className="mb-3 text-lg font-semibold text-brand-navy-900">
           {p.evidenceLandscapeHeading}
-        </h2>
+        </h3>
         <EvidenceLandscapeSection dict={dict} report={report} />
       </section>
 
-      {/* 4. Study Comparison */}
-      <section id="comparison" className={`scroll-mt-16 ${SECTION_CARD}`}>
-        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">{p.comparisonHeading}</h2>
+      {/* Study Comparison */}
+      <section id="comparison" className="scroll-mt-16 border-t border-brand-neutral-200 pt-8">
+        <h3 className="mb-3 text-lg font-semibold text-brand-navy-900">{p.comparisonHeading}</h3>
         <StudyComparisonMatrix dict={dict} rows={report.comparison} />
       </section>
 
-      {/* 5. Detailed Study Profiles */}
-      <section id="profiles" className={`scroll-mt-16 print:break-before-page ${SECTION_CARD}`}>
-        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">{p.profilesHeading}</h2>
+      {/* Detailed Study Profiles */}
+      <section id="profiles" className="scroll-mt-16 border-t border-brand-neutral-200 pt-8 print:break-before-page">
+        <h3 className="mb-3 text-lg font-semibold text-brand-navy-900">{p.profilesHeading}</h3>
         <div className="flex flex-col gap-3">
           {report.profiles.map((profile, index) => (
             <StudyProfileCard key={index} dict={dict} profile={profile} />
@@ -185,9 +229,9 @@ export function PremiumReportView({
         </div>
       </section>
 
-      {/* 6. Integrated Synthesis */}
-      <section id="synthesis" className={`scroll-mt-16 ${SECTION_CARD}`}>
-        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">{p.synthesisHeading}</h2>
+      {/* Integrated Synthesis */}
+      <section id="synthesis" className="scroll-mt-16 border-t border-brand-neutral-200 pt-8">
+        <h3 className="mb-3 text-lg font-semibold text-brand-navy-900">{p.synthesisHeading}</h3>
         {report.synthesisAvailable && report.synthesisText ? (
           <p className="text-sm text-brand-neutral-600">{report.synthesisText}</p>
         ) : (
@@ -195,31 +239,26 @@ export function PremiumReportView({
         )}
       </section>
 
-      {/* 7. Evidence Confidence */}
-      <section id="confidence" className={`scroll-mt-16 ${SECTION_CARD}`}>
-        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">
+      {/* Evidence Confidence — the full Evidence Passport card now lives in
+          its own top-level section above; this keeps only the gauge plus
+          the glossary-linked heading as method-level detail. */}
+      <section id="confidence" className="scroll-mt-16 border-t border-brand-neutral-200 pt-8">
+        <h3 className="mb-3 text-lg font-semibold text-brand-navy-900">
           <GlossaryTerm definition={dict.glossaryDefinitions.evidence_certainty}>
             {p.confidenceHeading}
           </GlossaryTerm>
-        </h2>
+        </h3>
         <ConfidenceGauge label={report.confidenceLabel} dict={dict} />
-        {/* Guarded: reports stored before this field existed (finalPayload
-            predates the evidencePassport addition) won't have it. */}
-        {report.evidencePassport && (
-          <div className="mt-4">
-            <EvidencePassport dict={dict} passport={report.evidencePassport} variant="full" />
-          </div>
-        )}
       </section>
 
-      {/* 8. Practical Interpretation */}
-      <section id="interpretation" className={`scroll-mt-16 ${SECTION_CARD}`}>
-        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">{p.interpretationHeading}</h2>
-        {report.practicalInterpretationAvailable && report.practicalInterpretationText ? (
-          <p className="text-sm text-brand-neutral-600">{report.practicalInterpretationText}</p>
-        ) : (
-          <PendingAiNotice dict={dict} variant="short" />
-        )}
+      {/* Open Questions and Sources */}
+      <section id="sources" className="scroll-mt-16 border-t border-brand-neutral-200 pt-8 print:break-before-page">
+        <h3 className="mb-3 text-lg font-semibold text-brand-navy-900">{p.openQuestionsHeading}</h3>
+        <SourceAppendix dict={dict} sources={report.sources} />
+        <div className="mt-4">
+          <CitationExportButtons dict={dict} sources={report.sources} />
+        </div>
+      </section>
       </section>
 
       {/* Optional: follow-up chat, only when AI is actually configured */}
@@ -231,15 +270,6 @@ export function PremiumReportView({
           comparison={report.comparison}
         />
       )}
-
-      {/* 9. Open Questions and Sources */}
-      <section id="sources" className={`scroll-mt-16 print:break-before-page ${SECTION_CARD}`}>
-        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">{p.openQuestionsHeading}</h2>
-        <SourceAppendix dict={dict} sources={report.sources} />
-        <div className="mt-4">
-          <CitationExportButtons dict={dict} sources={report.sources} />
-        </div>
-      </section>
     </article>
   );
 }

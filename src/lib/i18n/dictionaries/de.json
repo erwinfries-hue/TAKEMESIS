@@ -637,7 +637,39 @@
     "navSynthesis": "Synthese",
     "navConfidence": "Evidenzsicherheit",
     "navInterpretation": "Einordnung",
-    "navSources": "Quellen"
+    "navSources": "Quellen",
+    "verdictHeading": "Ergebnis auf einen Blick",
+    "navVerdict": "Ergebnis",
+    "navPassport": "Evidenz-Profil",
+    "evidenceVerdictLabels": {
+      "mostly_supported": "Überwiegend unterstützt",
+      "partially_supported": "Teilweise unterstützt",
+      "contradictory": "Widersprüchliche Ergebnisse",
+      "not_convincing": "Keine überzeugende Unterstützung gefunden",
+      "insufficient_evidence": "Unzureichende Evidenz"
+    },
+    "evidenceVerdictDescriptions": {
+      "mostly_supported": "Die eingeschlossenen Studien stützen diese Frage unabhängig voneinander übereinstimmend.",
+      "partially_supported": "Die eingeschlossenen Studien stützen diese Frage teilweise, mit Einschränkungen oder uneinheitlichen Ergebnissen.",
+      "contradictory": "Die eingeschlossenen Studien widersprechen sich — ein Teil stützt die Frage, ein anderer Teil steht ihr entgegen.",
+      "not_convincing": "Die eingeschlossenen Studien liefern keine überzeugende Unterstützung. Das bedeutet nicht, dass die Frage wissenschaftlich widerlegt ist — nur, dass die gefundene Evidenz sie nicht stützt.",
+      "insufficient_evidence": "Es liegt noch nicht genug Evidenz vor, um diese Frage verlässlich zu beurteilen."
+    },
+    "evidenceForAgainstHeading": "Evidenz dafür und dagegen",
+    "navForAgainst": "Dafür & dagegen",
+    "evidenceForAgainstDisclaimer": "Die Anzahl der Studien je Spalte ist kein Mass für wissenschaftliche Qualität und kein Mehrheitsentscheid — einzelne methodisch starke Studien können mehrere schwächere aufwiegen.",
+    "evidenceForAgainstSupportingLabel": "Spricht dafür",
+    "evidenceForAgainstContradictingLabel": "Spricht dagegen",
+    "evidenceForAgainstNeutralLabel": "Ohne eindeutige Einordnung",
+    "evidenceForAgainstNone": "Keine",
+    "contradictionHeading": "Warum widersprechen sich die Ergebnisse?",
+    "navContradiction": "Widersprüche",
+    "contradictionNoDisagreement": "Für diese Frage zeigt sich in den eingeschlossenen Studien kein erkennbarer Widerspruch.",
+    "contradictionNotDeterminable": "Anhand der vorliegenden Daten lässt sich nicht zuverlässig bestimmen, warum sich die Ergebnisse unterscheiden.",
+    "contradictionPopulationDiffers": "Die untersuchten Personengruppen unterscheiden sich zwischen den Studien, die dafür- und dagegensprechen.",
+    "contradictionInterventionDiffers": "Die untersuchte Massnahme bzw. Exposition unterscheidet sich zwischen den Studien, die dafür- und dagegensprechen.",
+    "scientificDetailsHeading": "Wissenschaftliche Details",
+    "navScientificDetails": "Details"
   },
   "recentSearches": {
     "heading": "Deine letzten Fragen",

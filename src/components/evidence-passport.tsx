@@ -16,12 +16,16 @@ export function EvidencePassport({
   dict,
   passport,
   variant = "compact",
+  headingLevel = "h3",
 }: {
   dict: Dictionary;
   passport: EvidencePassportData;
   variant?: "compact" | "full";
+  /** "h2" when this card is its own top-level report section (no separate page heading above it); "h3" (default) when nested under a page heading, as in the free teaser. */
+  headingLevel?: "h2" | "h3";
 }) {
   const p = dict.evidencePassport;
+  const Heading = headingLevel;
 
   const studyDesignValue = passport.studyTypeDistribution
     .map((entry) => `${entry.count}× ${dict.publicationTypeLabels[entry.type]}`)
@@ -33,7 +37,7 @@ export function EvidencePassport({
 
   return (
     <div className="rounded-xl border border-brand-neutral-200 bg-white p-5">
-      <h3 className="font-semibold text-brand-navy-900">{p.heading}</h3>
+      <Heading className="font-semibold text-brand-navy-900">{p.heading}</Heading>
       <p className="mt-1 text-xs text-brand-neutral-600">{p.intro}</p>
       <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>

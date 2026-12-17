@@ -637,7 +637,39 @@
     "navSynthesis": "Synthèse",
     "navConfidence": "Certitude de l'évidence",
     "navInterpretation": "Interprétation",
-    "navSources": "Sources"
+    "navSources": "Sources",
+    "verdictHeading": "Verdict en un coup d'œil",
+    "navVerdict": "Verdict",
+    "navPassport": "Profil d'évidence",
+    "evidenceVerdictLabels": {
+      "mostly_supported": "Majoritairement confirmé",
+      "partially_supported": "Partiellement confirmé",
+      "contradictory": "Résultats contradictoires",
+      "not_convincing": "Aucun soutien convaincant trouvé",
+      "insufficient_evidence": "Évidence insuffisante"
+    },
+    "evidenceVerdictDescriptions": {
+      "mostly_supported": "Les études incluses confirment cette question de manière indépendante et cohérente.",
+      "partially_supported": "Les études incluses confirment partiellement cette question, avec des limites ou des résultats hétérogènes.",
+      "contradictory": "Les études incluses se contredisent — certaines confirment cette question, d'autres s'y opposent.",
+      "not_convincing": "Les études incluses n'apportent pas de soutien convaincant. Cela ne signifie pas que la question est scientifiquement réfutée — seulement que l'évidence trouvée ne la confirme pas.",
+      "insufficient_evidence": "Il n'y a pas encore assez d'évidence pour évaluer cette question de manière fiable."
+    },
+    "evidenceForAgainstHeading": "Évidence pour et contre",
+    "navForAgainst": "Pour & contre",
+    "evidenceForAgainstDisclaimer": "Le nombre d'études par colonne n'est pas une mesure de qualité scientifique ni une décision à la majorité — une seule étude méthodologiquement solide peut peser plus lourd que plusieurs études plus faibles.",
+    "evidenceForAgainstSupportingLabel": "Parle en faveur",
+    "evidenceForAgainstContradictingLabel": "Parle en défaveur",
+    "evidenceForAgainstNeutralLabel": "Sans classification claire",
+    "evidenceForAgainstNone": "Aucune",
+    "contradictionHeading": "Pourquoi les résultats se contredisent-ils ?",
+    "navContradiction": "Contradictions",
+    "contradictionNoDisagreement": "Aucune contradiction notable n'apparaît entre les études incluses pour cette question.",
+    "contradictionNotDeterminable": "Sur la base des données disponibles, la raison des différences entre les résultats ne peut pas être déterminée de manière fiable.",
+    "contradictionPopulationDiffers": "Les populations étudiées diffèrent entre les études qui parlent en faveur et en défaveur de cette question.",
+    "contradictionInterventionDiffers": "L'intervention ou l'exposition étudiée diffère entre les études qui parlent en faveur et en défaveur de cette question.",
+    "scientificDetailsHeading": "Détails scientifiques",
+    "navScientificDetails": "Détails"
   },
   "recentSearches": {
     "heading": "Tes dernières questions",
