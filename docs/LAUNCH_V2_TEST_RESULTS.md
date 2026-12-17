@@ -58,3 +58,27 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 **Bewusst zurückgestellt (b):** Ein vierter `DataCompleteness`-Zustand `"unknown"` wurde nicht eingeführt. Bei der Implementierung festgestellt: alle 5 Source-Adapter leiten `dataCompleteness` deterministisch aus einem einzigen Boolean ab (Abstract vorhanden oder nicht) — ein "wir wissen es nicht"-Fall kommt in der aktuellen Pipeline nie vor. Ein nie erreichbarer Enum-Wert hätte nur künstliche Komplexität ohne Verhaltensänderung geschaffen. Siehe Korrektur in `docs/LAUNCH_V2_PLAN.md` PKG-2.
 
 **Status:** TESTED. Noch nicht ACCEPTED — ausstehend: Freigabe durch den Auftraggeber.
+
+---
+
+## PKG-5 — Homepage & Customer-Journey-Messaging
+
+**Commit:** `a651836`
+**Datum:** 2026-12-17
+
+| Prüfung | Befehl | Ergebnis |
+|---|---|---|
+| Lint | `npm run lint` | PASS — keine Findings |
+| Typecheck | `npm run typecheck` | PASS — keine Fehler |
+| Unit-Tests | `npm run test` | PASS — 909/909 Tests, 113/113 Dateien |
+| Build | `npm run build` | PASS — Produktionsbuild erfolgreich |
+| E2E/a11y | `npx playwright test --trace off` | PASS — 68/68 Tests |
+
+**Umgesetzt:**
+- Neue Hero-Headline nach ausdrücklicher Freigabe durch Erwin (Konzeptfrage via `AskUserQuestion`, da reine Markentext-Entscheidung, kein Bugfix): `dict.home.heroHeadline` = "Ist das wirklich wissenschaftlich belegt?" (DE) / "Is that really backed by science?" (EN) / "Est-ce vraiment scientifiquement prouvé ?" (FR) — jetzt die H1 auf der Homepage.
+- `dict.home.description` bewusst unverändert gelassen und als Subline unter der neuen Headline weiterverwendet — dieses Feld wird auch für Meta-Description, Open-Graph/Twitter-Description und die Organization/WebSite-JSON-LD-Beschreibung genutzt (`src/app/layout.tsx`, `src/lib/seo/structured-data.ts`); ein Überschreiben hätte diese SEO-Flächen qualitativ verschlechtert.
+- Markenclaim "FROM STUDIES TO CLARITY." bleibt unverändert als Eyebrow-Label erhalten.
+
+**Audit-Ergebnis (kein Code geändert, da bereits sauber):** Platzhalter-/Lorem-Ipsum-/TODO-Text, Beta-Label-Vollständigkeit, rohe Fehlermeldungen im UI, unbelegte Qualitätsversprechen ("100%", "garantiert" o. ä.) — alles per Grep über die drei Dictionaries sowie gezielte Komponentenprüfung kontrolliert, keine Funde. Die 6 im Auftrag für den freien Teaser geforderten Informationselemente (geprüfte Frage, Erforschbarkeit, Quellenabdeckung, Evidenzlage/Confidence, zentrale Einschränkung, Preis/Umfang) sind bereits alle in `FreeTeaser`/`PaywallPanel` vorhanden.
+
+**Status:** TESTED. Noch nicht ACCEPTED — ausstehend: Freigabe durch den Auftraggeber.

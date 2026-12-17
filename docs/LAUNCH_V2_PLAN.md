@@ -110,7 +110,7 @@ Kostenangaben folgen der Kennzeichnung **BELEGT / GEMESSEN / GESCHÄTZT / UNBEKA
 - **Risiken:** Gering. Hauptrisiko ist Markenkonsistenz (Gegenmassnahme: neue Hero-Formulierung vor Übernahme explizit zur Freigabe vorlegen, nicht automatisch ersetzen).
 - **Kosten-/Performance-Auswirkung:** Keine.
 - **Wiederverwendbare Komponenten:** Bestehende i18n-Dictionaries, bestehende Teaser-Komponente (`src/components/free-teaser.tsx`).
-- **Status:** NOT STARTED.
+- **Status:** TESTED (Commit `a651836`). Hero-Headline nach Freigabe durch Erwin übernommen; Teaser-Informationselemente, Platzhalter-/Beta-Label/Fehlermeldungs-Audit bereits sauber vorgefunden, keine Änderung nötig. Siehe `docs/LAUNCH_V2_TEST_RESULTS.md`. Noch nicht ACCEPTED — ausstehend: finale Freigabe durch den Auftraggeber.
 
 ### PKG-6 — Zahlungs-/Report-Delivery-Regressionstest
 
