@@ -4,17 +4,20 @@ vi.mock("@/lib/pricing/price-config", () => ({
   getPriceConfig: () => ({ amountMinor: 990, currency: "CHF", version: "MVP-01" }),
 }));
 
-import { startCheckoutForReport, ReportNotCheckoutableError } from "./start-checkout";
+import { startCheckoutForReport, ReportNotCheckoutableError, ReportTokenMismatchError } from "./start-checkout";
 import { InMemoryReportRepository } from "@/lib/reports/in-memory-report-repository";
 import { InMemoryPaymentRepository } from "@/lib/payments/in-memory-payment-repository";
 import { transitionReportStatus } from "@/lib/reports/report-service";
 import { FAKE_SEARCH_STATS_FIXTURE, FAKE_TEASER_FIXTURE } from "@/lib/reports/report-test-fixtures";
+import { hashReportToken } from "@/lib/reports/token";
+
+const RAW_TOKEN = "raw-token";
 
 async function setUpPreviewReadyReport() {
   const reportRepository = new InMemoryReportRepository();
   const paymentRepository = new InMemoryPaymentRepository();
   const report = await reportRepository.create({
-    tokenHash: "hash",
+    tokenHash: hashReportToken(RAW_TOKEN),
     originalQuestion: "q",
     locale: "de",
     domainSlug: "lernen-bildung",
@@ -115,6 +118,18 @@ describe("startCheckoutForReport", () => {
         "raw-token",
       ),
     ).rejects.toThrow(ReportNotCheckoutableError);
+  });
+
+  it("throws ReportTokenMismatchError when the given token does not match the report's stored token (LAUNCH_V2_PLAN.md PKG-9 red-team finding)", async () => {
+    const { reportRepository, paymentRepository, report } = await setUpPreviewReadyReport();
+
+    await expect(
+      startCheckoutForReport(
+        { reportRepository, paymentRepository, createCheckoutSession: vi.fn() },
+        report.id,
+        "a-different-reports-token",
+      ),
+    ).rejects.toThrow(ReportTokenMismatchError);
   });
 
   it("throws if the report does not exist", async () => {

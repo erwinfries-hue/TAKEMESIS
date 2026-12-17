@@ -19,3 +19,12 @@ export const TOPIC_SUBSCRIBE_DAILY_LIMIT = 10;
  * unbounded repeated calls from running up AI cost.
  */
 export const REPORT_CHAT_DAILY_LIMIT = 30;
+
+/**
+ * Per IP per UTC day, on admin login attempts (LAUNCH_V2_PLAN.md PKG-9
+ * red-team finding — the login check itself was already timing-safe, but
+ * nothing stopped an unlimited number of guesses against the shared
+ * ADMIN_AUTH_SECRET). Generous enough that a real admin fumbling their own
+ * secret a few times never gets locked out.
+ */
+export const ADMIN_LOGIN_DAILY_LIMIT = 20;

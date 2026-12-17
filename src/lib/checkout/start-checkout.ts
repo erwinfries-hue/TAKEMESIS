@@ -5,6 +5,7 @@ import type { ReportRepository } from "@/lib/reports/report-repository";
 import type { PaymentRepository } from "@/lib/payments/payment-repository";
 import { getPriceConfig } from "@/lib/pricing/price-config";
 import { serverEnv } from "@/lib/env/server";
+import { hashReportToken } from "@/lib/reports/token";
 
 export interface StartCheckoutDeps {
   reportRepository: ReportRepository;
@@ -19,6 +20,23 @@ export class ReportNotCheckoutableError extends Error {
   ) {
     super(`Report ${reportId} cannot start checkout from status "${status}"`);
     this.name = "ReportNotCheckoutableError";
+  }
+}
+
+/**
+ * LAUNCH_V2_PLAN.md PKG-9 red-team finding: `reportId` and `reportToken`
+ * used to be accepted as an unverified pair (both are hidden form fields
+ * on the paywall — a tampered submission could mix a real reportId with
+ * an unrelated token). Both values are independently unguessable (UUIDv4
+ * report IDs, 256-bit tokens), so this was never exploitable to reach
+ * someone else's report, but a mismatched pair would otherwise silently
+ * carry the wrong token into Stripe metadata — the "report ready" email
+ * link built from it afterward would point at the wrong report.
+ */
+export class ReportTokenMismatchError extends Error {
+  constructor(readonly reportId: string) {
+    super(`Report ${reportId}: the given token does not match its stored token`);
+    this.name = "ReportTokenMismatchError";
   }
 }
 
@@ -40,6 +58,9 @@ export async function startCheckoutForReport(
   const report = await deps.reportRepository.findById(reportId);
   if (!report) {
     throw new Error(`Report ${reportId} not found`);
+  }
+  if (hashReportToken(reportToken) !== report.tokenHash) {
+    throw new ReportTokenMismatchError(reportId);
   }
   if (report.status !== "preview_ready" && report.status !== "checkout_started") {
     throw new ReportNotCheckoutableError(reportId, report.status);
