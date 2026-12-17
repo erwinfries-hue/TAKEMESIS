@@ -213,6 +213,29 @@ Der bei 9a gefundene, bewusst nicht ungefragt behobene Fund ("Fehlende Datenlös
 
 ---
 
+## PKG-11 — Evidence Cards: Verifikation & Politur (P1-B)
+
+**Datum:** 2026-12-17
+
+**Code-Review (Abnahmekriterium 1 — kein automatischer Pfad privat→öffentlich):**
+- `grep` über `src/components/premium-report/` bestätigt: kein Verweis auf `evidence-card` oder `shareCardCta` im bezahlten Report — der Share-Link existiert ausschliesslich in `src/components/free-teaser.tsx` (dem kostenlosen Vorschau-Teaser).
+- `src/app/api/evidence-card/route.tsx` liest ausschliesslich `URLSearchParams` (Frage, Topic, Confidence, Locale) — keine Datenbankabfrage, kein Report-Lookup, keine Session/Auth-Prüfung. Strukturell unmöglich, dass bezahlter Report-Inhalt in die Karte gelangt.
+
+**Echter manueller Test (Abnahmekriterium 2 — Teilbarkeit mobil/desktop):**
+- Dev-Server gestartet, echter `curl`-Request an `/api/evidence-card?q=...&topic=Lernen&confidence=moderate&locale=de`: `200 OK`, `content-type: image/png`, echtes 1200×630-PNG (37 KB). Da die Route zustandslos ist (keine Cookies/Session/Viewport-Abhängigkeit), ist der HTTP-Level-Test hier aussagekräftiger als ein Viewport-Screenshot — Mobile/Desktop-Browser verhalten sich bei einem einfachen `target="_blank"`-Link auf ein statisches Bild identisch.
+- Bild visuell geprüft (siehe gerendertes PNG in der Session): ruhiges, markenkonformes Layout (AXIA4-Farbschema `#071726`/`#12a3ae`, passend zu `--color-navy-950`/`--color-teal-500` in `globals.css`) — keine Politur nötig.
+- HTML/Script-Injection-Payload (`<script>alert(1)</script> & "quotes"`) im Fragetext getestet: rendert als harmloser Pixeltext (Satori/`next/og` rendert nie als DOM), `200 OK`.
+
+**Neue Tests:**
+- `src/app/api/evidence-card/route.test.ts` (5 Tests): gültige Params → PNG; unbekannter Confidence-Wert → sicherer Fallback statt Fehler; Locale-Default DE / explizit EN; Injection-Payload rendert sicher; leere Params rendern den Marken-Claim als Fallback.
+- `src/components/free-teaser.test.tsx` (2 Tests): Share-Link-URL enthält exakt die vom Nutzer selbst eingegebene Frage, den öffentlichen Topic-Namen, das bereits öffentliche Confidence-Label und die Locale — keine weiteren Felder; Link öffnet mit `target="_blank"` + `rel="noopener noreferrer"` (kein `window.opener`-Zugriff für die Zielseite).
+
+**Regressionsdurchlauf:** Lint clean, Typecheck clean, **1017/1017 Unit-Tests** (121 Dateien).
+
+**Status:** TESTED. Keine Code-Änderung am Feature selbst nötig — reines Verifikationspaket wie im Plan vorgesehen. Noch nicht ACCEPTED — ausstehend: Freigabe durch den Auftraggeber.
+
+---
+
 ## PKG-5 — Homepage & Customer-Journey-Messaging
 
 **Commit:** `a651836`

@@ -182,7 +182,7 @@ Kostenangaben folgen der Kennzeichnung **BELEGT / GEMESSEN / GESCHÄTZT / UNBEKA
 - **Risiken:** Minimal.
 - **Kosten-/Performance-Auswirkung:** Keine (nutzt bestehende `next/og`-Bildgenerierung).
 - **Wiederverwendbare Komponenten:** Vollständig — dies ist primär ein Verifikationspaket.
-- **Status:** NOT STARTED.
+- **Status:** TESTED. Code-Review bestätigt: `/api/evidence-card` liest ausschliesslich Query-Parameter (keine Datenbankabfrage, kein Auth), der Link wird nur in `free-teaser.tsx` (dem kostenlosen Teaser) eingebunden — nirgends in `premium-report-view.tsx` —, es existiert also kein Pfad, der bezahlte Report-Inhalte automatisch in eine Karte überträgt. Visuell bereits konsistent mit dem Marken-Farbschema (verifiziert per echtem Rendering, siehe `docs/LAUNCH_V2_TEST_RESULTS.md`), keine Politur nötig. Neue Tests: `route.test.ts` (PNG-Rendering, Fallback bei unbekanntem Confidence-Wert, Locale-Default, HTML-Injection-Payload rendert sicher als Pixel statt als DOM), `free-teaser.test.tsx` (Share-Link-URL enthält exakt Frage/Topic/Confidence/Locale, `target="_blank"` mit `rel="noopener noreferrer"`).
 
 ### PKG-12 — Public Evidence Library (P1-C)
 
