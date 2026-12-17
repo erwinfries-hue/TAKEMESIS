@@ -1,6 +1,6 @@
 # Evidence Quality V2.0 — Claim-to-Source-Verifikation (PKG-1)
 
-**Status:** Technisches Konzept zur Freigabe (NOT STARTED — keine Codeänderung erfolgt)
+**Status:** TESTED (siehe `docs/LAUNCH_V2_TEST_RESULTS.md` für den vollständigen Regressionsbeleg; Implementierung in Commit `1601238`)
 **Gehört zu:** `docs/LAUNCH_V2_PLAN.md`, Paket PKG-1
 **Bindende Projektregel:** `docs/CLAUDE.md` — "No implementation before concept approval"
 

@@ -1,0 +1,33 @@
+# LAUNCH V2.0 — Testergebnisse
+
+Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/LAUNCH_V2_PLAN.md`). Kein Eintrag ohne tatsächlich durchgeführten Lauf (`docs/CLAUDE.md`: "Never claim a test passed if it was not run").
+
+---
+
+## PKG-1 — Claim-to-Source-Verifikationsschicht
+
+**Commits:** `3fbe8da` (Plan/Konzept), `1601238` (Implementierung)
+**Datum:** 2026-12-17
+
+| Prüfung | Befehl | Ergebnis |
+|---|---|---|
+| Lint | `npm run lint` | PASS — keine Findings |
+| Typecheck | `npm run typecheck` | PASS — keine Fehler |
+| Unit-Tests | `npm run test` | PASS — 906/906 Tests, 113/113 Dateien |
+| Integrationstest | `npm run test:integration` | PASS — 1/1 |
+| Build | `npm run build` | PASS — Produktionsbuild erfolgreich |
+| E2E/a11y | `npx playwright test --trace off` | PASS — 68/68 Tests |
+
+**Neue Testabdeckung (Teil der 906 Unit-Tests):**
+- `src/lib/ai/ai-call-metrics.test.ts` — Metrik-Logging wirft nie, auch wenn Sentry fehlschlägt; `timeAiCall` liefert Dauer korrekt, leitet Fehler unverändert weiter.
+- `src/lib/ai/claim-verification.test.ts` — kein KI-Call ohne Claims/Studien; korrekte Klassifikation aus Tool-Use-Antwort; `null`-Fallback bei fehlendem Tool-Use, fehlendem Pflichtfeld, ungültigem Klassifikationswert; KI-Fehler wird weitergereicht statt verschluckt.
+- `src/lib/ai/report-enrichment-claim-verification.test.ts` — `claimVerifications` wird aus der injizierten Funktion befüllt; bleibt `null`, wenn die Verifikation `null` liefert, ohne den Rest der Synthese zu beeinträchtigen; wird nie aufgerufen, wenn keine `keyFindings` vorliegen.
+- Ergänzung in `src/lib/ai/report-enrichment-enabled.test.ts`: `CLAIM_VERIFICATION_ENABLED` bleibt unabhängig von `AI_EXTRACTION_ENABLED` aus, wenn nicht explizit gesetzt.
+- Ergänzung in `src/lib/reports/premium-report.test.ts`: `claimVerifications` ist `null`, solange keine KI-Anreicherung stattgefunden hat (nie erfunden).
+- Ergänzung in `src/lib/env/schema.test.ts`: `CLAIM_VERIFICATION_ENABLED` defaultet korrekt auf `false`.
+
+**Bekannte Einschränkung (Umgebungsgrenze, kein Implementierungsfehler):** Eine reale Live-Verifikation gegen das tatsächliche Claude-Modell war in dieser Sandbox-Umgebung nicht möglich (kein Netzwerkzugriff zu Anthropic hier, kein `ANTHROPIC_API_KEY` provisioniert). Alle oben genannten Tests laufen gegen einen simulierten (`vi.fn()`-basierten) AI-Client, nicht gegen das echte Modell. Eine inhaltliche Plausibilitätsprüfung gegen die beiden dokumentierten Live-Testfälle (Kreatin/Muskelaufbau, Herz-Kreislauf-Training aus `docs/OPEN_RISKS.md`) steht noch aus und kann erst nach Deployment in der echten Vercel-Umgebung mit echtem API-Key erfolgen.
+
+**Gemessene Kostenwirkung:** Noch nicht verfügbar — `CLAIM_VERIFICATION_ENABLED` ist per Default `false`; die neue Instrumentierung (`ai-call-metrics.ts`) liefert reale Zahlen erst, sobald das Flag in einer echten Umgebung mit echtem API-Key aktiv geschaltet wird. Dies ist bewusst so vorgesehen (Kill-Switch-Prinzip aus `docs/EVIDENCE_QUALITY_V2.md` Abschnitt 4).
+
+**Status:** TESTED (alle automatisierten Prüfungen oben tatsächlich ausgeführt und bestanden). Noch nicht ACCEPTED — ausstehend: reale Kostenmessung nach Aktivierung, Live-Plausibilitätsprüfung nach Deployment, Freigabe durch den Auftraggeber.
