@@ -134,7 +134,7 @@ Kostenangaben folgen der Kennzeichnung **BELEGT / GEMESSEN / GESCHÄTZT / UNBEKA
 - **Risiken:** Mittel (Prompt-Injection ist ein reales, bisher unadressiertes Risiko, siehe `LAUNCH_V2_AUDIT.md`).
 - **Kosten-/Performance-Auswirkung:** Minimal (Eingabe-Sanitisierung ist günstig; kein zusätzlicher KI-Call).
 - **Wiederverwendbare Komponenten:** `src/lib/source-adapters/http.ts`, `src/lib/security/*`.
-- **Status:** NOT STARTED.
+- **Status:** TESTED (Commit `156c9d9`). Prompt-Injection-Schutz umgesetzt und mit präparierten Payloads auf korrekte Prompt-Konstruktion getestet (Live-Modell-Verhalten nicht prüfbar, siehe `docs/LAUNCH_V2_TEST_RESULTS.md`). Bei der Bestandsprüfung zusätzlich zwei echte, vorbestehende Lücken gefunden und behoben: `AI_TIMEOUT_MS`/`AI_MAX_RETRIES` waren nie an den Anthropic-Client übergeben; `/api/report-chat` hatte kein Rate-Limit. Noch nicht ACCEPTED.
 
 ### PKG-8 — Rechtliche Prüfliste (Dokument)
 

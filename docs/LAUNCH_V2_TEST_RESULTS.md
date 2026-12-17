@@ -96,6 +96,32 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 
 ---
 
+## PKG-7 — API-Resilienz & Security-Härtung
+
+**Commit:** `156c9d9`
+**Datum:** 2026-12-17
+
+| Prüfung | Befehl | Ergebnis |
+|---|---|---|
+| Lint | `npm run lint` | PASS |
+| Typecheck | `npm run typecheck` | PASS |
+| Unit-Tests | `npm run test` | PASS — 945/945 Tests, 117/117 Dateien (18 neu) |
+| Build | `npm run build` (sauberer Rebuild) | PASS |
+| E2E/a11y | `npx playwright test --trace off` (sauberer Rebuild) | PASS — 72/72 Tests |
+
+**Umgesetzt:**
+- Prompt-Injection-Schutz (`untrusted-content.ts`): Fremdtext (Studienabstracts, abgeleitete Claims) wird in `<untrusted_source_text>`-Tags gekapselt, alle drei KI-Module (Extraktion, Synthese, Claim-Verifikation) erhalten eine explizite Anti-Injection-Anweisung im System-Prompt. Getestet mit je 2-3 präparierten Injection-Payloads pro Modul ("Ignore all previous instructions...", gefälschte SYSTEM-Turns, Tag-Escape-Versuche) — bewiesen wird die korrekte **Prompt-Konstruktion** für diese Payloads, nicht das Verhalten des echten Modells.
+- **Zwei echte, vorbestehende Lücken gefunden und behoben** bei der Bestandsprüfung der Resilienz-Infrastruktur (`http.ts`s Timeout/Retry/429-Handling war bereits einwandfrei, keine Änderung nötig):
+  1. `AI_TIMEOUT_MS`/`AI_MAX_RETRIES` waren im Env-Schema definiert, aber nie tatsächlich an den Anthropic-SDK-Client übergeben — jeder KI-Call lief bisher unter dem SDK-Standard (10 Minuten Timeout!) statt der konfigurierten 20 Sekunden. Jetzt verdrahtet.
+  2. `POST /api/report-chat` hatte **kein Rate-Limit** — im Gegensatz zu jedem anderen Endpunkt mit echtem, kostenpflichtigem externen Call. Jeder Aufruf war ein unbegrenzter, kostenloser Anthropic-Call. Jetzt mit demselben Tages-Limit-Muster wie `topic-subscribe` abgesichert (30/Tag pro IP, fail-open ohne `RATE_LIMIT_SECRET`).
+  3. `maxDuration = 60` für die `/api/report-chat`-Route ergänzt, konsistent mit allen anderen KI-Routen, jetzt wo Timeout/Retries real durchgesetzt werden.
+
+**Bekannte Einschränkung:** Eine echte Live-Verifikation, dass das tatsächliche Claude-Modell die präparierten Injection-Payloads tatsächlich ignoriert, ist in dieser Sandbox nicht möglich (kein Netzwerkzugriff zu Anthropic). Die forced Tool-Use- und Zod-Validierung begrenzen den Schaden eines erfolgreichen Injection-Versuchs bereits strukturell (nur Werte innerhalb des festen Schemas sind beeinflussbar, keine freien Aktionen) — das bleibt aber eine strukturelle Eindämmung, keine bewiesene Modell-Resistenz.
+
+**Status:** TESTED. Noch nicht ACCEPTED — ausstehend: Live-Verifikation nach Deployment, Freigabe durch den Auftraggeber.
+
+---
+
 ## PKG-5 — Homepage & Customer-Journey-Messaging
 
 **Commit:** `a651836`
