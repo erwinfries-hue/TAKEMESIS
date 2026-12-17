@@ -82,7 +82,17 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 
 **Bekannte Einschränkung:** `claimVerifications` wird nur befüllt, wenn `CLAIM_VERIFICATION_ENABLED` mit echtem API-Key aktiv läuft (siehe PKG-1). Bis dahin zeigen Verdict/Dafür-Dagegen/Widersprüche-Abschnitte ihren ehrlichen "nicht automatisiert geprüft"-Zustand — das ist beabsichtigtes Fail-Safe-Verhalten, kein Fehler. **3 echte Showcase-Reports** (vom Auftrag für Gate G1 gefordert) konnten in dieser Sandbox-Umgebung nicht erstellt werden, da dafür echter Netzwerkzugriff zu den wissenschaftlichen Quellen-APIs und zu Anthropic nötig ist — bleibt offen bis zum Deployment.
 
-**Status:** TESTED. Noch nicht ACCEPTED — ausstehend: reale Showcase-Reports nach Deployment, Freigabe durch den Auftraggeber.
+**Echter Fund durch den neuen Breakpoint-Test (Commit `26642b9`):** Der 375px-Test schlug zunächst fehl — 6px horizontaler Overflow auf `/example-report`. Per kontrolliertem A/B-Vergleich gegen Commit `169446b` (vor jeder PKG-3-Änderung) bestätigt: **der Fehler existierte bereits vorher**, PKG-3 hat ihn nicht verursacht, nur erstmals automatisiert aufgedeckt. Ursache: zwei Stellen ohne `flex-wrap` (Confidence-Gauge-Zeile, Studiendesign-Badge-Zeile), bei denen ein langes, nicht trennbares deutsches Wort ("Evidenzsicherheit") bzw. ein absichtlich nicht umbrechendes Badge ("Randomisierte kontrollierte Studie (RCT)") die Zeile über den verfügbaren Platz hinaus trieb. Behoben in `confidence-gauge.tsx`, `study-profile-card.tsx`, `premium-report-view.tsx` (alle additiv, `flex-wrap`/`min-w-0`). Nach dem Fix: alle 4 Breakpoints (375/390/768/1440px) grün.
+
+| Prüfung (nach Fix) | Befehl | Ergebnis |
+|---|---|---|
+| Lint | `npm run lint` | PASS |
+| Typecheck | `npm run typecheck` | PASS |
+| Unit-Tests | `npm run test` | PASS — 927/927 |
+| Build | `npm run build` (sauberer Rebuild, `.next` gelöscht) | PASS |
+| E2E/a11y | `npx playwright test --trace off` (sauberer Rebuild) | PASS — 72/72 Tests, inkl. aller 4 Breakpoint-Tests |
+
+**Status:** TESTED, inkl. erfolgreich behobenem Mobile-Overflow-Fund. Noch nicht ACCEPTED — ausstehend: reale Showcase-Reports nach Deployment, Freigabe durch den Auftraggeber.
 
 ---
 

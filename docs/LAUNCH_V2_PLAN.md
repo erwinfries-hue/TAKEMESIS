@@ -86,7 +86,7 @@ Kostenangaben folgen der Kennzeichnung **BELEGT / GEMESSEN / GESCHÄTZT / UNBEKA
 - **Risiken:** UX-Risiko bei Informationsdichte auf Mobile (Gegenmassnahme: Breakpoint-Tests als Abnahmekriterium); Übersetzungsrisiko (DE/EN/FR müssen alle 3 das neue Verdict-Vokabular exakt tragen — Gegenmassnahme: zentrale Dictionary-Konstanten statt Freitext an mehreren Stellen).
 - **Kosten-/Performance-Auswirkung:** Keine zusätzlichen laufenden Kosten (reine Darstellungsschicht über bereits vorhandene Daten plus PKG-1-Output).
 - **Wiederverwendbare Komponenten:** `PremiumReportData`-Struktur (`src/lib/reports/premium-report.ts`), bestehender Evidence Passport, bestehende i18n-Dictionary-Struktur.
-- **Status:** TESTED (Commit `077e827`). Alle 6 Abschnitte umgesetzt und mit a11y-Check (axe-core, `/example-report`) bestätigt — Heading-Hierarchie nach der Restrukturierung korrekt. Noch offen: die 3 realen Showcase-Reports (benötigen echten Netzwerkzugriff zu Quellen-APIs/Anthropic, in dieser Sandbox nicht möglich) und die 4 Breakpoint-Tests (375/390/Tablet/1440px) sind noch nicht manuell durchgeführt — siehe `docs/LAUNCH_V2_TEST_RESULTS.md`. Noch nicht ACCEPTED.
+- **Status:** TESTED (Commits `077e827`, `26642b9`). Alle 6 Abschnitte umgesetzt, a11y-Check (axe-core, `/example-report`) grün, alle 4 Breakpoint-Tests (375/390/768/1440px) grün — dabei einen echten, vorbestehenden Mobile-Overflow-Fund (nicht durch PKG-3 verursacht, siehe Korrektur in `docs/LAUNCH_V2_TEST_RESULTS.md`) gefunden und behoben. Noch offen: die 3 realen Showcase-Reports (benötigen echten Netzwerkzugriff zu Quellen-APIs/Anthropic, in dieser Sandbox nicht möglich). Noch nicht ACCEPTED.
 
 ### PKG-4 — Produktions-Instrumentierung
 
