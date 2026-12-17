@@ -1,0 +1,110 @@
+# LAUNCH V2.0 — Rechtliche Prüfliste
+
+**Status dieses Dokuments:** Reine Bestandsaufnahme und Gliederung der im Auftrag genannten Themen. **Keine der folgenden Aussagen ist eine verbindliche Rechtsauskunft.** Punkte, die bereits von Erwins Treuhänder oder durch bestehende Produktentscheidungen abschliessend geklärt sind, werden mit Quellenverweis als RESOLVED/IMPLEMENTED geführt. Alle anderen Punkte sind ausdrücklich als **REQUIRES PROFESSIONAL REVIEW** markiert — hierfür braucht es eine Fachperson (Treuhänder, Rechtsanwalt), nicht mich.
+
+Kennzeichnung je Punkt:
+- **RESOLVED** — von einer Fachperson bereits beantwortet, mit Quelle.
+- **IMPLEMENTED** — zusätzlich im Code/Produkt tatsächlich umgesetzt, mit Fundstelle.
+- **REQUIRES PROFESSIONAL REVIEW** — offen, braucht Fachperson.
+- **HUMAN STOP CONDITION** — kann nur Erwin selbst ausführen (Account-Zugriff, Vertragsunterzeichnung o. Ä.), unabhängig von Rechtsklärung.
+
+---
+
+## 1. Schweizer Datenschutz (DSG)
+
+**Status: REQUIRES PROFESSIONAL REVIEW** (teilweise durch Produktentscheidungen entschärft, aber nie formell DSG-geprüft)
+
+Bereits umgesetzt (Produktentscheidung, keine Rechtsprüfung):
+- Kein Pflicht-Account, kein Gesundheitsprofil, Warnung vor Eingabe von Namen/vertraulichen Daten (`docs/12_BETA_PRIVACY_LEGAL_COST_AND_ABUSE.md`, `CLAUDE.md` Privacy-Sektion).
+- Keine Rohfragen in Analytics (PostHog, EU-Region) — nur Event-Name + anonymisierte ID (`FINAL_CONCEPT_DECISIONS.md` #14).
+- Festgelegte Aufbewahrungsfristen (bezahlte Reports 12 Monate, automatischer Ablauf; `FINAL_CONCEPT_DECISIONS.md` #5).
+- Sichere, gehashte Report-Tokens (`src/lib/reports/token.ts`).
+
+**Offen:** Keine formelle revDSG-Prüfung (Schweizer Datenschutzgesetz, revidiert 2023) der Datenschutzerklärung selbst, der Auftragsverarbeiter-Verträge (Supabase, Resend, PostHog, Stripe, Anthropic) und der Betroffenenrechte-Prozesse (Auskunft, Löschung) wurde je durchgeführt.
+
+## 2. DSGVO (für EU-Nutzer)
+
+**Status: REQUIRES PROFESSIONAL REVIEW**
+
+Gleiche Ausgangslage wie Punkt 1, zusätzlich EU-spezifisch:
+- **Neu seit PKG-1 relevant:** Sobald `CLAIM_VERIFICATION_ENABLED`/`AI_EXTRACTION_ENABLED` in Produktion aktiv geschaltet werden, verarbeitet **Anthropic** (USA) Studiendaten und ggf. indirekt Nutzerfragen. Die Datenschutzseite nennt aktuell nur Stripe/Resend/Supabase/PostHog als Auftragsverarbeiter (`src/lib/i18n/dictionaries/de.json` Zeile ~304), **Anthropic fehlt**. Das ist eine konkrete, niedrigschwellige Nachbesserung (reine Text-Ergänzung), sollte aber vor der ersten echten KI-Aktivierung in Produktion erfolgen — ich schlage das als eigenen kleinen Folgeschritt vor, statt es hier ungefragt mitzuändern.
+- Internationale Datenübermittlung (USA: Anthropic, je nach Supabase-Region ggf. weitere) — Angemessenheitsbeschluss/Standardvertragsklauseln-Frage ungeklärt.
+
+## 3. EU-B2C-MWST / grenzüberschreitende Digitalsteuer
+
+**Status: RESOLVED** (Treuhänder, 2026-07-28)
+
+Vollständig durch Erwins Treuhänder beantwortet, siehe `docs/TREUHAENDER_FRAGEN.md` (Fragen) und `docs/FINAL_CONCEPT_DECISIONS.md` Entscheidungen #11/#12/#16/#17:
+- Erwin Fries tritt als Privatperson auf (nicht "AXIA4 GROUP").
+- Schweizer MWST: nicht pflichtig (unter CHF 100'000 Umsatz).
+- Kein EU-OSS-Verfahren beim Start — bewusste Treuhänder-Entscheidung.
+- Mitigation: **Stripe Tax muss ab Tag 1 aktiv sein.**
+
+**HUMAN STOP CONDITION — bitte bei Gelegenheit bestätigen:** Da reale Live-Zahlungen bereits stattgefunden haben (`docs/OPEN_RISKS.md` #1, Käufe vom 2026-07-30/31), ist unklar, ob **Stripe Tax im Stripe-Dashboard tatsächlich aktiviert wurde** — das ist eine Account-Einstellung, die ich nicht einsehen kann. Bitte kurz im Stripe-Dashboard prüfen (Settings → Tax).
+
+## 4. Verbraucher-/Widerrufsrecht (EU)
+
+**Status: RESOLVED + IMPLEMENTED**
+
+- Rechtliche Klärung: Treuhänder, `FINAL_CONCEPT_DECISIONS.md` #17 — Verzichts-Checkbox beim Checkout ist für digitale Sofortlieferung zulässig und nötig.
+- Umsetzung bestätigt: `src/components/paywall-panel.tsx` — Pflicht-Checkbox `withdrawalConsent`, Text exakt gemäss Treuhänder-Vorgabe ("Ich verzichte ausdrücklich auf mein 14-tägiges Widerrufsrecht, da die Lieferung ... sofort nach Zahlung erfolgt.", `src/lib/i18n/dictionaries/de.json` Zeile 482). In DE/EN/FR vorhanden.
+
+## 5. Preisangabe
+
+**Status: RESOLVED + IMPLEMENTED**
+
+- Zentrale Preiskonfiguration (`src/lib/pricing/price-config.ts`, `CLAUDE.md`: "centralized price config").
+- Wortlaut von Treuhänder bestätigt (`FINAL_CONCEPT_DECISIONS.md` #12): "CHF 9.90, Einmalzahlung. Preis ohne Mehrwertsteuer." plus Schweiz-/Ausland-Klauseln, in `/legal`-Seite umgesetzt (`src/lib/i18n/dictionaries/de.json` `legalPage.priceNote`/`taxNote`).
+
+## 6. KI-Transparenzpflichten
+
+**Status: REQUIRES PROFESSIONAL REVIEW** — **nie geprüft, wie vom Auftrag ausdrücklich festgestellt**
+
+Relevant z. B. durch den EU AI Act (Art. 50: Transparenzpflichten bei KI-generierten Inhalten) sowie allgemeine Informationspflichten gegenüber Verbrauchern.
+
+**Tatsächlicher Befund im Produkt:** Es gibt aktuell **keinen permanenten, immer sichtbaren Hinweis**, dass Kernaussagen, Synthese und praktische Einordnung eines Reports KI-gestützt erzeugt werden, sobald `AI_EXTRACTION_ENABLED` aktiv ist. Vorhanden sind nur Hinweise für den **Fall, dass KI noch nicht verfügbar ist** (`pendingAiNote`, `confidencePreliminaryNote` in `src/lib/i18n/dictionaries/de.json`) — keine für den Fall, dass sie es ist.
+
+**Empfehlung (nicht umgesetzt, nur Vorschlag):** Ein kurzer, permanenter Hinweis direkt bei den betroffenen Abschnitten (z. B. "Dieser Abschnitt wurde KI-gestützt aus den oben genannten Studien erstellt und unabhängig gegengeprüft.") wäre eine naheliegende, risikoarme Ergänzung — sollte aber von einer Fachperson auf Vollständigkeit gegenüber dem AI Act geprüft werden, bevor er final formuliert wird.
+
+## 7. Haftung / medizinische Abgrenzung
+
+**Status: RESOLVED (produktseitig) + IMPLEMENTED**, **Vollständigkeit REQUIRES PROFESSIONAL REVIEW**
+
+Bereits umgesetzt:
+- Haftungsausschluss auf `/legal` (`legalPage.disclaimer`): "...ersetzt keine individuelle Fachberatung, Diagnose oder Behandlung."
+- Hochrisiko-Themen (Diagnose, Medikamente, akute Symptome, Schwangerschaft, psychische Krise) werden hart blockiert, nicht automatisiert ausgewertet (`FINAL_CONCEPT_DECISIONS.md` #2), mit Krisen-Hotline-Hinweisen in 5 Ländern.
+- Evidence-Integrity-Regeln verhindern individuelle Behandlungsempfehlungen strukturell (System-Prompts in `report-synthesis.ts`/`claim-verification.ts`).
+
+**Offen:** Ob dieser Haftungsausschluss in der aktuellen Formulierung für alle Zielmärkte (DACH + ggf. weitere EU-Länder) ausreichend ist, wurde nie von einem Anwalt geprüft (Treuhänder-Frage #12 adressierte nur die MWST-/Impressums-Seite als Ganzes, nicht die medizinrechtliche Abgrenzung im Detail).
+
+## 8. Nutzungsrechte wissenschaftlicher Volltexte / Quellendaten
+
+**Status: REQUIRES PROFESSIONAL REVIEW**
+
+Bereits als Produktprinzip verankert (`CLAUDE.md`): nie Paywalls umgehen, nie unlizenzierten Volltext kopieren, nie Google Scholar scrapen. Bestätigt im Code: kein Volltext-Fetching/-Speichern existiert (`DataCompleteness` erreicht in der Praxis nie `"full_text"`, siehe `docs/LAUNCH_V2_PLAN.md` PKG-2-Korrektur).
+
+**Tatsächlich ungeklärt:** Titel und Abstracts von OpenAlex, Crossref, Europe PMC, NCBI E-utilities und arXiv werden an einen **dritten Anbieter (Anthropic)** zur Verarbeitung weitergegeben, sobald KI-Extraktion/-Synthese/-Verifikation aktiv ist. Ob das mit den jeweiligen API-Nutzungsbedingungen dieser 5 Quellen vereinbar ist (insbesondere Weitergabe an einen weiteren Drittanbieter zur Verarbeitung, nicht nur Anzeige), wurde nie geprüft. **Konkreter, abgrenzbarer Auftrag für eine Fachperson:** die 5 Nutzungsbedingungen (OpenAlex, Crossref, Europe PMC, NCBI, arXiv) auf diese spezifische Klausel hin durchsehen.
+
+## 9. Werbe-/Affiliate-Kennzeichnung
+
+**Status: NICHT ANWENDBAR** (verifiziert)
+
+Im Code existiert keinerlei Affiliate-Link-, Sponsoring- oder Werbe-Mechanismus (geprüft per Volltextsuche über `src`). Dieser Punkt ist aktuell gegenstandslos — wird erst relevant, falls ein zukünftiges Feature (z. B. Partner-Programme, siehe `docs/LAUNCH_V2_PLAN.md` P2) das einführt; dann erneut prüfen.
+
+---
+
+## Zusammenfassung für Gate G2
+
+| Thema | Status |
+|---|---|
+| Schweizer Datenschutz (DSG) | REQUIRES PROFESSIONAL REVIEW |
+| DSGVO | REQUIRES PROFESSIONAL REVIEW (+ 1 konkrete Textlücke: Anthropic fehlt als Processor) |
+| EU-B2C-MWST | RESOLVED (Treuhänder) — 1 offene Bestätigung (Stripe Tax im Dashboard aktiv?) |
+| Widerrufsrecht | RESOLVED + IMPLEMENTED |
+| Preisangabe | RESOLVED + IMPLEMENTED |
+| KI-Transparenzpflichten | REQUIRES PROFESSIONAL REVIEW (nie geprüft) |
+| Haftung/medizinische Abgrenzung | Produktseitig umgesetzt, Formulierung REQUIRES PROFESSIONAL REVIEW |
+| Nutzungsrechte Quellendaten/APIs | REQUIRES PROFESSIONAL REVIEW |
+| Werbe-/Affiliate-Kennzeichnung | NICHT ANWENDBAR |
+
+**Gate G2 (laut Auftrag):** "Offene wesentliche Rechts-, Datenschutz-, Sicherheits-, Zahlungs- oder Wissenschaftsfehler erlauben kein Conditional Go." Die MWST-/Widerrufs-/Preis-Fragen sind sauber gelöst. Die übrigen 4 "REQUIRES PROFESSIONAL REVIEW"-Punkte (DSG, DSGVO, KI-Transparenz, Quellendaten-Nutzungsrechte) sind damit der wesentliche verbleibende rechtliche Risikoblock vor einer öffentlichen Marktfreigabe — das ist eine Entscheidung für Erwin (ggf. mit Anwalt), nicht für mich.

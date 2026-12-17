@@ -146,7 +146,7 @@ Kostenangaben folgen der Kennzeichnung **BELEGT / GEMESSEN / GESCHÄTZT / UNBEKA
 - **Risiken:** Das grösste Risiko ist, fälschlich als abschliessend zu erscheinen — wird durch den Status `REQUIRES PROFESSIONAL REVIEW` und einen expliziten Human-Stop-Hinweis (Treuhänder/Rechtsberatung) adressiert.
 - **Kosten-/Performance-Auswirkung:** Keine.
 - **Wiederverwendbare Komponenten:** Frühere Treuhänder-Korrespondenz zu MWST/OSS (bereits dokumentiert), falls vorhanden.
-- **Status:** NOT STARTED.
+- **Status:** IMPLEMENTED (reines Dokument, kein Code-Test anwendbar). MWST/Widerruf/Preis bereits durch Treuhänder RESOLVED + im Code IMPLEMENTED bestätigt; 4 Themen (DSG, DSGVO, KI-Transparenz, Nutzungsrechte Quellendaten) als `REQUIRES PROFESSIONAL REVIEW` offen, dabei eine konkrete Textlücke gefunden (Anthropic fehlt als Processor auf der Datenschutzseite) — siehe `docs/LAUNCH_V2_LEGAL_CHECKLIST.md`. Noch nicht ACCEPTED: Freigabe/Beauftragung einer Fachperson liegt bei Erwin.
 
 ### PKG-9 — Wissenschaftlicher Benchmark & Red Team
 
