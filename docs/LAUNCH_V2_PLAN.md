@@ -122,7 +122,7 @@ Kostenangaben folgen der Kennzeichnung **BELEGT / GEMESSEN / GESCHÄTZT / UNBEKA
 - **Risiken:** Gering, sofern PKG-1/3 die bestehende `PremiumReportData`-Struktur nur additiv erweitern (wie geplant).
 - **Kosten-/Performance-Auswirkung:** Keine.
 - **Wiederverwendbare Komponenten:** Bestehende Stripe-Testmodus-Infrastruktur, bestehende E2E-Testsuite.
-- **Status:** NOT STARTED.
+- **Status:** TESTED. Alle 8 geforderten Testfälle auf bestehende, grüne automatisierte Tests zurückgeführt (138/138 gezielte Zahlungs-/Delivery-Tests, 945/945 gesamt, 72/72 E2E); zusätzlich durch zwei reale Live-Modus-Käufe bestätigt (`docs/OPEN_RISKS.md` #30). Siehe `docs/LAUNCH_V2_TEST_RESULTS.md`. Noch nicht ACCEPTED.
 
 ### PKG-7 — API-Resilienz & Security-Härtung
 

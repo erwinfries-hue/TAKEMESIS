@@ -122,6 +122,39 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 
 ---
 
+## PKG-6 — Zahlungs-/Report-Delivery-Regressionstest
+
+**Datum:** 2026-12-17
+
+| Prüfung | Befehl | Ergebnis |
+|---|---|---|
+| Lint | `npm run lint` | PASS |
+| Typecheck | `npm run typecheck` | PASS |
+| Unit-Tests (gezielt: Stripe/Checkout/Payments/Reports) | `npx vitest run src/lib/stripe src/lib/checkout src/lib/payments src/lib/reports` | PASS — 138/138 Tests, 22/22 Dateien |
+| Unit-Tests (gesamt) | `npm run test` | PASS — 945/945 Tests |
+| Integrationstest | `npm run test:integration` | PASS — 1/1 |
+| Build | `npm run build` (sauberer Rebuild) | PASS |
+| E2E/a11y | `npx playwright test --trace off` (sauberer Rebuild) | PASS — 72/72 Tests |
+
+**Abdeckung je geforderter Testfall (Auftrag P0-11), mit Fundstelle im bestehenden automatisierten Testsuite:**
+
+| Testfall | Abdeckung |
+|---|---|
+| Erfolg | `src/lib/stripe/webhook.test.ts`: "marks the report paid and the payment paid on checkout.session.completed"; `src/lib/reports/generate-report-content.test.ts`: "builds the report and transitions paid → processing → ready" |
+| Abbruch | `src/lib/checkout/start-checkout.test.ts`: "allows retrying checkout when already checkout_started (abandoned Stripe page)" |
+| Doppelter Webhook | `src/lib/stripe/webhook.test.ts`: "is idempotent: a duplicate delivery of the same event ID does not re-fulfill" + "does not re-fulfill a report that is already paid, even under a different event ID (defense in depth)" |
+| Fehlgeschlagene Generierung | `src/lib/reports/generate-report-content.test.ts`: "transitions to failed (not stuck in processing) when the search throws, and never fabricates a report" |
+| Sichere Zustellung | `src/lib/reports/generate-report-content.test.ts`: "emails the buyer the report link once ready"; `src/lib/reports/token.test.ts` (Token-Hashing, nie Rohtoken gespeichert) |
+| Wiederholter Zugriff | `src/lib/reports/update-check.test.ts` (Intervall-/Wiederholungslogik); `src/lib/reports/report-service.test.ts` (Statusübergänge) |
+| Refund-Fluss | `src/lib/payments/refund.test.ts`: "calls Stripe ... and marks the payment refunded" + "refuses to double-refund an already-refunded payment" |
+| Export | `src/lib/reports/citation-export.test.ts` (BibTeX/RIS) |
+
+**Zusätzliche reale (nicht nur automatisierte) Evidenz:** Zwei echte Live-Modus-Käufe (`docs/OPEN_RISKS.md` #30, 2026-07-30 und 2026-07-31) haben den vollständigen Kaufprozess bereits in Produktion durchlaufen — Report wurde korrekt generiert und war abrufbar, Zahlung über Stripe bestätigt. Ein nicht-blockierender Randfall (eine verzögerte Bestätigungs-E-Mail beim allerersten Live-Lauf, vermutlich durch die höhere Latenz des unverslowten ersten Laufs) wurde von Erwin bereits bewusst als nicht-blockierend eingestuft und beim zweiten Kauf nicht erneut beobachtet.
+
+**Status:** TESTED (automatisiert + durch reale Live-Käufe bestätigt). Noch nicht ACCEPTED — ausstehend: Freigabe durch den Auftraggeber.
+
+---
+
 ## PKG-5 — Homepage & Customer-Journey-Messaging
 
 **Commit:** `a651836`
