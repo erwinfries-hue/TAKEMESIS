@@ -427,6 +427,7 @@
     "integrityLabel": "Intégrité de la base d'études",
     "integrityClean": "Aucune correction connue parmi les études incluses",
     "integrityHasCorrections": "{count} étude(s) sur {total} avec une correction connue",
+    "integrityUnknownNote": "Pour {count} étude(s) sur {total}, aucune information sur le statut de correction/rétractation n'a été fournie par la source — ce n'est pas un signe de problème, mais ce n'est pas non plus une vérification confirmée.",
     "consistencyLabel": "Cohérence des résultats",
     "transferabilityLabel": "Transférabilité",
     "notReportedNote": "Non indiqué — disponible avec la synthèse assistée par IA dans une prochaine étape."

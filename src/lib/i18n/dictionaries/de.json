@@ -427,6 +427,7 @@
     "integrityLabel": "Integrität der Studienbasis",
     "integrityClean": "Keine bekannten Korrekturen unter den eingeschlossenen Studien",
     "integrityHasCorrections": "{count} von {total} Studien mit bekannter Korrektur",
+    "integrityUnknownNote": "Für {count} von {total} Studien liegt keine Angabe zum Korrektur-/Rückzugsstatus vor — das ist kein Hinweis auf ein Problem, aber auch keine bestätigte Prüfung.",
     "consistencyLabel": "Konsistenz der Ergebnisse",
     "transferabilityLabel": "Übertragbarkeit",
     "notReportedNote": "Nicht angegeben — folgt mit der KI-gestützten Synthese in einem späteren Ausbauschritt."

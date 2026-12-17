@@ -21,7 +21,7 @@ Kostenangaben folgen der Kennzeichnung **BELEGT / GEMESSEN / GESCHÄTZT / UNBEKA
 | Paket | Titel | Deckt Audit-IDs | Priorität (siehe Reihenfolge-Empfehlung) |
 |---|---|---|---|
 | PKG-1 | Claim-to-Source-Verifikationsschicht | AUD-01 | 1 |
-| PKG-2 | Evidence-Integrity-Härtung (Retraction-Klarheit, Overlap-Guardrail, Datenbasis-UNKNOWN) | AUD-02, AUD-05, AUD-06 | 2a |
+| PKG-2 | Evidence-Integrity-Härtung (Retraction-Klarheit, Overlap-Guardrail) | AUD-02, AUD-05 | 2a |
 | PKG-3 | Report V2.0 – neue Reportstruktur | AUD-04 (+ PKG-1-Output) | 4 |
 | PKG-4 | Produktions-Instrumentierung (Kosten/Latenz/Fehlerquote) | AUD-09 | integriert in PKG-1, sonst 2b |
 | PKG-5 | Homepage & Customer-Journey-Messaging | AUD-16, AUD-10(teilw.) | 2c |
@@ -65,15 +65,16 @@ Kostenangaben folgen der Kennzeichnung **BELEGT / GEMESSEN / GESCHÄTZT / UNBEKA
 
 ### PKG-2 — Evidence-Integrity-Härtung
 
-- **Ergebnis:** (a) UI-Text stellt klar, dass ein "unknown" Retraction-Status nicht gleichbedeutend mit "geprüft und sauber" ist; (b) `DataCompleteness` erhält den vierten Zustand `unknown` (statt nur `full_text/abstract/metadata_only`), damit "keine Angabe möglich" nie durch eine der drei bestehenden Kategorien verdeckt wird; (c) ein einfacher Guardrail-Kommentar/Test stellt sicher, dass die Confidence-Berechnung niemals ausschliesslich aus der rohen Studienzahl abgeleitet wird (Dokumentation + Regressionstest, kein Vollausbau eines Overlap-Detektors — der bleibt P2).
-- **Abnahmekriterium:** Unit-Test beweist, dass zwei Reports mit identischer Studienzahl, aber unterschiedlicher Qualitätsverteilung, unterschiedliche Confidence-Labels erhalten können (negativer Beweis gegen "Zahl allein entscheidet"); UI-Snapshot zeigt den neuen Hinweistext.
-- **Priorität/Begründung:** P0, da direkte Massnahme gegen AUD-02/AUD-05/AUD-06 (je S2). Sehr günstig, keine neuen KI-Calls, kein Kostenrisiko — hoher Nutzen pro Aufwand.
+- **Ergebnis:** (a) UI zeigt explizit, wenn eingeschlossene Studien einen "unknown" Retraction-Status haben (`EvidencePassportData.unknownIntegrityCount`), statt das stillschweigend unter "keine bekannten Korrekturen" zu subsumieren; (b) **bewusst zurückgestellt** — siehe Korrektur unten; (c) Guardrail-Test beweist, dass die Confidence-Berechnung niemals ausschliesslich aus der rohen Studienzahl abgeleitet wird.
+- **Korrektur (b), während der Implementierung festgestellt:** Alle 5 Source-Adapter leiten `DataCompleteness` deterministisch aus einem einzigen Boolean (Abstract vorhanden oder nicht) ab — es gibt in der aktuellen Pipeline keinen Fall, in dem der Wert tatsächlich unbestimmbar ist. Ein vierter Enum-Wert `unknown` wäre daher nie erreichbar und würde nur künstliche Komplexität ohne echten Nutzen schaffen (Auftrag Abschlussdirektive: "Erzeuge keine künstliche Projektkomplexität"). Stattdessen als P2-Hinweis festgehalten: `DataCompleteness` definiert einen nie zugewiesenen Wert `"full_text"` (keine Volltext-Beschaffung implementiert, konsistent mit dem Paywall-Verbot in `docs/CLAUDE.md`) — das ist ein bestehender, harmloser, aber dokumentationswürdiger Zustand, keine neue Baustelle.
+- **Abnahmekriterium:** Unit-Test beweist, dass zwei Reports mit identischer Studienzahl (9), aber unterschiedlicher Qualitätsverteilung (mit/ohne Review-Studie), unterschiedliche Confidence-Labels erhalten (negativer Beweis gegen "Zahl allein entscheidet"); Komponententest zeigt den neuen Hinweistext nur, wenn tatsächlich Studien mit unbekanntem Integritätsstatus eingeschlossen sind.
+- **Priorität/Begründung:** P0, da direkte Massnahme gegen AUD-02/AUD-05 (je S2). Sehr günstig, keine neuen KI-Calls, kein Kostenrisiko — hoher Nutzen pro Aufwand.
 - **Abhängigkeiten:** Keine. Kann parallel zu PKG-1 laufen.
 - **Aufwand/Komplexität:** Niedrig.
-- **Risiken:** Minimal — reine Text-/Typ-Erweiterung, additiv.
+- **Risiken:** Minimal — reine Text-/Datenfeld-Erweiterung, additiv.
 - **Kosten-/Performance-Auswirkung:** Keine (kein neuer KI-Call, keine neue Infrastruktur).
-- **Wiederverwendbare Komponenten:** Bestehende `RetractionStatus`/`DataCompleteness`-Typen (`src/lib/source-adapters/types.ts`), bestehende Confidence-Logik.
-- **Status:** NOT STARTED.
+- **Wiederverwendbare Komponenten:** Bestehende `RetractionStatus`-Typen (`src/lib/source-adapters/types.ts`), bestehende Confidence-Logik, bestehende `EvidencePassport`-Komponente/Dictionaries.
+- **Status:** siehe `docs/LAUNCH_V2_TEST_RESULTS.md`.
 
 ### PKG-3 — Report V2.0 (neue Reportstruktur)
 

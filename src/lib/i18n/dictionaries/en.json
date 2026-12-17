@@ -424,6 +424,7 @@
     "integrityLabel": "Integrity of the study base",
     "integrityClean": "No known corrections among the included studies",
     "integrityHasCorrections": "{count} of {total} studies with a known correction",
+    "integrityUnknownNote": "For {count} of {total} studies, no correction/retraction status was reported by the source — this isn't a sign of a problem, but it isn't a confirmed check either.",
     "consistencyLabel": "Consistency of results",
     "transferabilityLabel": "Transferability",
     "notReportedNote": "Not reported — coming with AI-based synthesis in a later build-out step."

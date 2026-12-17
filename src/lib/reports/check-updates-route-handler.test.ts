@@ -40,6 +40,7 @@ const FAKE_FINAL_PAYLOAD: PremiumReportData = {
     sourcesTotalCount: 1,
     publicationYearRange: { earliest: null, latest: null },
     correctedStudyCount: 0,
+    unknownIntegrityCount: 0,
     includedCount: 1,
   },
   keyFindings: null,

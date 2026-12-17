@@ -54,6 +54,19 @@ describe("deriveConfidenceLabel", () => {
     const result = fakeSearchResult(records);
     expect(deriveConfidenceLabel(assessEligibility(result))).toBe("moderate");
   });
+
+  it("never derives a higher label from study count alone (docs/LAUNCH_V2_PLAN.md PKG-2 guardrail)", () => {
+    // Same total record count (9) as the "higher" case above, but every
+    // record is an RCT with no review/meta-analysis — proves the label
+    // depends on study-type composition, not just how many studies were
+    // included (evidence-integrity rule: raw count is never a scientific
+    // majority/consensus proof on its own).
+    const sameCountWithoutReview = Array.from({ length: 9 }, () =>
+      makeRecord({ dataCompleteness: "abstract", publicationType: "rct" }),
+    );
+    const result = fakeSearchResult(sameCountWithoutReview);
+    expect(deriveConfidenceLabel(assessEligibility(result))).toBe("moderate");
+  });
 });
 
 describe("buildTeaserData", () => {

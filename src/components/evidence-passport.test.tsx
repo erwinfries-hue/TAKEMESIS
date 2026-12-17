@@ -20,6 +20,7 @@ const basePassport: EvidencePassportData = {
   sourcesTotalCount: 4,
   publicationYearRange: { earliest: 2018, latest: 2024 },
   correctedStudyCount: 0,
+  unknownIntegrityCount: 0,
   includedCount: 4,
 };
 
@@ -49,6 +50,18 @@ describe("EvidencePassport", () => {
     const passport: EvidencePassportData = { ...basePassport, correctedStudyCount: 1 };
     render(<EvidencePassport dict={dict} passport={passport} variant="full" />);
     expect(screen.getByText("1 von 4 Studien mit bekannter Korrektur")).toBeInTheDocument();
+  });
+
+  it("shows an explicit note when some studies have an unknown integrity status, instead of letting it hide inside the clean message", () => {
+    const passport: EvidencePassportData = { ...basePassport, unknownIntegrityCount: 2 };
+    render(<EvidencePassport dict={dict} passport={passport} variant="full" />);
+    expect(screen.getByText(dict.evidencePassport.integrityClean)).toBeInTheDocument();
+    expect(screen.getByText("Für 2 von 4 Studien liegt keine Angabe zum Korrektur-/Rückzugsstatus vor — das ist kein Hinweis auf ein Problem, aber auch keine bestätigte Prüfung.")).toBeInTheDocument();
+  });
+
+  it("does not show the unknown-integrity note when every included study reports a known status", () => {
+    render(<EvidencePassport dict={dict} passport={basePassport} variant="full" />);
+    expect(screen.queryByText(/Korrektur-\/Rückzugsstatus/)).not.toBeInTheDocument();
   });
 
   it("shows the not-available note when no publication years are known", () => {

@@ -25,6 +25,15 @@ export interface EvidencePassportData {
   sourcesTotalCount: number;
   publicationYearRange: { earliest: number | null; latest: number | null };
   correctedStudyCount: number;
+  /**
+   * docs/LAUNCH_V2_PLAN.md PKG-2 / docs/LAUNCH_V2_AUDIT.md AUD-05: how many
+   * included studies have retractionStatus "unknown" — the source simply
+   * didn't report a retraction/correction status, which is NOT the same as
+   * "checked and confirmed clean". Surfaced separately so the UI can make
+   * that distinction instead of letting a clean correctedStudyCount imply a
+   * verified-clean integrity check for every included study.
+   */
+  unknownIntegrityCount: number;
   includedCount: number;
 }
 
@@ -77,10 +86,14 @@ export function buildEvidencePassport(
     sourcesTotalCount: searchResult.perSource.length,
     publicationYearRange: publicationYearRange(includedRecords),
     // Retracted studies are already excluded during screening (screening.ts)
-    // — among *included* records, "corrected" is the only integrity signal
-    // left to surface (retractionStatus "unknown" just means the source
-    // didn't report it, not a red flag, so it isn't counted here).
+    // — among *included* records, "corrected" is the known-positive
+    // integrity signal. "unknown" (source didn't report a status) is kept
+    // separate, not folded into correctedStudyCount's complement: it's not
+    // a red flag, but it's also not a confirmed clean check, and the UI
+    // must be able to say so explicitly rather than implying every included
+    // study was actively checked.
     correctedStudyCount: includedRecords.filter((r) => r.retractionStatus === "corrected").length,
+    unknownIntegrityCount: includedRecords.filter((r) => r.retractionStatus === "unknown").length,
     includedCount: includedRecords.length,
   };
 }

@@ -70,6 +70,7 @@ function makeFinalPayload(sources: PremiumSourceEntry[]): PremiumReportData {
       sourcesTotalCount: 1,
       publicationYearRange: { earliest: null, latest: null },
       correctedStudyCount: 0,
+      unknownIntegrityCount: 0,
       includedCount: sources.length,
     },
     keyFindings: null,

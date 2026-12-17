@@ -31,3 +31,30 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 **Gemessene Kostenwirkung:** Noch nicht verfügbar — `CLAIM_VERIFICATION_ENABLED` ist per Default `false`; die neue Instrumentierung (`ai-call-metrics.ts`) liefert reale Zahlen erst, sobald das Flag in einer echten Umgebung mit echtem API-Key aktiv geschaltet wird. Dies ist bewusst so vorgesehen (Kill-Switch-Prinzip aus `docs/EVIDENCE_QUALITY_V2.md` Abschnitt 4).
 
 **Status:** TESTED (alle automatisierten Prüfungen oben tatsächlich ausgeführt und bestanden). Noch nicht ACCEPTED — ausstehend: reale Kostenmessung nach Aktivierung, Live-Plausibilitätsprüfung nach Deployment, Freigabe durch den Auftraggeber.
+
+---
+
+## PKG-2 — Evidence-Integrity-Härtung
+
+**Datum:** 2026-12-17
+
+| Prüfung | Befehl | Ergebnis |
+|---|---|---|
+| Lint | `npm run lint` | PASS — keine Findings |
+| Typecheck | `npm run typecheck` | PASS — keine Fehler |
+| Unit-Tests | `npm run test` | PASS — 909/909 Tests, 113/113 Dateien |
+| Build | `npm run build` | PASS — Produktionsbuild erfolgreich |
+| E2E/a11y | `npx playwright test --trace off` | PASS — 68/68 Tests |
+
+**Neue/erweiterte Testabdeckung:**
+- `src/lib/eligibility/teaser.test.ts` — neuer Guardrail-Test: 9 Studien ohne Review/Meta-Analyse ergeben weiterhin `moderate`, nicht `higher` — bewiesen gegen dieselbe Studienzahl (9) wie im bestehenden `higher`-Fall, also echter Beweis, dass die Zahl allein nicht entscheidet.
+- `src/lib/eligibility/evidence-passport.test.ts` — `unknownIntegrityCount` wird korrekt und getrennt von `correctedStudyCount` gezählt.
+- `src/components/evidence-passport.test.tsx` — neuer Hinweistext erscheint nur, wenn tatsächlich Studien mit unbekanntem Integritätsstatus eingeschlossen sind; bleibt unsichtbar, wenn alle Status bekannt sind.
+
+**Umgesetzt:**
+- (a) `EvidencePassportData.unknownIntegrityCount` (neues Feld) + UI-Hinweistext in DE/EN/FR, sichtbar nur wenn `unknownIntegrityCount > 0` — verhindert, dass "keine bekannten Korrekturen" fälschlich als vollständig geprüfte Integrität gelesen wird.
+- (c) Guardrail-Test gegen reine Studienzahl-Confidence.
+
+**Bewusst zurückgestellt (b):** Ein vierter `DataCompleteness`-Zustand `"unknown"` wurde nicht eingeführt. Bei der Implementierung festgestellt: alle 5 Source-Adapter leiten `dataCompleteness` deterministisch aus einem einzigen Boolean ab (Abstract vorhanden oder nicht) — ein "wir wissen es nicht"-Fall kommt in der aktuellen Pipeline nie vor. Ein nie erreichbarer Enum-Wert hätte nur künstliche Komplexität ohne Verhaltensänderung geschaffen. Siehe Korrektur in `docs/LAUNCH_V2_PLAN.md` PKG-2.
+
+**Status:** TESTED. Noch nicht ACCEPTED — ausstehend: Freigabe durch den Auftraggeber.

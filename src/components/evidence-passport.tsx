@@ -81,6 +81,13 @@ export function EvidencePassport({
                       .replace("{count}", String(passport.correctedStudyCount))
                       .replace("{total}", String(passport.includedCount))}
               </dd>
+              {passport.unknownIntegrityCount > 0 && (
+                <dd className="mt-1 text-xs text-brand-neutral-600">
+                  {p.integrityUnknownNote
+                    .replace("{count}", String(passport.unknownIntegrityCount))
+                    .replace("{total}", String(passport.includedCount))}
+                </dd>
+              )}
             </div>
             <div>
               <dt className="text-xs text-brand-neutral-600">{p.consistencyLabel}</dt>

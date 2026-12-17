@@ -88,7 +88,7 @@ describe("buildEvidencePassport", () => {
     expect(passport.publicationYearRange).toEqual({ earliest: null, latest: null });
   });
 
-  it("counts corrected studies among included records, ignoring 'unknown' as a non-signal", () => {
+  it("counts corrected and unknown-integrity studies separately among included records", () => {
     const records = [
       makeRecord({ dataCompleteness: "abstract", retractionStatus: "corrected" }),
       makeRecord({ dataCompleteness: "abstract", retractionStatus: "none" }),
@@ -97,6 +97,9 @@ describe("buildEvidencePassport", () => {
     const result = fakeSearchResult(records);
     const passport = buildEvidencePassport(result, assessEligibility(result));
     expect(passport.correctedStudyCount).toBe(1);
+    // "unknown" must never be silently absorbed into "no known corrections"
+    // — it means the source didn't report a status, not a confirmed check.
+    expect(passport.unknownIntegrityCount).toBe(1);
     expect(passport.includedCount).toBe(3);
   });
 
