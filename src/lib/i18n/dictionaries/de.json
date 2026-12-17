@@ -339,7 +339,7 @@
       },
       {
         "title": "Auftragsverarbeiter",
-        "body": "Zahlungsabwicklung über Stripe, Transaktions-E-Mail über Resend, Datenhaltung über Supabase, Analytics über PostHog (EU-Region)."
+        "body": "Zahlungsabwicklung über Stripe, Transaktions-E-Mail über Resend, Datenhaltung über Supabase, Analytics über PostHog (EU-Region), KI-gestützte Studienauswertung über Anthropic (sofern aktiviert)."
       }
     ]
   },

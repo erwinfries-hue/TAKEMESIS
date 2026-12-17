@@ -27,7 +27,7 @@ Bereits umgesetzt (Produktentscheidung, keine Rechtsprüfung):
 **Status: REQUIRES PROFESSIONAL REVIEW**
 
 Gleiche Ausgangslage wie Punkt 1, zusätzlich EU-spezifisch:
-- **Neu seit PKG-1 relevant:** Sobald `CLAIM_VERIFICATION_ENABLED`/`AI_EXTRACTION_ENABLED` in Produktion aktiv geschaltet werden, verarbeitet **Anthropic** (USA) Studiendaten und ggf. indirekt Nutzerfragen. Die Datenschutzseite nennt aktuell nur Stripe/Resend/Supabase/PostHog als Auftragsverarbeiter (`src/lib/i18n/dictionaries/de.json` Zeile ~304), **Anthropic fehlt**. Das ist eine konkrete, niedrigschwellige Nachbesserung (reine Text-Ergänzung), sollte aber vor der ersten echten KI-Aktivierung in Produktion erfolgen — ich schlage das als eigenen kleinen Folgeschritt vor, statt es hier ungefragt mitzuändern.
+- **Seit PKG-1 relevant, jetzt behoben:** Sobald `CLAIM_VERIFICATION_ENABLED`/`CLAIM_AUDITOR_ENABLED`/`AI_EXTRACTION_ENABLED` in Produktion aktiv geschaltet werden, verarbeitet **Anthropic** (USA) Studiendaten und ggf. indirekt Nutzerfragen. Die Datenschutzseite nannte bisher nur Stripe/Resend/Supabase/PostHog als Auftragsverarbeiter — **Anthropic ist jetzt ergänzt** (alle 3 Sprachen, Commit nach dem LAUNCH-V2.0-Abschlussbericht).
 - Internationale Datenübermittlung (USA: Anthropic, je nach Supabase-Region ggf. weitere) — Angemessenheitsbeschluss/Standardvertragsklauseln-Frage ungeklärt.
 
 ## 3. EU-B2C-MWST / grenzüberschreitende Digitalsteuer
@@ -98,7 +98,7 @@ Im Code existiert keinerlei Affiliate-Link-, Sponsoring- oder Werbe-Mechanismus 
 | Thema | Status |
 |---|---|
 | Schweizer Datenschutz (DSG) | REQUIRES PROFESSIONAL REVIEW |
-| DSGVO | REQUIRES PROFESSIONAL REVIEW (+ 1 konkrete Textlücke: Anthropic fehlt als Processor) |
+| DSGVO | REQUIRES PROFESSIONAL REVIEW (Textlücke behoben: Anthropic jetzt als Processor genannt) |
 | EU-B2C-MWST | RESOLVED (Treuhänder) — 1 offene Bestätigung (Stripe Tax im Dashboard aktiv?) |
 | Widerrufsrecht | RESOLVED + IMPLEMENTED |
 | Preisangabe | RESOLVED + IMPLEMENTED |

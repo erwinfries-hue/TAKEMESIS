@@ -98,7 +98,7 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 | Mittel | Vercel-Dashboard: Auto-Deploy bei Push auf `main` aktiv? | Du |
 | Mittel | Alle 12 Pakete formell als ACCEPTED gegenzeichnen (oder gezielt Nacharbeit anfordern) | Du |
 | Niedrig | 6 echte Evidence-Check-Inhalte recherchieren, sobald möglich (PKG-12) | Du / nach Deployment |
-| Niedrig | Anthropic als Auftragsverarbeiter auf der Datenschutzseite ergänzen, sobald KI-Funktionen aktiv geschaltet werden | Code-Änderung, kann ich übernehmen |
+| ~~Niedrig~~ | ~~Anthropic als Auftragsverarbeiter auf der Datenschutzseite ergänzen~~ | **Erledigt** (Commit nach diesem Bericht) |
 
 ---
 

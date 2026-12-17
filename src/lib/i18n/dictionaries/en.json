@@ -336,7 +336,7 @@
       },
       {
         "title": "Processors",
-        "body": "Payments via Stripe, transactional email via Resend, data storage via Supabase, analytics via PostHog (EU region)."
+        "body": "Payments via Stripe, transactional email via Resend, data storage via Supabase, analytics via PostHog (EU region), AI-assisted study analysis via Anthropic (where enabled)."
       }
     ]
   },

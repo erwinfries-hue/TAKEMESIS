@@ -339,7 +339,7 @@
       },
       {
         "title": "Sous-traitants",
-        "body": "Traitement des paiements via Stripe, e-mails transactionnels via Resend, hébergement des données via Supabase, analyses via PostHog (région UE)."
+        "body": "Traitement des paiements via Stripe, e-mails transactionnels via Resend, hébergement des données via Supabase, analyses via PostHog (région UE), analyse des études assistée par IA via Anthropic (si activée)."
       }
     ]
   },
