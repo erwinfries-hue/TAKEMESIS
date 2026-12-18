@@ -39,6 +39,16 @@ const STUDY_REGION_LABEL_KEY: Record<StudyRegionFilterId, keyof Dictionary["sear
 };
 
 /**
+ * Below this, flag the estimate as "very few" rather than showing the bare
+ * number. Deliberately well above the real eligibility floor
+ * (ELIGIBLE_MIN_RESULT_BEARING_STUDIES = 5, eligibility.ts): this raw
+ * OpenAlex count is pre-relevance-screening and pre-deduplication, so the
+ * real pipeline keeps only a fraction of it — a raw count near 5 would
+ * almost certainly end up "not enough evidence" after screening.
+ */
+const LOW_HIT_COUNT_THRESHOLD = 20;
+
+/**
  * Plain GET form (no client JS needed): confirming navigates to
  * /search?q=...&domain=... so the server component can run the real search
  * pipeline for the chosen domain. No local "confirmed" UI state anymore —
@@ -52,6 +62,8 @@ export function QuestionClarification({
   doi,
   claimOriginal,
   claimSubClaims,
+  translatedQuery,
+  estimatedHitCount,
 }: {
   dict: Dictionary;
   question: string;
@@ -62,6 +74,14 @@ export function QuestionClarification({
   /** Set only for a Claim Auditor report (LAUNCH_V2_PLAN.md PKG-10) — same carry-through pattern as `doi`, so confirming a domain doesn't lose the user's original claim text or its decomposed sub-claims. */
   claimOriginal?: string;
   claimSubClaims?: string[];
+  /**
+   * The actual translated search terms and a rough pre-search hit-count
+   * estimate (LAUNCH_V2_QUALITY_AUDIT.md §1.6) — optional so this component
+   * still renders (just without the estimate section) for the Claim
+   * Auditor's own confirmation flow, which doesn't compute one of these.
+   */
+  translatedQuery?: string;
+  estimatedHitCount?: number | null;
 }) {
   const options = candidates.length > 0 ? candidates : fallbackTopics;
 
@@ -71,7 +91,6 @@ export function QuestionClarification({
       action="/search"
       className="flex w-full max-w-xl flex-col gap-4 rounded-xl border border-brand-neutral-200 bg-white p-6 text-left"
     >
-      <input type="hidden" name="q" value={question} />
       {doi && <input type="hidden" name="doi" value={doi} />}
       {claimOriginal && <input type="hidden" name="claimOriginal" value={claimOriginal} />}
       {claimSubClaims?.map((subClaim) => (
@@ -87,6 +106,38 @@ export function QuestionClarification({
           ? dict.searchPage.clarificationIntro
           : dict.searchPage.notClassifiedBody}
       </p>
+
+      <label className="flex flex-col gap-1 text-sm">
+        <span className="font-medium text-brand-neutral-950">{dict.searchPage.editQuestionLabel}</span>
+        <input
+          type="text"
+          name="q"
+          defaultValue={question}
+          className="rounded-lg border border-brand-neutral-200 p-2 text-sm"
+        />
+      </label>
+
+      {translatedQuery && (
+        <p className="text-xs text-brand-neutral-600">
+          {dict.searchPage.translatedQueryLabel.replace("{{query}}", translatedQuery)}
+        </p>
+      )}
+      {typeof estimatedHitCount === "number" && (
+        <p
+          className={`text-xs ${
+            estimatedHitCount < LOW_HIT_COUNT_THRESHOLD
+              ? "text-brand-warning-600"
+              : "text-brand-neutral-600"
+          }`}
+        >
+          {estimatedHitCount < LOW_HIT_COUNT_THRESHOLD
+            ? dict.searchPage.estimatedHitCountLow
+            : dict.searchPage.estimatedHitCountLabel.replace(
+                "{{count}}",
+                String(estimatedHitCount),
+              )}
+        </p>
+      )}
 
       <fieldset className="flex flex-col gap-2">
         <legend className="sr-only">{dict.searchPage.clarificationHeading}</legend>

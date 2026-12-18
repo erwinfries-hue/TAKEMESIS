@@ -74,4 +74,71 @@ describe("QuestionClarification", () => {
     expect(container.querySelector('input[name="claimOriginal"]')).not.toBeInTheDocument();
     expect(container.querySelector('input[name="claimSubClaim"]')).not.toBeInTheDocument();
   });
+
+  it("shows the question as a visible, editable field pre-filled with the original text (LAUNCH_V2_QUALITY_AUDIT.md §1.6 — was a hidden, uneditable field before)", () => {
+    const { container } = render(
+      <QuestionClarification
+        dict={dict}
+        question="Hilft Kreatin beim Muskelaufbau?"
+        candidates={[topicA]}
+        fallbackTopics={[topicA, topicB, topicC]}
+      />,
+    );
+
+    const input = container.querySelector('input[name="q"]') as HTMLInputElement;
+    expect(input).not.toBeNull();
+    expect(input.type).toBe("text");
+    expect(input).toHaveValue("Hilft Kreatin beim Muskelaufbau?");
+  });
+
+  it("shows the translated search query and a neutral hit-count estimate above the low-count threshold", () => {
+    render(
+      <QuestionClarification
+        dict={dict}
+        question="Hilft Kreatin beim Muskelaufbau?"
+        candidates={[topicA]}
+        fallbackTopics={[topicA, topicB, topicC]}
+        translatedQuery="creatine muscle growth"
+        estimatedHitCount={42}
+      />,
+    );
+
+    expect(screen.getByText(/creatine muscle growth/)).toBeInTheDocument();
+    expect(screen.getByText(/42/)).toBeInTheDocument();
+    expect(screen.queryByText(dict.searchPage.estimatedHitCountLow)).not.toBeInTheDocument();
+  });
+
+  it("shows the low-count nudge instead of the neutral message below the threshold", () => {
+    render(
+      <QuestionClarification
+        dict={dict}
+        question="Hilft Kreatin beim Muskelaufbau?"
+        candidates={[topicA]}
+        fallbackTopics={[topicA, topicB, topicC]}
+        translatedQuery="creatine muscle growth"
+        estimatedHitCount={3}
+      />,
+    );
+
+    expect(screen.getByText(dict.searchPage.estimatedHitCountLow)).toBeInTheDocument();
+    expect(screen.queryByText(/ca\. 3 /)).not.toBeInTheDocument();
+  });
+
+  it("renders nothing about the estimate when it couldn't be computed (null, not zero)", () => {
+    render(
+      <QuestionClarification
+        dict={dict}
+        question="Hilft Kreatin beim Muskelaufbau?"
+        candidates={[topicA]}
+        fallbackTopics={[topicA, topicB, topicC]}
+        translatedQuery="creatine muscle growth"
+        estimatedHitCount={null}
+      />,
+    );
+
+    expect(screen.queryByText(dict.searchPage.estimatedHitCountLow)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText((_, el) => el?.textContent?.includes("mögliche Treffer") ?? false),
+    ).not.toBeInTheDocument();
+  });
 });

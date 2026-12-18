@@ -195,6 +195,15 @@ export interface BuildSearchQueryDeps {
   /** Auto-learned term cache. Defaults to Supabase; pass an in-memory fake in tests. */
   learnedTermRepository?: LearnedTermRepository;
   translateTermsWithAi?: typeof defaultTranslateTermsWithAi;
+  /**
+   * Skips the Supabase cache lookup and AI fallback entirely, leaving any
+   * genuinely unknown token untranslated — for callers that only need a
+   * quick, side-effect-free estimate (the pre-search hit-count preview on
+   * the question-clarification screen) and must not double up the real
+   * search's own cache read/write or spend a second AI call translating
+   * the same novel term twice. The real search path never sets this.
+   */
+  skipAiFallback?: boolean;
 }
 
 /**
@@ -224,6 +233,7 @@ async function translateUnknownTokens(
   // dictionary gap (same early-return shape as enrichPremiumReportWithAi).
   if (
     unknown.length === 0 ||
+    deps.skipAiFallback ||
     !AUTO_LEARN_LOCALES.has(locale) ||
     !serverEnv.AI_EXTRACTION_ENABLED ||
     !serverEnv.ANTHROPIC_API_KEY

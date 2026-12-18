@@ -8,6 +8,7 @@ import { detectHighRisk } from "@/lib/classification/high-risk";
 import { topDomainCandidates } from "@/lib/classification/domain";
 import { HighRiskNotice } from "@/components/high-risk-notice";
 import { QuestionClarification, type CandidateOption } from "@/components/question-clarification";
+import { estimateResearchability } from "@/lib/search/researchability-estimate";
 import { runSearchWithAdapters } from "@/lib/search/run-search";
 import { adaptersForTopics } from "@/lib/source-adapters/registry";
 import { parseFiltersFromParams } from "@/lib/search/filters";
@@ -202,6 +203,13 @@ export default async function SearchPage({
       name: topicCopy(topic, locale).name,
       riskProfile: topic.riskProfile,
     }));
+    // Best-effort — estimateResearchability never throws (openalex.ts's
+    // estimateHitCount swallows its own errors), but this runs on every
+    // visit to this page, so a defensive fallback keeps a genuinely
+    // unexpected failure here from taking down the whole clarification step.
+    const researchabilityEstimate = await estimateResearchability(question, locale).catch(
+      () => null,
+    );
 
     return (
       <main className="flex flex-1 flex-col items-center gap-6 px-6 py-16 sm:px-10">
@@ -219,6 +227,8 @@ export default async function SearchPage({
           doi={seedDoi ?? undefined}
           claimOriginal={claimOriginal}
           claimSubClaims={claimAuditorSubClaims ?? undefined}
+          translatedQuery={researchabilityEstimate?.translatedQuery}
+          estimatedHitCount={researchabilityEstimate?.estimatedHitCount}
         />
       </main>
     );

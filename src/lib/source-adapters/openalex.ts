@@ -34,6 +34,7 @@ interface OpenAlexWork {
 }
 
 interface OpenAlexResponse {
+  meta?: { count?: number };
   results?: OpenAlexWork[];
 }
 
@@ -136,3 +137,26 @@ export const openAlexAdapter: SourceAdapter = {
     }
   },
 };
+
+/**
+ * Cheap, best-effort "how many results roughly exist" check for the
+ * question-clarification screen's pre-search estimate (LAUNCH_V2_QUALITY_AUDIT.md
+ * §1.6, proposal 3) — `per-page=1` so OpenAlex does the counting, not us;
+ * only `meta.count` is read, no result bodies are used. Never throws: a
+ * failure here must not block the clarification page, so it degrades to
+ * `null` (meaning "unknown", rendered as no estimate at all — never shown
+ * as zero, which would misrepresent an API hiccup as "no evidence exists").
+ */
+export async function estimateHitCount(translatedQuery: string): Promise<number | null> {
+  try {
+    const data = (await fetchJson(buildSearchUrl({ query: translatedQuery, limit: 1 }), {
+      ...fetchOptions,
+      source: "openalex",
+      maxRetries: STATUS_CHECK_MAX_RETRIES,
+      timeoutMs: STATUS_CHECK_TIMEOUT_MS,
+    })) as OpenAlexResponse;
+    return data.meta?.count ?? null;
+  } catch {
+    return null;
+  }
+}

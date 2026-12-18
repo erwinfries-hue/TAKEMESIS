@@ -12,7 +12,7 @@ import type { Dictionary } from "@/lib/i18n/get-dictionary";
  */
 export function QuestionPhrasingTips({ dict }: { dict: Dictionary["questionPhrasingTips"] }) {
   return (
-    <details className="rounded-lg border border-brand-neutral-100 bg-brand-neutral-50 px-3 py-2">
+    <details open className="rounded-lg border border-brand-neutral-100 bg-brand-neutral-50 px-3 py-2">
       <summary className="cursor-pointer text-xs font-medium text-brand-teal-700 hover:underline">
         {dict.toggleLabel}
       </summary>

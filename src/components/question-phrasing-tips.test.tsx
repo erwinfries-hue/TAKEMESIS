@@ -18,9 +18,9 @@ describe("QuestionPhrasingTips", () => {
     }
   });
 
-  it("is collapsed by default (details, not open)", () => {
+  it("is expanded by default (LAUNCH_V2_QUALITY_AUDIT.md §1.6 — was collapsed before, easy to miss exactly when a user needs it)", () => {
     render(<QuestionPhrasingTips dict={dict} />);
     const details = screen.getByText(dict.toggleLabel).closest("details");
-    expect(details).not.toHaveAttribute("open");
+    expect(details).toHaveAttribute("open");
   });
 });
