@@ -94,7 +94,7 @@ export default async function ReportViewerPage({
       }
       return (
         <main className="flex flex-1 flex-col items-center gap-8 px-6 py-16 sm:px-10">
-          <PremiumReportView dict={dict} report={report.finalPayload} />
+          <PremiumReportView dict={dict} report={report.finalPayload} token={token} />
           {report.email && (
             <UpdateCheckWidget
               dict={dict.updateCheck}

@@ -6,6 +6,10 @@ import { handleReportChatRequest } from "@/lib/ai/report-chat-route-handler";
 // default serverless function budget.
 export const maxDuration = 60;
 
-export async function POST(request: Request): Promise<Response> {
-  return handleReportChatRequest(request);
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ token: string }> },
+): Promise<Response> {
+  const { token } = await params;
+  return handleReportChatRequest(token, request);
 }

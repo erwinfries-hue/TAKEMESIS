@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
-import type { PremiumComparisonRow, PremiumStudyProfile } from "@/lib/reports/premium-report";
 
 interface ChatMessage {
   question: string;
@@ -10,38 +9,27 @@ interface ChatMessage {
   answerableFromReport: boolean;
 }
 
-function toStudyInput(profiles: PremiumStudyProfile[], comparison: PremiumComparisonRow[]) {
-  return profiles.map((profile, index) => ({
-    citation: profile.citation,
-    design: profile.design,
-    fields: {
-      population: profile.population,
-      intervention: profile.intervention,
-      outcome: profile.outcome,
-      result: profile.result ?? comparison[index]?.keyFinding ?? null,
-      uncertainty: profile.uncertainty,
-      limitations: profile.limitations,
-      fundingConflicts: profile.fundingConflicts,
-    },
-  }));
-}
-
 /**
  * Only ever renders when the server-rendered parent decided AI is
- * configured (see premium-report-view.tsx) — this component itself has no
- * way to know that, it just calls the API route, which independently
- * re-checks and 503s if it isn't.
+ * configured AND a real report token is available (see
+ * premium-report-view.tsx) — this component itself has no way to know
+ * that, it just calls the API route, which independently re-checks and
+ * 503s/404s if either isn't true.
+ *
+ * Security fix (2026-12-19, red-team finding): this used to send
+ * `originalQuestion` and the full `studies` payload itself, to a flat
+ * /api/report-chat route with no token. That meant no purchase was
+ * required at all to trigger real, billed Anthropic calls — the request
+ * body was trusted outright. The server now derives both from its own
+ * stored copy of the report that `token` actually owns; this component
+ * only ever sends the follow-up question text.
  */
 export function ReportChatWidget({
   dict,
-  originalQuestion,
-  profiles,
-  comparison,
+  token,
 }: {
   dict: Dictionary;
-  originalQuestion: string;
-  profiles: PremiumStudyProfile[];
-  comparison: PremiumComparisonRow[];
+  token: string;
 }) {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -56,14 +44,10 @@ export function ReportChatWidget({
     setLoading(true);
     setError(false);
     try {
-      const response = await fetch("/api/report-chat", {
+      const response = await fetch(`/api/report/${encodeURIComponent(token)}/chat`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          originalQuestion,
-          followUpQuestion: trimmed,
-          studies: toStudyInput(profiles, comparison),
-        }),
+        body: JSON.stringify({ followUpQuestion: trimmed }),
       });
       if (!response.ok) {
         setError(true);

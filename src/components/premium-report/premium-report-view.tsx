@@ -43,9 +43,19 @@ const NAV_SECTIONS = [
 export function PremiumReportView({
   dict,
   report,
+  token,
 }: {
   dict: Dictionary;
   report: PremiumReportData;
+  /**
+   * The viewer's report token, for the follow-up chat widget (needs it to
+   * call /api/report/[token]/chat — see report-chat-widget.tsx). Omitted
+   * by callers with no real, persisted, purchasable report behind this
+   * data (the public /example-report demo, the admin preview tool) — the
+   * chat widget simply doesn't render for those, since there is no real
+   * report for it to answer questions about.
+   */
+  token?: string;
 }) {
   const p = dict.premiumReportPage;
   const notReported = p.notReported;
@@ -268,14 +278,9 @@ export function PremiumReportView({
       </section>
       </section>
 
-      {/* Optional: follow-up chat, only when AI is actually configured */}
-      {serverEnv.AI_EXTRACTION_ENABLED && serverEnv.ANTHROPIC_API_KEY && (
-        <ReportChatWidget
-          dict={dict}
-          originalQuestion={report.originalQuestion}
-          profiles={report.profiles}
-          comparison={report.comparison}
-        />
+      {/* Optional: follow-up chat, only when AI is actually configured AND this is a real, persisted report (token present) — see the `token` prop doc comment above. */}
+      {serverEnv.AI_EXTRACTION_ENABLED && serverEnv.ANTHROPIC_API_KEY && token && (
+        <ReportChatWidget dict={dict} token={token} />
       )}
     </article>
   );
