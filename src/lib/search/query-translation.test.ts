@@ -245,6 +245,12 @@ describe("buildSearchQuery", () => {
     expect(query).toContain("change");
   });
 
+  it("translates 'erfolgreich' so the question matches real records (live bug found 2026-12-18: user's own phrasing 'Welche Lernmethode ist erfolgreich?' returned 'not enough evidence' while the synonymous suggested example question succeeded)", async () => {
+    const query = await buildSearchQuery("Welche Lernmethode ist erfolgreich?", "de");
+    expect(query).toContain("successful");
+    expect(query).not.toMatch(/\berfolgreich\b/);
+  });
+
 });
 
 describe("buildSearchQueryConcepts", () => {

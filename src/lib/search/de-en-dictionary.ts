@@ -36,6 +36,22 @@ export const DE_EN_DICTIONARY: Record<string, string> = {
   wirkungen: "effects",
   wirksam: "effective",
   wirksamkeit: "effectiveness",
+  // Live bug found 2026-12-18: "erfolgreich" ("successful") was missing
+  // from this dictionary while its near-synonym "wirksam" above was
+  // already covered. An untranslated German adjective becomes its own
+  // concept in relevance.ts's concept-level AND check (meetsRelevanceThreshold)
+  // and can then never match English-language record text, so a question
+  // like "Welche Lernmethode ist erfolgreich?" failed as "not enough
+  // evidence" while a differently-worded but synonymous question
+  // ("...verbessert den Lernerfolg?") succeeded — a real, user-visible
+  // inconsistency. "effektiv", "nützlich", "geeignet", and "vorteilhaft"
+  // are the same class of generic evaluative adjective and are added
+  // alongside it for the same reason.
+  erfolgreich: "successful",
+  effektiv: "effective",
+  nützlich: "useful",
+  geeignet: "suitable",
+  vorteilhaft: "beneficial",
   wirkt: "affects",
   wirken: "affect",
   auswirkt: "affects",
