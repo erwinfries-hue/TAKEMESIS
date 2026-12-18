@@ -1,5 +1,5 @@
 import "server-only";
-import { fetchJson } from "./http";
+import { fetchJson, STATUS_CHECK_MAX_RETRIES, STATUS_CHECK_TIMEOUT_MS } from "./http";
 import { inferPublicationType } from "./publication-type";
 import type {
   NormalizedRecord,
@@ -162,8 +162,8 @@ export const crossrefAdapter: SourceAdapter = {
       await fetchJson(buildSearchUrl({ query: "science", limit: 1 }), {
         source: "crossref",
         headers: politeHeaders(),
-        maxRetries: 0,
-        timeoutMs: 5000,
+        maxRetries: STATUS_CHECK_MAX_RETRIES,
+        timeoutMs: STATUS_CHECK_TIMEOUT_MS,
       });
       return { source: "crossref", ok: true, checkedAt };
     } catch (error) {

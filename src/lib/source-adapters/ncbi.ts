@@ -1,6 +1,6 @@
 import "server-only";
 import { XMLParser } from "fast-xml-parser";
-import { fetchJson, fetchText } from "./http";
+import { fetchJson, fetchText, STATUS_CHECK_MAX_RETRIES, STATUS_CHECK_TIMEOUT_MS } from "./http";
 import { inferPublicationType } from "./publication-type";
 import type {
   NormalizedRecord,
@@ -287,8 +287,8 @@ export const ncbiAdapter: SourceAdapter = {
     try {
       await fetchJson(buildEsearchUrl({ query: "science", limit: 1 }), {
         source: "ncbi_pubmed",
-        maxRetries: 0,
-        timeoutMs: 5000,
+        maxRetries: STATUS_CHECK_MAX_RETRIES,
+        timeoutMs: STATUS_CHECK_TIMEOUT_MS,
       });
       return { source: "ncbi_pubmed", ok: true, checkedAt };
     } catch (error) {

@@ -1,5 +1,5 @@
 import "server-only";
-import { fetchJson } from "./http";
+import { fetchJson, STATUS_CHECK_MAX_RETRIES, STATUS_CHECK_TIMEOUT_MS } from "./http";
 import { inferPublicationType } from "./publication-type";
 import type {
   NormalizedRecord,
@@ -123,8 +123,8 @@ export const europePmcAdapter: SourceAdapter = {
     try {
       await fetchJson(buildSearchUrl({ query: "science", limit: 1 }), {
         source: "europe_pmc",
-        maxRetries: 0,
-        timeoutMs: 5000,
+        maxRetries: STATUS_CHECK_MAX_RETRIES,
+        timeoutMs: STATUS_CHECK_TIMEOUT_MS,
       });
       return { source: "europe_pmc", ok: true, checkedAt };
     } catch (error) {

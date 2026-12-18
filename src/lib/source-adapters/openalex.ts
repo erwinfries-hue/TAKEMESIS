@@ -1,5 +1,10 @@
 import "server-only";
-import { fetchJson, type FetchJsonOptions } from "./http";
+import {
+  fetchJson,
+  STATUS_CHECK_MAX_RETRIES,
+  STATUS_CHECK_TIMEOUT_MS,
+  type FetchJsonOptions,
+} from "./http";
 import { inferPublicationType } from "./publication-type";
 import type {
   NormalizedRecord,
@@ -117,8 +122,8 @@ export const openAlexAdapter: SourceAdapter = {
       await fetchJson(buildSearchUrl({ query: "science", limit: 1 }), {
         ...fetchOptions,
         source: "openalex",
-        maxRetries: 0,
-        timeoutMs: 5000,
+        maxRetries: STATUS_CHECK_MAX_RETRIES,
+        timeoutMs: STATUS_CHECK_TIMEOUT_MS,
       });
       return { source: "openalex", ok: true, checkedAt };
     } catch (error) {

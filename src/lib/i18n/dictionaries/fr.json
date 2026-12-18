@@ -289,6 +289,7 @@
     "honestyBody": "Chaque rapport indique les sources consultées et indisponibles, la date de recherche ainsi que les limitations connues. TEKMESIS ne revendique jamais une couverture exhaustive de la littérature.",
     "liveStatusHeading": "Statut en direct des sources de données",
     "liveStatusIntro": "Vérifié maintenant en direct — exactement la même connexion que celle utilisée lors d'une recherche réelle.",
+    "liveStatusTotalLabel": "Bases de données connectées totalisant env. {{count}} entrées (somme des chiffres fournisseurs, avec chevauchement entre les sources).",
     "liveStatusOk": "Accessible",
     "liveStatusError": "Inaccessible",
     "liveStatusCorpusSizeLabel": "env. {{count}} entrées (taille de la base selon le fournisseur)",

@@ -2,7 +2,11 @@ import "server-only";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/config";
 import { allAdapters } from "@/lib/source-adapters/registry";
-import { CORPUS_SIZES, formatApproxCount } from "@/lib/source-adapters/corpus-size";
+import {
+  CORPUS_SIZES,
+  formatApproxCount,
+  totalCorpusApproxCount,
+} from "@/lib/source-adapters/corpus-size";
 
 /**
  * Async server component — the actual live pings happen here, on the
@@ -33,7 +37,13 @@ export async function SourceStatusPanel({
       <h2 className="mb-1 text-xl font-semibold text-brand-navy-900">
         {dict.sourcesPage.liveStatusHeading}
       </h2>
-      <p className="mb-4 text-sm text-brand-neutral-600">{dict.sourcesPage.liveStatusIntro}</p>
+      <p className="mb-1 text-sm text-brand-neutral-600">{dict.sourcesPage.liveStatusIntro}</p>
+      <p className="mb-4 text-sm text-brand-neutral-600">
+        {dict.sourcesPage.liveStatusTotalLabel.replace(
+          "{{count}}",
+          formatApproxCount(totalCorpusApproxCount, locale),
+        )}
+      </p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {statuses.map(({ name, corpusSize, status }) => (
           <div

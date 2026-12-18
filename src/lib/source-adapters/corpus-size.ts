@@ -43,6 +43,20 @@ export const CORPUS_SIZES: Partial<Record<SourceId, CorpusSize>> = {
   },
 };
 
+/**
+ * Sum of every connected provider's own reported database size — a rough
+ * "combined access footprint", not a deduplicated unique-document count.
+ * The providers overlap heavily (OpenAlex itself ingests Crossref-registered
+ * DOIs, for one), so this deliberately isn't presented as "X unique studies
+ * available" anywhere — see CLAUDE.md's rule against overstating source
+ * coverage. Recomputed from CORPUS_SIZES rather than hardcoded so it can't
+ * drift out of sync with the individual figures above.
+ */
+export const totalCorpusApproxCount = Object.values(CORPUS_SIZES).reduce(
+  (sum, corpus) => sum + corpus.approxCount,
+  0,
+);
+
 const INTL_LOCALE: Record<"de" | "en" | "fr", string> = {
   de: "de-CH",
   en: "en-US",

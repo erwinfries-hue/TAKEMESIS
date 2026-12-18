@@ -14,6 +14,17 @@ const DEFAULT_MAX_RETRIES = 2;
 const RATE_LIMIT_BASE_DELAY_MS = 1000;
 const MAX_BACKOFF_MS = 3000;
 
+// /sources' live-status panel (one checkStatus() call per adapter, run in
+// parallel, behind a single page render) used to probe with maxRetries: 0 —
+// one attempt, no second chance for an ordinary transient blip. Found
+// 2026-12-18: Erwin saw OpenAlex/Crossref/Europe PMC all report "nicht
+// erreichbar" at once, which a single provider outage doesn't usually look
+// like. One retry (vs. the real search path's two) still keeps each
+// adapter's worst case — timeout + backoff + timeout — safely under the
+// page's effective ~10s response budget even with all 5 running at once.
+export const STATUS_CHECK_MAX_RETRIES = 1;
+export const STATUS_CHECK_TIMEOUT_MS = 4000;
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }

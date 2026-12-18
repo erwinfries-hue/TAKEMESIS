@@ -289,6 +289,7 @@
     "honestyBody": "Jeder Report nennt durchsuchte und nicht verfügbare Quellen, das Suchdatum sowie bekannte Limitationen. TEKMESIS beansprucht nie eine vollständige Abdeckung der Literatur.",
     "liveStatusHeading": "Live-Status der Datenquellen",
     "liveStatusIntro": "Jetzt live geprüft — genau die Verbindung, die auch bei einer echten Suche verwendet wird.",
+    "liveStatusTotalLabel": "Angebundene Datenbanken mit zusammen ca. {{count}} Einträgen (Summe der Anbieterangaben, mit Überschneidungen zwischen den Quellen).",
     "liveStatusOk": "Erreichbar",
     "liveStatusError": "Nicht erreichbar",
     "liveStatusCorpusSizeLabel": "ca. {{count}} Einträge (Datenbankgrösse laut Anbieter)",

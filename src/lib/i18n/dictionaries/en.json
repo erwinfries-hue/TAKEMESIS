@@ -286,6 +286,7 @@
     "honestyBody": "Every report states which sources were searched and which were unavailable, the search date, and known limitations. TEKMESIS never claims exhaustive coverage of the literature.",
     "liveStatusHeading": "Live status of the data sources",
     "liveStatusIntro": "Checked live, right now — the exact same connection a real search would use.",
+    "liveStatusTotalLabel": "Connected databases totalling approx. {{count}} entries (sum of provider figures, with overlap between sources).",
     "liveStatusOk": "Reachable",
     "liveStatusError": "Not reachable",
     "liveStatusCorpusSizeLabel": "approx. {{count}} entries (database size per provider)",

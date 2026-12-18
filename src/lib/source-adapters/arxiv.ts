@@ -1,6 +1,6 @@
 import "server-only";
 import { XMLParser } from "fast-xml-parser";
-import { fetchText } from "./http";
+import { fetchText, STATUS_CHECK_MAX_RETRIES, STATUS_CHECK_TIMEOUT_MS } from "./http";
 import { inferPublicationType } from "./publication-type";
 import type { NormalizedRecord, SourceAdapter, SourceSearchParams, SourceStatus } from "./types";
 import { serverEnv } from "@/lib/env/server";
@@ -163,8 +163,8 @@ export const arxivAdapter: SourceAdapter = {
       await fetchText(buildSearchUrl({ query: "science", limit: 1 }), {
         source: "arxiv",
         headers: { "User-Agent": "TEKMESIS/1.0" },
-        maxRetries: 0,
-        timeoutMs: 5000,
+        maxRetries: STATUS_CHECK_MAX_RETRIES,
+        timeoutMs: STATUS_CHECK_TIMEOUT_MS,
       });
       return { source: "arxiv", ok: true, checkedAt };
     } catch (error) {
