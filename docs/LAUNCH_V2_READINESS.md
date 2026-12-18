@@ -72,11 +72,13 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 
 ## 6. Risiken — Top 5
 
-1. **Nie live getestete KI-Pipeline.** Weder die ursprüngliche Suche/Synthese noch die neuen PKG-1/PKG-10-Module wurden je mit echtem `ANTHROPIC_API_KEY` und echtem Quellenzugriff durchlaufen. *Gegenmassnahme:* Vor Aktivierung der Flags in Produktion einmal gezielt mit 2–3 bekannten Testfragen (z. B. die in `docs/OPEN_RISKS.md` dokumentierten Kreatin-/Herz-Kreislauf-Fälle) manuell durchlaufen und das Ergebnis selbst lesen, bevor es live geht.
-2. ~~4 ungeklärte Rechtsthemen~~ — **erledigt** (2026-12-17 von dir als extern geprüft bestätigt, siehe `docs/LAUNCH_V2_LEGAL_CHECKLIST.md`). Einzige verbleibende Teilaufgabe: vollständige anwaltliche Prüfung der Haftungsausschluss-Formulierung (Punkt 7 dort) — betrifft eine bereits umgesetzte, nicht eine fehlende Schutzmassnahme.
+1. **Neu, kritisch: Französischsprachige Besucher konnten vermutlich nie einen Report kaufen.** `reports.locale` liess in der Datenbank nie `'fr'` zu (Migration `20260820090000`, 2026-12-18 lokal real verifiziert — nicht nur vermutet). Der freie Teaser zeigt sich trotzdem (Fehler wird abgefangen), aber ohne Kaufmöglichkeit — lautlos, nur im Server-Log sichtbar. *Gegenmassnahme:* Migration so schnell wie möglich gegen die Produktionsdatenbank ausführen; danach einmal real mit `/fr/...` einen Kauf durchspielen.
+2. **Nie live getestete KI-Pipeline.** Weder die ursprüngliche Suche/Synthese noch die neuen PKG-1/PKG-10-Module wurden je mit echtem `ANTHROPIC_API_KEY` und echtem Quellenzugriff durchlaufen. *Gegenmassnahme:* Vor Aktivierung der Flags in Produktion einmal gezielt mit 2–3 bekannten Testfragen (z. B. die in `docs/OPEN_RISKS.md` dokumentierten Kreatin-/Herz-Kreislauf-Fälle) manuell durchlaufen und das Ergebnis selbst lesen, bevor es live geht.
 3. **Zwei unbeantwortete Human-Stop-Conditions** (Stripe Tax aktiv? Vercel Auto-Deploy auf `main`?). *Gegenmassnahme:* Beide sind reine Account-Prüfungen à 2 Minuten — siehe Abschnitt 8.
 4. **PKG-12-Inhalt fehlt** (0 von 6 öffentlichen Evidence Checks). *Gegenmassnahme:* Sobald echte Recherche möglich ist (nach Deployment mit Netzwerkzugriff), genügt ein Dateneintrag in `src/content/evidence-checks.ts` — keine weitere Codeänderung nötig.
 5. **AI-Flags könnten divergieren:** Code und Dokumentation gehen von `CLAIM_VERIFICATION_ENABLED=false`/`CLAIM_AUDITOR_ENABLED=false` aus; falls in Vercel versehentlich anders gesetzt, weicht das reale Verhalten von dem hier getesteten (simulierten) ab. *Gegenmassnahme:* Einmaliger Abgleich der Vercel-Environment-Variablen gegen `docs/.env.example`.
+
+~~4 ungeklärte Rechtsthemen~~ — **erledigt** (2026-12-17 von dir als extern geprüft bestätigt, siehe `docs/LAUNCH_V2_LEGAL_CHECKLIST.md`). Einzige verbleibende Teilaufgabe: vollständige anwaltliche Prüfung der Haftungsausschluss-Formulierung (Punkt 7 dort) — betrifft eine bereits umgesetzte, nicht eine fehlende Schutzmassnahme.
 
 ## 7. Chancen — Top 5
 
@@ -99,7 +101,8 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 | Mittel | Vercel-Dashboard: Auto-Deploy bei Push auf `main` aktiv? | Du |
 | Mittel | Alle 12 Pakete formell als ACCEPTED gegenzeichnen (oder gezielt Nacharbeit anfordern) | Du |
 | Niedrig | 6 echte Evidence-Check-Inhalte recherchieren, sobald möglich (PKG-12) | Du / nach Deployment |
-| Mittel | **Neu:** Migration `20260819090000` ausführen (behebt einen echten Fund: die Lösch-Funktion konnte bisher keinen bezahlten Report löschen — Fremdschlüssel-Fehler). Einmal real gegen Supabase verifizieren: Testreport bezahlen, löschen, prüfen dass kein Fehler auftritt. | Du, bei nächstem Deployment |
+| ~~Mittel~~ | ~~Migration `20260819090000` ausführen~~ | **Lokal real verifiziert** (2026-12-18, echte Postgres-Instanz) — Fix funktioniert nachweislich. Trotzdem noch gegen die echte Supabase-Produktionsinstanz auszuführen. |
+| **Hoch, neu** | **Migration `20260820090000` ausführen** — kritischer Fund: `reports.locale` liess `'fr'` nie zu, jede Report-Erstellung für französischsprachige Besucher ist seit Produktivstart lautlos fehlgeschlagen (Teaser zeigt sich noch, aber ohne Kaufmöglichkeit). Lokal real verifiziert (Fehler vor der Migration reproduziert, Erfolg danach bestätigt). | Du, so schnell wie möglich |
 | ~~Niedrig~~ | ~~Anthropic als Auftragsverarbeiter auf der Datenschutzseite ergänzen~~ | **Erledigt** (Commit nach diesem Bericht) |
 
 ---

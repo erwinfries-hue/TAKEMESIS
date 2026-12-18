@@ -4,6 +4,23 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 
 ---
 
+## Nachtrag: Erste echte Verifikation aller Migrationen gegen eine reale Postgres-Datenbank
+
+**Datum:** 2026-12-18
+**Anlass:** Auf Erwins Vorschlag ("Datenbank hier lokal auf dem Rechner") lokal Postgres 16 (nativ via apt, nicht Docker — kein laufender Docker-Daemon in dieser Sandbox verfügbar) installiert, alle 10 Migrationen aus `supabase/migrations/` nacheinander echt angewendet. **Das war in dieser gesamten Session nie zuvor möglich** — jede Migration trug bisher den Vermerk "nicht gegen eine echte Datenbank getestet".
+
+**Ergebnis 1 — alle 10 Migrationen wenden sich fehlerfrei in der dokumentierten Reihenfolge an** (nach Anlegen der in echten Supabase-Projekten automatisch vorhandenen Rollen `service_role`/`anon`/`authenticated`, die eine nackte Postgres-Instanz nicht von sich aus hat).
+
+**Ergebnis 2 — echter, kritischer, bisher unentdeckter Fund: Französisch war in der Datenbank nie erlaubt.** `reports.locale` hatte seit der allerersten Migration (`20260725220000_init_core_schema.sql`) die Check-Constraint `check (locale in ('de', 'en'))` — ohne `'fr'`. Die Anwendung unterstützt Französisch aber vollständig (`src/lib/i18n/config.ts`: `locales = ["de", "en", "fr"]`, echte `/fr`-Routen, vollständiges Wörterbuch). Jede Report-Erstellung für einen französischsprachigen Besucher (`/search/page.tsx`s `reportRepository.create({ ..., locale: "fr", ... })`) wäre an dieser Constraint gescheitert. Die Aufrufstelle fängt den Fehler ab und zeigt weiterhin den kostenlosen Teaser (kein Absturz) — **aber ohne `reportId`, also dauerhaft ohne Kaufmöglichkeit**, nur als "Failed to create the report row" im Server-Log sichtbar. Ohne echte Datenbank hier unmöglich zu finden.
+
+**Verifiziert, nicht nur vermutet:** Insert mit `locale = 'fr'` schlägt vor der Fix-Migration nachweislich fehl (`ERROR: new row for relation "reports" violates check constraint "reports_locale_check"`), gelingt danach. Zusätzlich den bereits gestern eingeführten FK-Cascade-Fix (`stripe_webhook_events`) jetzt real verifiziert: Report mit Payment- und Webhook-Event-Zeile angelegt, gelöscht — kein Fehler, beide abhängigen Zeilen correct entfernt.
+
+**Behoben:** `supabase/migrations/20260820090000_allow_french_locale.sql` — Constraint ersetzt, erlaubt jetzt `('de', 'en', 'fr')`.
+
+**Für künftige Sessions:** Vorschlag an Erwin, die lokale Postgres-Installation über das Environment-Setup-Skript dauerhaft zu speichern (reine Paketinstallation + Cluster-Start + Migrationen, keine Produktionsdaten), damit dieser Abgleich nicht bei jeder neuen Session verloren geht.
+
+---
+
 ## Nachtrag: Security-/Korrektheits-Review der neuesten Teile (Claim Auditor + Admin-Löschfunktion)
 
 **Datum:** 2026-12-17
