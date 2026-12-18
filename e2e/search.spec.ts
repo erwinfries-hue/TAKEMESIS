@@ -37,7 +37,7 @@ test("the live domain suggestion disappears when the question is cleared", async
   await expect(page.getByRole("status")).not.toBeVisible();
 });
 
-test("confirming a domain runs the real search pipeline (this sandbox has no network access to the source APIs, so it correctly reaches the search-failed state, not a fake success)", async ({
+test("confirming a domain runs the real search pipeline against deliberately unreachable source APIs (playwright.config.ts), so it correctly reaches the search-failed state, not a fake success", async ({
   page,
 }) => {
   await page.goto(
@@ -257,7 +257,7 @@ test("an unparseable DOI shows an honest 'invalid DOI' notice rather than attemp
   await expect(page.getByRole("heading", { name: "Ungültige DOI" })).toBeVisible();
 });
 
-test("a well-formed DOI that can't be reached (no network access to Crossref in this sandbox) shows an honest failure, not a false 'not found'", async ({
+test("a well-formed DOI against a deliberately unreachable Crossref (playwright.config.ts) shows an honest failure, not a false 'not found'", async ({
   page,
 }) => {
   await page.goto("/search?doi=" + encodeURIComponent("10.1000/182"));
