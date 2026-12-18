@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { makeRecord } from "@/lib/search/test-fixtures";
 import { NotEligibleNotice } from "./not-eligible-notice";
 
 const dict = getDictionary("de");
@@ -62,6 +63,18 @@ describe("NotEligibleNotice", () => {
     expect(
       screen.queryByText(dict.notEligiblePage.exampleQuestionsHeading.replace("{topic}", "X")),
     ).not.toBeInTheDocument();
+  });
+
+  it("acknowledges a submitted seed study was found and read (LAUNCH_V2_QUALITY_AUDIT.md §3.1: DOI-entry expectation management)", () => {
+    const study = makeRecord({ title: "A Submitted Study About Learning" });
+    render(<NotEligibleNotice dict={dict} locale="de" seedStudy={study} />);
+    expect(screen.getByText(dict.notEligiblePage.seedStudyAcknowledgment)).toBeInTheDocument();
+    expect(screen.getByText("A Submitted Study About Learning")).toBeInTheDocument();
+  });
+
+  it("does not show the seed-study acknowledgment for the regular (non-DOI) search flow", () => {
+    render(<NotEligibleNotice dict={dict} locale="de" />);
+    expect(screen.queryByText(dict.notEligiblePage.seedStudyAcknowledgment)).not.toBeInTheDocument();
   });
 
   it("each example question links to /topics prefilled with that question", () => {

@@ -354,6 +354,7 @@ export default async function SearchPage({
           locale={locale}
           exampleTopic={exampleTopic}
           reason={categorizeNotEligibleReason(searchResult)}
+          seedStudy={seedStudy}
         />
       </main>
     );

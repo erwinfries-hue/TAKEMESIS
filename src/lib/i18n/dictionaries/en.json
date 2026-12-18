@@ -540,6 +540,7 @@
     "refineBody": "Try phrasing your question more specifically or differently, or choose a different topic.",
     "refineBodyTooFewHits": "Rephrasing rarely helps here. Try a related, more broadly researched topic, or choose a different domain.",
     "refineBodyMostlyOffTopic": "A more specific or differently phrased question often finds much more relevant studies here.",
+    "seedStudyAcknowledgment": "We found and read the study you submitted — it's shown below. A full comparison report needs more matching studies than the overall search found, though.",
     "exampleQuestionsHeading": "These questions about {topic} are already checked and work reliably:",
     "refineCta": "Ask a new question"
   },

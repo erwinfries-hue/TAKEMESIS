@@ -543,6 +543,7 @@
     "refineBody": "Essaie de formuler ta question de façon plus précise ou différente, ou choisis un autre domaine thématique.",
     "refineBodyTooFewHits": "Reformuler aide rarement ici. Essaie un sujet proche mais plus largement étudié, ou choisis un autre domaine.",
     "refineBodyMostlyOffTopic": "Une question plus précise ou formulée différemment permet souvent de trouver des études bien plus pertinentes.",
+    "seedStudyAcknowledgment": "Nous avons trouvé et lu l'étude que tu as soumise — elle est affichée ci-dessous. Un rapport de comparaison complet nécessite toutefois plus d'études correspondantes que ce que la recherche globale a trouvé.",
     "exampleQuestionsHeading": "Ces questions sur {topic} sont déjà vérifiées et fonctionnent de façon fiable :",
     "refineCta": "Poser une nouvelle question"
   },

@@ -2,8 +2,10 @@ import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/config";
 import type { NotEligibleReason } from "@/lib/eligibility/eligibility";
+import type { NormalizedRecord } from "@/lib/source-adapters/types";
 import { InfoIcon } from "@/components/icons/notice-icons";
 import { ExampleQuestionChip } from "@/components/example-question-chip";
+import { SeedStudyPanel } from "@/components/seed-study-panel";
 
 /**
  * Per-reason body/refine copy (LAUNCH_V2_QUALITY_AUDIT.md §1.5): the search
@@ -32,6 +34,7 @@ export function NotEligibleNotice({
   locale,
   exampleTopic,
   reason = "insufficient_depth",
+  seedStudy,
 }: {
   dict: Dictionary;
   locale: Locale;
@@ -39,6 +42,16 @@ export function NotEligibleNotice({
   exampleTopic?: NotEligibleExampleTopic | null;
   /** Defaults to the original generic copy (insufficient_depth) for any caller that doesn't pass one. */
   reason?: NotEligibleReason;
+  /**
+   * The study a "compare a study you already have" search was seeded from
+   * (LAUNCH_V2_QUALITY_AUDIT.md §3.1): the DOI lookup and eligibility check
+   * are two separate steps, so a submitted study can be found and read
+   * successfully while the broader comparison search still comes up too
+   * thin overall — without this, the resulting generic "not enough
+   * evidence" reads as if the submitted study itself was never found.
+   * Shown with an explicit acknowledgment when present.
+   */
+  seedStudy?: NormalizedRecord | null;
 }) {
   const copy = REASON_COPY[reason];
   return (
@@ -52,6 +65,14 @@ export function NotEligibleNotice({
           {dict.notEligiblePage.heading}
         </h1>
       </div>
+      {seedStudy && (
+        <>
+          <p className="text-sm text-brand-neutral-600">
+            {dict.notEligiblePage.seedStudyAcknowledgment}
+          </p>
+          <SeedStudyPanel dict={dict} study={seedStudy} />
+        </>
+      )}
       <p className="text-sm text-brand-neutral-600">{dict.notEligiblePage[copy.body]}</p>
       <h2 className="font-semibold text-brand-navy-900">{dict.notEligiblePage.refineHeading}</h2>
       <p className="text-sm text-brand-neutral-600">{dict.notEligiblePage[copy.refineBody]}</p>

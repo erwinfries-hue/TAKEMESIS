@@ -543,6 +543,7 @@
     "refineBody": "Versuche, deine Frage konkreter oder anders zu formulieren, oder wähle einen anderen Themenbereich.",
     "refineBodyTooFewHits": "Eine andere Formulierung hilft hier oft wenig. Versuche ein verwandtes, breiter erforschtes Thema oder wähle einen anderen Themenbereich.",
     "refineBodyMostlyOffTopic": "Eine konkretere oder anders formulierte Frage findet hier oft deutlich passendere Studien.",
+    "seedStudyAcknowledgment": "Wir haben deine eingereichte Studie gefunden und gelesen — sie wird unten gezeigt. Für einen vollständigen Vergleichsreport braucht es aber mehr passende Studien, als die Suche insgesamt gefunden hat.",
     "exampleQuestionsHeading": "Diese Fragen zu {topic} sind bereits geprüft und funktionieren zuverlässig:",
     "refineCta": "Neue Frage stellen"
   },
