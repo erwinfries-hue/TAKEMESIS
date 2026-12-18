@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import Stripe from "stripe";
 
 vi.mock("@/lib/env/server", () => ({
   serverEnv: { SUPPORT_EMAIL: "support@tekmesis.com" },
@@ -174,6 +175,40 @@ describe("resendMissingConfirmationEmails", () => {
     expect(result.skipped).toEqual([{ reportId: failing.id, reason: "send_failed" }]);
     const updatedFailing = await repository.findById(failing.id);
     expect(updatedFailing?.confirmationEmailSentAt).toBeNull();
+  });
+
+  it("skips permanently (as a warning, not an error) a Stripe session that no longer exists, without claiming the email was sent", async () => {
+    const repository = new InMemoryReportRepository();
+    const report = await createReadyReport(repository, { stripeCheckoutSessionId: "cs_test_stale" });
+    const sendEmail = vi.fn().mockResolvedValue(undefined);
+    const stripeClient = {
+      checkout: {
+        sessions: {
+          retrieve: vi.fn().mockRejectedValue(
+            new Stripe.errors.StripeInvalidRequestError({
+              message: "No such checkout.session: cs_test_stale",
+              code: "resource_missing",
+              statusCode: 404,
+            }),
+          ),
+        },
+      },
+    };
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const result = await resendMissingConfirmationEmails(repository, { sendEmail, stripeClient });
+
+    expect(result.sent).toEqual([]);
+    expect(result.skipped).toEqual([{ reportId: report.id, reason: "stripe_session_not_found" }]);
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(errorSpy).not.toHaveBeenCalled();
+    const updated = await repository.findById(report.id);
+    expect(updated?.confirmationEmailSentAt).toBeNull();
+
+    warnSpy.mockRestore();
+    errorSpy.mockRestore();
   });
 
   it("builds the report link from the token found on the Stripe session, via the injected reportUrlFor", async () => {

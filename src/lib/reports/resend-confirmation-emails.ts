@@ -1,5 +1,5 @@
 import "server-only";
-import type Stripe from "stripe";
+import Stripe from "stripe";
 import type { ReportRepository } from "./report-repository";
 import { sendEmail as defaultSendEmail } from "@/lib/email/send";
 import { buildReportReadyEmail } from "@/lib/email/templates";
@@ -85,6 +85,24 @@ export async function resendMissingConfirmationEmails(
       await repository.update(report.id, { confirmationEmailSentAt: new Date().toISOString() });
       sent.push(report.id);
     } catch (error) {
+      // A session that Stripe itself says doesn't exist (e.g. a cs_test_...
+      // id looked up against a live-mode client — the exact case found
+      // 2026-12-18 for 4 known 2026-07-28/29 rows, from before the site was
+      // switched to live mode) will never succeed on a later retry: without
+      // this, the daily cron re-tries and re-logs the same permanent
+      // failure as an "error" forever. console.warn (not .error) so it
+      // stops showing up as an actionable alert for something that isn't
+      // one; still recorded in `skipped` for visibility, and the report is
+      // NOT marked as sent (no email was actually sent — nothing here
+      // should claim otherwise).
+      if (error instanceof Stripe.errors.StripeInvalidRequestError && error.code === "resource_missing") {
+        console.warn(
+          `Resend confirmation email: Stripe session not found for report ${report.id} (likely a stale pre-launch test-mode session) — will keep showing as due, but this is expected, not an error`,
+          error,
+        );
+        skipped.push({ reportId: report.id, reason: "stripe_session_not_found" });
+        continue;
+      }
       console.error(`Resend confirmation email failed for report ${report.id}`, error);
       skipped.push({ reportId: report.id, reason: "send_failed" });
     }
