@@ -14,21 +14,37 @@ vi.mock("@/lib/env/server", () => ({
 import { estimateResearchability } from "./researchability-estimate";
 
 describe("estimateResearchability", () => {
-  it("returns the translated query and the hit count from the injected OpenAlex check", async () => {
+  it("returns the translated query and the hit count from OpenAlex when it answers", async () => {
+    const estimateHitCountCrossref = vi.fn();
     const result = await estimateResearchability("Does creatine help muscle growth?", "en", {
-      estimateHitCount: async (translatedQuery) => {
+      estimateHitCountOpenAlex: async (translatedQuery) => {
         expect(translatedQuery).toContain("creatine");
         return 42;
       },
+      estimateHitCountCrossref,
     });
 
     expect(result.estimatedHitCount).toBe(42);
     expect(result.translatedQuery).toContain("creatine");
+    expect(estimateHitCountCrossref).not.toHaveBeenCalled();
   });
 
-  it("surfaces null (not zero) when the hit-count check fails, never misrepresenting a hiccup as no evidence", async () => {
+  it("falls back to Crossref when OpenAlex can't answer (found 2026-12-18 to be the flakier of the two)", async () => {
     const result = await estimateResearchability("Does creatine help muscle growth?", "en", {
-      estimateHitCount: async () => null,
+      estimateHitCountOpenAlex: async () => null,
+      estimateHitCountCrossref: async (translatedQuery) => {
+        expect(translatedQuery).toContain("creatine");
+        return 17;
+      },
+    });
+
+    expect(result.estimatedHitCount).toBe(17);
+  });
+
+  it("surfaces null (not zero) when neither provider answers, never misrepresenting a hiccup as no evidence", async () => {
+    const result = await estimateResearchability("Does creatine help muscle growth?", "en", {
+      estimateHitCountOpenAlex: async () => null,
+      estimateHitCountCrossref: async () => null,
     });
 
     expect(result.estimatedHitCount).toBeNull();
@@ -41,7 +57,7 @@ describe("estimateResearchability", () => {
       "Quel effet a la poudremagique sur la concentration ?",
       "fr",
       {
-        estimateHitCount: async () => 5,
+        estimateHitCountOpenAlex: async () => 5,
         buildSearchQueryDeps: {
           translateTermsWithAi: async () => {
             aiCalled = true;

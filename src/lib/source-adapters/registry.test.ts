@@ -21,6 +21,18 @@ describe("adaptersForTopic", () => {
     expect(route[0].capabilities.id).toBe("openalex");
   });
 
+  it("routes beziehungen-kommunikation through Europe PMC too (LAUNCH_V2_QUALITY_AUDIT.md §1.4 — real topical fit, unlike the other broad-route topics)", () => {
+    const route = adaptersForTopic("beziehungen-kommunikation");
+    expect(route.map((a) => a.capabilities.id)).toEqual(["openalex", "europe_pmc", "crossref"]);
+  });
+
+  it("leaves konsum-kaufentscheidungen and umwelt-nachhaltigkeit on the narrower broad route (deliberate, documented tradeoff, not an oversight)", () => {
+    for (const slug of ["konsum-kaufentscheidungen", "umwelt-nachhaltigkeit"]) {
+      const route = adaptersForTopic(slug);
+      expect(route.map((a) => a.capabilities.id)).toEqual(["openalex", "crossref"]);
+    }
+  });
+
   it("falls back to the broad route for an unknown slug instead of throwing", () => {
     expect(() => adaptersForTopic("does-not-exist")).not.toThrow();
     expect(adaptersForTopic("does-not-exist").length).toBeGreaterThan(0);

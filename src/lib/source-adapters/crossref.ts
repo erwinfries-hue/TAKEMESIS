@@ -31,7 +31,7 @@ interface CrossrefItem {
 }
 
 interface CrossrefResponse {
-  message?: { items?: CrossrefItem[] };
+  message?: { items?: CrossrefItem[]; "total-results"?: number };
 }
 
 interface CrossrefSingleItemResponse {
@@ -176,3 +176,25 @@ export const crossrefAdapter: SourceAdapter = {
     }
   },
 };
+
+/**
+ * Same purpose as openalex.ts's `estimateHitCount` (cheap, best-effort
+ * pre-search estimate for the question-clarification screen) — Crossref's
+ * fallback for when OpenAlex itself doesn't answer, found 2026-12-18 to be
+ * the flakier of the two from this deployment's network path. `rows=1` for
+ * the same "let the provider count, don't fetch result bodies" reason.
+ * Never throws; a failure here just means the estimate stays unavailable.
+ */
+export async function estimateHitCount(translatedQuery: string): Promise<number | null> {
+  try {
+    const data = (await fetchJson(buildSearchUrl({ query: translatedQuery, limit: 1 }), {
+      source: "crossref",
+      headers: politeHeaders(),
+      maxRetries: STATUS_CHECK_MAX_RETRIES,
+      timeoutMs: STATUS_CHECK_TIMEOUT_MS,
+    })) as CrossrefResponse;
+    return data.message?.["total-results"] ?? null;
+  } catch {
+    return null;
+  }
+}

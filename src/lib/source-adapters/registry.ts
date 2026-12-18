@@ -43,7 +43,13 @@ const TOPIC_ROUTES: Record<string, SourceAdapter[]> = {
   "lernen-bildung": BROAD_ROUTE,
   "arbeit-produktivitaet": BROAD_ROUTE,
   "psychologie-wohlbefinden": BROAD_WITH_BIOMEDICAL_ENRICHMENT,
-  "beziehungen-kommunikation": BROAD_ROUTE,
+  // Upgraded from BROAD_ROUTE 2026-12-18 (LAUNCH_V2_QUALITY_AUDIT.md §1.4):
+  // Europe PMC also indexes psychological/social-science public-health
+  // literature, a real topical fit here (unlike konsum-kaufentscheidungen/
+  // umwelt-nachhaltigkeit below, whose "erwartungsgemäss schwächere
+  // Abdeckung" in topics.ts is a deliberate, already-accepted tradeoff, not
+  // an oversight — left on BROAD_ROUTE on purpose).
+  "beziehungen-kommunikation": BROAD_WITH_BIOMEDICAL_ENRICHMENT,
   "kinder-erziehung": BROAD_WITH_BIOMEDICAL_ENRICHMENT,
   "konsum-kaufentscheidungen": BROAD_ROUTE,
   "umwelt-nachhaltigkeit": BROAD_ROUTE,

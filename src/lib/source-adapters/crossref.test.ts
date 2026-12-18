@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import fixture from "./fixtures/crossref-works.json";
-import { crossrefAdapter, lookupByDoi, stripJatsTags } from "./crossref";
+import { crossrefAdapter, estimateHitCount, lookupByDoi, stripJatsTags } from "./crossref";
 
 function mockFetchReturning(body: unknown, ok = true, status = 200) {
   return vi.fn().mockResolvedValue({
@@ -95,6 +95,20 @@ describe("lookupByDoi", () => {
     await expect(lookupByDoi("10.1000/fixture.crossref.001")).rejects.toMatchObject({
       source: "crossref",
     });
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("estimateHitCount", () => {
+  it("returns total-results from a successful response", async () => {
+    vi.stubGlobal("fetch", mockFetchReturning({ message: { "total-results": 123 } }));
+    await expect(estimateHitCount("creatine muscle growth")).resolves.toBe(123);
+    vi.unstubAllGlobals();
+  });
+
+  it("returns null (never throws) when the request fails", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
+    await expect(estimateHitCount("creatine muscle growth")).resolves.toBeNull();
     vi.unstubAllGlobals();
   });
 });

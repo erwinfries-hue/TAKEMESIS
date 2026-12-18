@@ -1,16 +1,18 @@
 import "server-only";
 import type { Locale } from "@/lib/i18n/config";
 import { buildSearchQuery, type BuildSearchQueryDeps } from "./query-translation";
-import { estimateHitCount as defaultEstimateHitCount } from "@/lib/source-adapters/openalex";
+import { estimateHitCount as defaultEstimateHitCountOpenAlex } from "@/lib/source-adapters/openalex";
+import { estimateHitCount as defaultEstimateHitCountCrossref } from "@/lib/source-adapters/crossref";
 
 export interface ResearchabilityEstimateDeps {
   buildSearchQueryDeps?: BuildSearchQueryDeps;
-  estimateHitCount?: typeof defaultEstimateHitCount;
+  estimateHitCountOpenAlex?: typeof defaultEstimateHitCountOpenAlex;
+  estimateHitCountCrossref?: typeof defaultEstimateHitCountCrossref;
 }
 
 export interface ResearchabilityEstimate {
   translatedQuery: string;
-  /** null means "couldn't be estimated" (e.g. OpenAlex didn't respond in time) — never shown as zero. */
+  /** null means "couldn't be estimated" (neither provider responded in time) — never shown as zero. */
   estimatedHitCount: number | null;
 }
 
@@ -25,17 +27,24 @@ export interface ResearchabilityEstimate {
  * not double the real search's own AI-translation cost/latency for a novel
  * term; the one-page-later real search still gets the full AI-assisted
  * translation unaffected.
+ *
+ * Tries OpenAlex first, then Crossref if that didn't answer — found
+ * 2026-12-18 that OpenAlex is the flakier of the two from this deployment's
+ * network path (see `/sources` live-status history), so a single-provider
+ * estimate was going missing more often than it should.
  */
 export async function estimateResearchability(
   question: string,
   locale: Locale,
   deps: ResearchabilityEstimateDeps = {},
 ): Promise<ResearchabilityEstimate> {
-  const estimateHitCount = deps.estimateHitCount ?? defaultEstimateHitCount;
+  const estimateHitCountOpenAlex = deps.estimateHitCountOpenAlex ?? defaultEstimateHitCountOpenAlex;
+  const estimateHitCountCrossref = deps.estimateHitCountCrossref ?? defaultEstimateHitCountCrossref;
   const translatedQuery = await buildSearchQuery(question, locale, {
     ...deps.buildSearchQueryDeps,
     skipAiFallback: true,
   });
-  const estimatedHitCount = await estimateHitCount(translatedQuery);
+  const fromOpenAlex = await estimateHitCountOpenAlex(translatedQuery);
+  const estimatedHitCount = fromOpenAlex ?? (await estimateHitCountCrossref(translatedQuery));
   return { translatedQuery, estimatedHitCount };
 }

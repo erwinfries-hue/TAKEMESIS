@@ -357,7 +357,7 @@ export const topics: Topic[] = [
   {
     slug: "beziehungen-kommunikation",
     riskProfile: "standard",
-    sourceRoute: "OpenAlex (primär) · Crossref (ergänzend)",
+    sourceRoute: "OpenAlex (primär) · Europe PMC, Crossref (ergänzend)",
     de: {
       name: "Beziehungen & Kommunikation",
       description: "Fragen zu Kommunikation, Konfliktlösung und Beziehungszufriedenheit.",
