@@ -14,7 +14,7 @@ import { adaptersForTopics } from "@/lib/source-adapters/registry";
 import { parseFiltersFromParams } from "@/lib/search/filters";
 import { parseDoiInput } from "@/lib/search/study-lookup";
 import { lookupByDoi } from "@/lib/source-adapters/crossref";
-import { assessEligibility } from "@/lib/eligibility/eligibility";
+import { assessEligibility, categorizeNotEligibleReason } from "@/lib/eligibility/eligibility";
 import { buildTeaserData } from "@/lib/eligibility/teaser";
 import { buildEvidencePassport } from "@/lib/eligibility/evidence-passport";
 import { getPriceConfig, formatPrice } from "@/lib/pricing/price-config";
@@ -349,7 +349,12 @@ export default async function SearchPage({
       : null;
     return (
       <main className="flex flex-1 flex-col items-center gap-6 px-6 py-16 sm:px-10">
-        <NotEligibleNotice dict={dict} locale={locale} exampleTopic={exampleTopic} />
+        <NotEligibleNotice
+          dict={dict}
+          locale={locale}
+          exampleTopic={exampleTopic}
+          reason={categorizeNotEligibleReason(searchResult)}
+        />
       </main>
     );
   }

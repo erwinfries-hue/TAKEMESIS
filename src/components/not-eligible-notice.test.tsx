@@ -12,6 +12,26 @@ describe("NotEligibleNotice", () => {
     expect(screen.getByRole("link", { name: dict.notEligiblePage.refineCta })).toBeInTheDocument();
   });
 
+  it("defaults to the generic insufficient_depth copy when no reason is given", () => {
+    render(<NotEligibleNotice dict={dict} locale="de" />);
+    expect(screen.getByText(dict.notEligiblePage.bodyInsufficientEvidence)).toBeInTheDocument();
+    expect(screen.getByText(dict.notEligiblePage.refineBody)).toBeInTheDocument();
+  });
+
+  it("shows the too_few_hits-specific copy when the topic itself is barely researched (LAUNCH_V2_QUALITY_AUDIT.md §1.5)", () => {
+    render(<NotEligibleNotice dict={dict} locale="de" reason="too_few_hits" />);
+    expect(screen.getByText(dict.notEligiblePage.bodyTooFewHits)).toBeInTheDocument();
+    expect(screen.getByText(dict.notEligiblePage.refineBodyTooFewHits)).toBeInTheDocument();
+    expect(screen.queryByText(dict.notEligiblePage.bodyInsufficientEvidence)).not.toBeInTheDocument();
+  });
+
+  it("shows the mostly_off_topic-specific copy when most hits were screened out as not relevant", () => {
+    render(<NotEligibleNotice dict={dict} locale="de" reason="mostly_off_topic" />);
+    expect(screen.getByText(dict.notEligiblePage.bodyMostlyOffTopic)).toBeInTheDocument();
+    expect(screen.getByText(dict.notEligiblePage.refineBodyMostlyOffTopic)).toBeInTheDocument();
+    expect(screen.queryByText(dict.notEligiblePage.bodyInsufficientEvidence)).not.toBeInTheDocument();
+  });
+
   it("shows up to 3 example questions from the same topic when provided", () => {
     render(
       <NotEligibleNotice

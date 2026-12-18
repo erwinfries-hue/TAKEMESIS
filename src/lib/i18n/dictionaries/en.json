@@ -534,8 +534,12 @@
   "notEligiblePage": {
     "heading": "We can't offer a report for this question right now",
     "bodyInsufficientEvidence": "We found too few comparable, informative studies to produce a well-founded evidence report.",
+    "bodyTooFewHits": "Very little has been published on this topic in the databases we search. That's usually about the topic itself, not how your question is phrased.",
+    "bodyMostlyOffTopic": "We found many studies, but most of them weren't actually about your specific question.",
     "refineHeading": "What you can do",
     "refineBody": "Try phrasing your question more specifically or differently, or choose a different topic.",
+    "refineBodyTooFewHits": "Rephrasing rarely helps here. Try a related, more broadly researched topic, or choose a different domain.",
+    "refineBodyMostlyOffTopic": "A more specific or differently phrased question often finds much more relevant studies here.",
     "exampleQuestionsHeading": "These questions about {topic} are already checked and work reliably:",
     "refineCta": "Ask a new question"
   },
