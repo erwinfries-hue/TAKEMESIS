@@ -55,7 +55,8 @@ export function PremiumReportView({
       <PrintCoverPage dict={dict} report={report} />
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <TekmesisLogo name={dict.brand.name} />
-        <span className="inline-block rounded-full border border-brand-gold-600 bg-brand-gold-300 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-navy-900">
+        {/* Red-team visual review, 2026-12-18: a light-gold fill pill read as a generic "sale" tag rather than premium. Dark navy fill with a restrained gold border/text (docs/13_DESIGN_SYSTEM_BRAND_AND_ASSETS.md: "restrained AXIA4 gold" as an accent, not a block fill) matches the brand's own visual reference (docs/assets/premium_report_visual_reference), where gold appears only as a thin accent on dark navy. */}
+        <span className="inline-block rounded-full border border-brand-gold-500 bg-brand-navy-900 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-gold-300">
           {p.premiumBadge}
         </span>
       </div>

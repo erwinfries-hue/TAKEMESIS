@@ -651,6 +651,7 @@
     "profileUncertaintyLabel": "Uncertainty",
     "profileLimitationsLabel": "Limitations",
     "profileFundingLabel": "Funding/conflicts of interest",
+    "profileNotReportedFieldsLabel": "Not reported: {{fields}}",
     "profileProvenanceLabel": "Source",
     "synthesisHeading": "Integrated Synthesis",
     "confidenceHeading": "Evidence Confidence",

@@ -1,5 +1,32 @@
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { EvidencePassportData } from "@/lib/eligibility/evidence-passport";
+import {
+  AnalysisBasisIcon,
+  ConfidenceIcon,
+  ConsistencyIcon,
+  IntegrityIcon,
+  RecencyIcon,
+  SourceCoverageIcon,
+  StudyDesignIcon,
+  TransferabilityIcon,
+} from "@/components/icons/evidence-passport-icons";
+import type { IconProps } from "@/components/icons/icon-base";
+
+/** Small icon + label row — red-team visual review, 2026-12-18: the dense label/value grid had no visual anchors to scan by. */
+function MetricLabel({
+  Icon,
+  children,
+}: {
+  Icon: (props: IconProps) => React.ReactElement;
+  children: React.ReactNode;
+}) {
+  return (
+    <dt className="flex items-center gap-1.5 text-xs text-brand-neutral-600">
+      <Icon className="h-3.5 w-3.5 shrink-0 text-brand-teal-600" />
+      {children}
+    </dt>
+  );
+}
 
 /**
  * Standardized, multi-dimension "Evidenz-Profil" card — a recognizable trust
@@ -41,24 +68,24 @@ export function EvidencePassport({
       <p className="mt-1 text-xs text-brand-neutral-600">{p.intro}</p>
       <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <dt className="text-xs text-brand-neutral-600">{p.confidenceLabel}</dt>
+          <MetricLabel Icon={ConfidenceIcon}>{p.confidenceLabel}</MetricLabel>
           <dd className="font-medium text-brand-navy-900">
             {dict.confidenceLabels[passport.confidenceLabel]}
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-brand-neutral-600">{p.studyDesignLabel}</dt>
+          <MetricLabel Icon={StudyDesignIcon}>{p.studyDesignLabel}</MetricLabel>
           <dd className="font-medium text-brand-navy-900">{studyDesignValue}</dd>
         </div>
         <div>
-          <dt className="text-xs text-brand-neutral-600">{p.sourceCoverageLabel}</dt>
+          <MetricLabel Icon={SourceCoverageIcon}>{p.sourceCoverageLabel}</MetricLabel>
           <dd className="font-medium text-brand-navy-900">{sourceCoverageValue}</dd>
         </div>
 
         {variant === "full" && (
           <>
             <div>
-              <dt className="text-xs text-brand-neutral-600">{p.analysisBasisLabel}</dt>
+              <MetricLabel Icon={AnalysisBasisIcon}>{p.analysisBasisLabel}</MetricLabel>
               <dd className="font-medium text-brand-navy-900">
                 {passport.analysisBasisDistribution
                   .map((entry) => `${entry.count}× ${dict.dataCompletenessLabels[entry.level]}`)
@@ -66,7 +93,7 @@ export function EvidencePassport({
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-brand-neutral-600">{p.recencyLabel}</dt>
+              <MetricLabel Icon={RecencyIcon}>{p.recencyLabel}</MetricLabel>
               <dd className="font-medium text-brand-navy-900">
                 {passport.publicationYearRange.earliest !== null &&
                 passport.publicationYearRange.latest !== null
@@ -77,7 +104,7 @@ export function EvidencePassport({
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-brand-neutral-600">{p.integrityLabel}</dt>
+              <MetricLabel Icon={IntegrityIcon}>{p.integrityLabel}</MetricLabel>
               <dd className="font-medium text-brand-navy-900">
                 {passport.correctedStudyCount === 0
                   ? p.integrityClean
@@ -94,11 +121,11 @@ export function EvidencePassport({
               )}
             </div>
             <div>
-              <dt className="text-xs text-brand-neutral-600">{p.consistencyLabel}</dt>
+              <MetricLabel Icon={ConsistencyIcon}>{p.consistencyLabel}</MetricLabel>
               <dd className="text-sm text-brand-neutral-600">{p.notReportedNote}</dd>
             </div>
             <div>
-              <dt className="text-xs text-brand-neutral-600">{p.transferabilityLabel}</dt>
+              <MetricLabel Icon={TransferabilityIcon}>{p.transferabilityLabel}</MetricLabel>
               <dd className="text-sm text-brand-neutral-600">{p.notReportedNote}</dd>
             </div>
           </>
