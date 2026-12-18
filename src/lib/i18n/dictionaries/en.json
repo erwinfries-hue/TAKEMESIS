@@ -140,7 +140,11 @@
     ]
   },
   "questionModeSelector": {
-    "tabListLabel": "Choose input mode"
+    "tabListLabel": "Choose input mode",
+    "questionTabDescription": "Write your own scientific question freely.",
+    "templateTabDescription": "Build a question from a measure and an outcome using a form.",
+    "doiTabDescription": "Compare one specific study against the rest of the available evidence on the same topic.",
+    "claimTabDescription": "Have a claim broken down into checkable sub-claims."
   },
   "claimAuditorForm": {
     "heading": "Check a claim",

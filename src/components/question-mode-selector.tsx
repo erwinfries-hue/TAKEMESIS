@@ -7,6 +7,13 @@ import { OwnQuestionForm } from "@/components/own-question-form";
 import { StudyLookupForm } from "@/components/study-lookup-form";
 import { TemplatedQuestionForm } from "@/components/templated-question-form";
 import { ClaimAuditorForm } from "@/components/claim-auditor-form";
+import {
+  OwnQuestionIcon,
+  TemplateFormIcon,
+  StudyLookupIcon,
+  ClaimAuditIcon,
+} from "@/components/icons/question-mode-icons";
+import type { IconProps } from "@/components/icons/icon-base";
 
 type Mode = "question" | "template" | "doi" | "claim";
 
@@ -23,53 +30,71 @@ export function QuestionModeSelector({ dict, locale }: { dict: Dictionary; local
   const [mode, setMode] = useState<Mode>("question");
   const tabListId = useId();
 
-  const tabs: { mode: Mode; label: string }[] = [
-    { mode: "question", label: dict.ownQuestionForm.heading },
-    { mode: "template", label: dict.templatedQuestionForm.heading },
-    { mode: "doi", label: dict.studyLookupForm.heading },
+  const tabs: { mode: Mode; label: string; description: string; Icon: (props: IconProps) => React.ReactElement }[] = [
+    {
+      mode: "question",
+      label: dict.ownQuestionForm.heading,
+      description: dict.questionModeSelector.questionTabDescription,
+      Icon: OwnQuestionIcon,
+    },
+    {
+      mode: "template",
+      label: dict.templatedQuestionForm.heading,
+      description: dict.questionModeSelector.templateTabDescription,
+      Icon: TemplateFormIcon,
+    },
+    {
+      mode: "doi",
+      label: dict.studyLookupForm.heading,
+      description: dict.questionModeSelector.doiTabDescription,
+      Icon: StudyLookupIcon,
+    },
     // Added last (LAUNCH_V2_PLAN.md PKG-10) — a non-displacing, equal-weight
     // addition alongside the three proven entry points, not a replacement
     // for the default "question" tab (plan's own economic-risk mitigation:
     // this must never compete with or distract from the existing flow).
-    { mode: "claim", label: dict.claimAuditorForm.heading },
+    {
+      mode: "claim",
+      label: dict.claimAuditorForm.heading,
+      description: dict.questionModeSelector.claimTabDescription,
+      Icon: ClaimAuditIcon,
+    },
   ];
 
   return (
     <div className="flex w-full max-w-2xl flex-col items-center gap-3">
-      {/* Widened from max-w-xl to max-w-2xl (2026-08-05) so the three tabs
-          fit on one line at text-sm instead of each wrapping mid-label.
-          Each tab carries its own border/background — the earlier single
-          pill wrapper with only the active tab filled made the two
-          inactive tabs read as plain text links, not as tabs. The outer
-          rounded-2xl/border/bg-white frame reads as one enclosing "button"
-          with the three tab pills inside it, restoring the segmented-
-          control look the original 2-tab design had; w-full makes this
-          frame the same width as the form card below it (QuestionFormCard
-          has no max-width of its own for exactly this reason — both are
-          capped only by this component's shared max-w-2xl wrapper).
-          flex-wrap lets the whole set drop to a second row as a unit on
-          narrow viewports or long labels (French), rather than wrapping
-          words inside a single button. */}
+      {/* Card grid, not a pill tab strip (redesigned 2026-12-18, red-team
+          visual pass): each mode gets an icon + label, with its one-line
+          explanation moved into the native `title` tooltip instead of
+          always-visible text — the icon already carries most of the
+          meaning at a glance, so the tab strip itself stays uncluttered.
+          2 columns on narrow screens, 4 on wider ones, so cards stay
+          square-ish and tappable rather than thin pills. The active card's
+          navy fill + ring and the hover shadow/border lift are the
+          "premium" cue this pass was asked for, kept inside the existing
+          calm/credible palette rather than introducing a new style. */}
       <div
         role="tablist"
         aria-label={dict.questionModeSelector.tabListLabel}
         id={tabListId}
-        className="flex w-full flex-wrap justify-center gap-2 rounded-2xl border border-brand-neutral-200 bg-white p-2 text-sm"
+        className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4"
       >
-        {tabs.map((tab) => (
+        {tabs.map(({ mode: tabMode, label, description, Icon }) => (
           <button
-            key={tab.mode}
+            key={tabMode}
             type="button"
             role="tab"
-            aria-selected={mode === tab.mode}
-            onClick={() => setMode(tab.mode)}
-            className={`rounded-full border px-5 py-2 font-medium transition-colors ${
-              mode === tab.mode
-                ? "border-brand-navy-900 bg-brand-navy-900 text-white"
-                : "border-brand-neutral-200 bg-white text-brand-neutral-600 hover:border-brand-neutral-300 hover:text-brand-navy-900"
+            aria-selected={mode === tabMode}
+            title={description}
+            onClick={() => setMode(tabMode)}
+            className={`flex flex-col items-center gap-2 rounded-2xl border px-3 py-4 text-center text-sm font-medium transition-all duration-150 ${
+              mode === tabMode
+                ? "border-brand-navy-900 bg-brand-navy-900 text-white shadow-md ring-1 ring-brand-navy-900"
+                : "border-brand-neutral-200 bg-white text-brand-neutral-600 hover:-translate-y-0.5 hover:border-brand-teal-600 hover:text-brand-navy-900 hover:shadow-md"
             }`}
           >
-            {tab.label}
+            <Icon className={`h-6 w-6 ${mode === tabMode ? "text-white" : "text-brand-teal-600"}`} />
+            {label}
           </button>
         ))}
       </div>

@@ -140,7 +140,11 @@
     ]
   },
   "questionModeSelector": {
-    "tabListLabel": "Eingabemodus wählen"
+    "tabListLabel": "Eingabemodus wählen",
+    "questionTabDescription": "Formuliere deine eigene wissenschaftliche Frage frei.",
+    "templateTabDescription": "Baue eine Frage aus Massnahme und Wirkung per Formular zusammen.",
+    "doiTabDescription": "Vergleiche eine konkrete Studie mit der übrigen verfügbaren Evidenz zum gleichen Thema.",
+    "claimTabDescription": "Lass eine Behauptung in prüfbare Teilaussagen zerlegen."
   },
   "claimAuditorForm": {
     "heading": "Aussage prüfen",

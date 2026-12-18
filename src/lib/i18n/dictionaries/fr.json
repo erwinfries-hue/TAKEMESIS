@@ -140,7 +140,11 @@
     ]
   },
   "questionModeSelector": {
-    "tabListLabel": "Choisir le mode de saisie"
+    "tabListLabel": "Choisir le mode de saisie",
+    "questionTabDescription": "Formule librement ta propre question scientifique.",
+    "templateTabDescription": "Construis une question à partir d'une mesure et d'un effet via un formulaire.",
+    "doiTabDescription": "Compare une étude précise au reste des preuves disponibles sur le même sujet.",
+    "claimTabDescription": "Fais décomposer une affirmation en sous-affirmations vérifiables."
   },
   "claimAuditorForm": {
     "heading": "Vérifier une affirmation",
