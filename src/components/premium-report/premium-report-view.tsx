@@ -18,6 +18,7 @@ import { ReadAloudButton } from "./read-aloud-button";
 import { ReportChatWidget } from "./report-chat-widget";
 import { serverEnv } from "@/lib/env/server";
 import { EvidenceVerdictSection } from "./evidence-verdict-section";
+import { SOURCE_DISPLAY_NAMES } from "@/lib/source-adapters/types";
 import { EvidenceForAgainstSection } from "./evidence-for-against-section";
 import { ContradictionSection } from "./contradiction-section";
 import { buildEvidenceForAgainst, deriveEvidenceVerdict, explainContradiction } from "@/lib/reports/evidence-verdict";
@@ -195,11 +196,13 @@ export function PremiumReportView({
           </div>
         </dl>
         <p className="mt-3 text-sm text-brand-neutral-600">
-          {p.sourcesSearchedLabel}: {report.sourcesSearched.join(", ") || notReported}
+          {p.sourcesSearchedLabel}:{" "}
+          {report.sourcesSearched.map((id) => SOURCE_DISPLAY_NAMES[id]).join(", ") || notReported}
         </p>
         {report.sourcesUnavailable.length > 0 && (
           <p className="mt-1 text-sm text-brand-warning-600">
-            {p.sourcesUnavailableLabel}: {report.sourcesUnavailable.join(", ")}
+            {p.sourcesUnavailableLabel}:{" "}
+            {report.sourcesUnavailable.map((id) => SOURCE_DISPLAY_NAMES[id]).join(", ")}
           </p>
         )}
         <p className="mt-3 text-xs text-brand-neutral-600">{p.scopeOutOfScopeNote}</p>

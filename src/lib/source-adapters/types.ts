@@ -11,6 +11,24 @@
 
 export type SourceId = "openalex" | "crossref" | "europe_pmc" | "ncbi_pubmed" | "arxiv";
 
+/**
+ * Human-readable display name per source, for any customer-facing surface
+ * (premium report, evidence cards, ...) that needs to show *which* database
+ * a study came from. Mirrors each adapter's own `capabilities.name` (see
+ * registry.ts), duplicated here rather than imported from there because
+ * registry.ts is `server-only` while this needs to be usable from client
+ * components too. Found 2026-12-18 (red-team visual review): the premium
+ * report was rendering the raw internal SourceId ("openalex", "ncbi_pubmed",
+ * ...) directly to users instead of a proper name.
+ */
+export const SOURCE_DISPLAY_NAMES: Record<SourceId, string> = {
+  openalex: "OpenAlex",
+  crossref: "Crossref",
+  europe_pmc: "Europe PMC",
+  ncbi_pubmed: "NCBI PubMed",
+  arxiv: "arXiv",
+};
+
 export type PublicationType =
   | "meta_analysis"
   | "systematic_review"

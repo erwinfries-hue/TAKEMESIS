@@ -1,5 +1,6 @@
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { PremiumStudyProfile } from "@/lib/reports/premium-report";
+import { SOURCE_DISPLAY_NAMES } from "@/lib/source-adapters/types";
 import { orNotReported } from "./format";
 import { StudyDesignBadge } from "./study-design-badge";
 
@@ -47,10 +48,10 @@ export function StudyProfileCard({
             rel="noopener noreferrer"
             className="text-brand-teal-700 hover:underline"
           >
-            {profile.source}
+            {SOURCE_DISPLAY_NAMES[profile.source]}
           </a>
         ) : (
-          profile.source
+          SOURCE_DISPLAY_NAMES[profile.source]
         )}
         {profile.doi ? ` · DOI: ${profile.doi}` : ""}
       </p>
