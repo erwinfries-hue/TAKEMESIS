@@ -6,6 +6,9 @@ import type { EligibilityStatus } from "@/lib/eligibility/eligibility";
 import type { EvidencePassportData } from "@/lib/eligibility/evidence-passport";
 import { ConfidenceGauge } from "@/components/confidence-gauge";
 import { EvidencePassport } from "@/components/evidence-passport";
+import { MetricLabel } from "@/components/metric-label";
+import { RecencyIcon } from "@/components/icons/evidence-passport-icons";
+import { DuplicatesIcon, IncludedIcon, SearchHitsIcon } from "@/components/icons/report-meta-icons";
 
 function formatSearchDate(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(INTL_DATE_LOCALE[locale], {
@@ -52,21 +55,21 @@ export function FreeTeaser({
 
       <dl className="grid grid-cols-2 gap-4 rounded-xl border border-brand-neutral-200 bg-white p-5 sm:grid-cols-4">
         <div>
-          <dt className="text-xs text-brand-neutral-600">{dict.teaserPage.searchDateLabel}</dt>
+          <MetricLabel Icon={RecencyIcon}>{dict.teaserPage.searchDateLabel}</MetricLabel>
           <dd className="font-semibold text-brand-navy-900">
             {formatSearchDate(teaser.searchDate, locale)}
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-brand-neutral-600">{dict.teaserPage.candidateLabel}</dt>
+          <MetricLabel Icon={SearchHitsIcon}>{dict.teaserPage.candidateLabel}</MetricLabel>
           <dd className="font-semibold text-brand-navy-900">{teaser.candidateCount}</dd>
         </div>
         <div>
-          <dt className="text-xs text-brand-neutral-600">{dict.teaserPage.duplicatesLabel}</dt>
+          <MetricLabel Icon={DuplicatesIcon}>{dict.teaserPage.duplicatesLabel}</MetricLabel>
           <dd className="font-semibold text-brand-navy-900">{teaser.duplicatesRemoved}</dd>
         </div>
         <div>
-          <dt className="text-xs text-brand-neutral-600">{dict.teaserPage.includedLabel}</dt>
+          <MetricLabel Icon={IncludedIcon}>{dict.teaserPage.includedLabel}</MetricLabel>
           <dd className="font-semibold text-brand-navy-900">{teaser.includedCount}</dd>
         </div>
       </dl>

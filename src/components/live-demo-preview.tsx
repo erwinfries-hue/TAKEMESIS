@@ -3,6 +3,8 @@ import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/config";
 import type { TeaserData } from "@/lib/eligibility/teaser";
 import { ConfidenceGauge } from "@/components/confidence-gauge";
+import { MetricLabel } from "@/components/metric-label";
+import { SearchHitsIcon, IncludedIcon } from "@/components/icons/report-meta-icons";
 
 /**
  * Landing-page teaser preview built from the same vetted, clearly-fictional
@@ -29,11 +31,11 @@ export function LiveDemoPreview({
       <p className="font-semibold text-brand-navy-900">{teaser.query}</p>
       <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
         <div>
-          <dt className="text-xs text-brand-neutral-600">{dict.home.liveDemoCandidateLabel}</dt>
+          <MetricLabel Icon={SearchHitsIcon}>{dict.home.liveDemoCandidateLabel}</MetricLabel>
           <dd className="font-semibold text-brand-navy-900">{teaser.candidateCount}</dd>
         </div>
         <div>
-          <dt className="text-xs text-brand-neutral-600">{dict.home.liveDemoIncludedLabel}</dt>
+          <MetricLabel Icon={IncludedIcon}>{dict.home.liveDemoIncludedLabel}</MetricLabel>
           <dd className="font-semibold text-brand-navy-900">{teaser.includedCount}</dd>
         </div>
       </dl>

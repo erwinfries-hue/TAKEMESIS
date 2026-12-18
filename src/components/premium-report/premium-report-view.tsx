@@ -22,6 +22,9 @@ import { SOURCE_DISPLAY_NAMES } from "@/lib/source-adapters/types";
 import { EvidenceForAgainstSection } from "./evidence-for-against-section";
 import { ContradictionSection } from "./contradiction-section";
 import { buildEvidenceForAgainst, deriveEvidenceVerdict, explainContradiction } from "@/lib/reports/evidence-verdict";
+import { MetricLabel } from "@/components/metric-label";
+import { ConfidenceIcon, RecencyIcon } from "@/components/icons/evidence-passport-icons";
+import { DuplicatesIcon, IncludedIcon, SearchHitsIcon, VersionTagIcon } from "@/components/icons/report-meta-icons";
 
 /** Card treatment on screen; collapses back to plain flowing content when printed (the print cover page + page-break rules already handle print layout). */
 const SECTION_CARD =
@@ -84,7 +87,7 @@ export function PremiumReportView({
 
         <dl className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
           <div>
-            <dt className="text-xs text-brand-neutral-600">{p.reportDateLabel}</dt>
+            <MetricLabel Icon={RecencyIcon}>{p.reportDateLabel}</MetricLabel>
             <dd className="font-medium text-brand-navy-900">
               {new Date(report.reportDate).toLocaleDateString(
                 INTL_DATE_LOCALE[report.locale],
@@ -92,15 +95,15 @@ export function PremiumReportView({
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-brand-neutral-600">{p.reportVersionLabel}</dt>
+            <MetricLabel Icon={VersionTagIcon}>{p.reportVersionLabel}</MetricLabel>
             <dd className="font-medium text-brand-navy-900">{report.reportVersion}</dd>
           </div>
           <div>
-            <dt className="text-xs text-brand-neutral-600">{p.includedLabel}</dt>
+            <MetricLabel Icon={IncludedIcon}>{p.includedLabel}</MetricLabel>
             <dd className="font-medium text-brand-navy-900">{report.includedCount}</dd>
           </div>
           <div className="min-w-0 rounded-lg bg-brand-teal-100 p-2">
-            <dt className="text-xs text-brand-neutral-600">{p.confidenceHeading}</dt>
+            <MetricLabel Icon={ConfidenceIcon}>{p.confidenceHeading}</MetricLabel>
             <dd>
               <ConfidenceGauge label={report.confidenceLabel} dict={dict} size="sm" />
             </dd>
@@ -176,7 +179,7 @@ export function PremiumReportView({
         </p>
         <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
           <div>
-            <dt className="text-xs text-brand-neutral-600">{p.searchDateLabel}</dt>
+            <MetricLabel Icon={RecencyIcon}>{p.searchDateLabel}</MetricLabel>
             <dd className="font-medium text-brand-navy-900">
               {new Date(report.searchDate).toLocaleDateString(
                 INTL_DATE_LOCALE[report.locale],
@@ -184,15 +187,15 @@ export function PremiumReportView({
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-brand-neutral-600">{p.candidateLabel}</dt>
+            <MetricLabel Icon={SearchHitsIcon}>{p.candidateLabel}</MetricLabel>
             <dd className="font-medium text-brand-navy-900">{report.candidateCount}</dd>
           </div>
           <div>
-            <dt className="text-xs text-brand-neutral-600">{p.duplicatesLabel}</dt>
+            <MetricLabel Icon={DuplicatesIcon}>{p.duplicatesLabel}</MetricLabel>
             <dd className="font-medium text-brand-navy-900">{report.duplicatesRemoved}</dd>
           </div>
           <div>
-            <dt className="text-xs text-brand-neutral-600">{p.includedLabel}</dt>
+            <MetricLabel Icon={IncludedIcon}>{p.includedLabel}</MetricLabel>
             <dd className="font-medium text-brand-navy-900">{report.includedCount}</dd>
           </div>
         </dl>

@@ -10,23 +10,7 @@ import {
   StudyDesignIcon,
   TransferabilityIcon,
 } from "@/components/icons/evidence-passport-icons";
-import type { IconProps } from "@/components/icons/icon-base";
-
-/** Small icon + label row — red-team visual review, 2026-12-18: the dense label/value grid had no visual anchors to scan by. */
-function MetricLabel({
-  Icon,
-  children,
-}: {
-  Icon: (props: IconProps) => React.ReactElement;
-  children: React.ReactNode;
-}) {
-  return (
-    <dt className="flex items-center gap-1.5 text-xs text-brand-neutral-600">
-      <Icon className="h-3.5 w-3.5 shrink-0 text-brand-teal-600" />
-      {children}
-    </dt>
-  );
-}
+import { MetricLabel } from "@/components/metric-label";
 
 /**
  * Standardized, multi-dimension "Evidenz-Profil" card — a recognizable trust

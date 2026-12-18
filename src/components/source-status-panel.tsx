@@ -7,6 +7,7 @@ import {
   formatApproxCount,
   totalCorpusApproxCount,
 } from "@/lib/source-adapters/corpus-size";
+import { SourceCoverageIcon } from "@/components/icons/evidence-passport-icons";
 
 /**
  * Async server component — the actual live pings happen here, on the
@@ -51,7 +52,10 @@ export async function SourceStatusPanel({
             className="flex items-start justify-between gap-3 rounded-xl border border-brand-neutral-200 bg-white p-4"
           >
             <div>
-              <p className="font-medium text-brand-navy-900">{name}</p>
+              <p className="flex items-center gap-1.5 font-medium text-brand-navy-900">
+                <SourceCoverageIcon className="h-4 w-4 shrink-0 text-brand-teal-600" />
+                {name}
+              </p>
               {corpusSize && (
                 <p className="text-xs text-brand-neutral-600">
                   {dict.sourcesPage.liveStatusCorpusSizeLabel.replace(
