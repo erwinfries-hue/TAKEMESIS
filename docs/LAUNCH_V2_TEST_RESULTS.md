@@ -4,6 +4,58 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 
 ---
 
+## Nachtrag: Red-Team-UX-Review (echte Screenshots, nach dem Technik-Test)
+
+**Datum:** 2026-12-18
+**Anlass:** Auf Erwins Wunsch ("das red team im Anschluss an den Test eine UX-Review fahren lassen"). Durchgeführt mit echten Playwright-Screenshots gegen einen lokalen Produktions-Build (`npm run build && npm run start` — derselbe Modus wie die E2E-Suite), über mehrere Breakpoints (390/1440px) und Sprachen (DE/FR).
+
+**Methodischer Hinweis (Transparenz):** Ein erster Screenshot-Durchlauf lief versehentlich gegen `npm run dev`. Dabei zeigte sich, dass die Middleware (`middleware.ts`) in diesem Entwicklungsmodus gar nicht ausgeführt wird (kein CSP-Header, `/` lieferte 404 statt Redirect, `/fr` zeigte fälschlich deutschen Inhalt). **Das ist kein Produktionsfehler** — per direktem Vercel-Fetch gegen die echte Live-Seite (siehe Nachtrag oben) war der CSP-Header vorhanden und `/fr` zeigte korrekt `lang="fr"` mit französischem Text. Nach Wechsel auf den Produktions-Build verhielt sich auch der lokale Server korrekt. Dieser Fund wird hier nur der Vollständigkeit halber festgehalten, nicht als Risiko gelistet.
+
+**Befunde, mit Impact-Einschätzung:**
+
+1. **Mittel — Preis (CHF 9.90) erscheint erst nach dem ersten Scroll.** Auf 1440×1000px liegt die erste Preisnennung bei y≈1108px, also unterhalb der Startansicht. Headline, Beispiel-Teaser-Karte und die 4 Eingabe-Tabs erscheinen alle, bevor ein Erstbesucher den Preis sieht. Da "No Evidence No Sale" und Preistransparenz zentrale Vertrauensversprechen sind, könnte eine frühere, beiläufige Preisnennung (z. B. direkt in der Teaser-Karte oder Unterzeile) das Vertrauen eher stärken als schwächen. *Kein Blocker, aber eine der niedrigschwelligsten möglichen Conversion-Verbesserungen.*
+2. **Niedrig-mittel — Vier gleichwertige Eingabe-Tabs ohne Hierarchie.** "Eigene Frage stellen", "Frage per Formular bauen", "Hast du schon eine Studie?" und das neue "Aussage prüfen" (Claim Auditor, PKG-10) stehen optisch gleichrangig nebeneinander. Für Erstbesucher ohne Kontext ist nicht sofort ersichtlich, welcher Einstieg zu ihrer Situation passt — potenzielle Entscheidungshürde direkt am wichtigsten Conversion-Punkt der Seite. *Mögliche kleine Verbesserung: visuelle Standardauswahl/Empfehlung für Erstbesucher, keine Strukturänderung nötig.*
+3. **Niedrig — Evidence Library (PKG-12) im leeren Zustand wirkt unfertig.** Bei 0 veröffentlichten Evidence Checks bleibt zwischen der "Noch keine Evidence Checks veröffentlicht"-Box und dem Footer eine grosse, unausgeglichene Leerfläche (von ca. 600px bis 1240px Höhe bei 1440×1800). Für organischen SEO-Traffic (die PKG-12-Wachstumschance) ist das die erste Seite, die ein Besucher sieht — eine inhaltlich dichtere Leerzustand-Gestaltung (z. B. Verweis auf Methodik/Beispiel-Report) würde besser wirken als reine Leere. Behebt sich automatisch, sobald echte Inhalte existieren (bereits als offene PKG-12-Aufgabe bekannt).
+4. **Mittel, bereits bekanntes Risiko — jetzt mit konkretem visuellem Beleg verschärft:** Im Beispiel-Report sind **vier von sieben sichtbaren Abschnitten** ("Evidenz dafür und dagegen", "Warum widersprechen sich die Ergebnisse?", "Praktische Einordnung", "Integrierte Synthese") reine Platzhalter-Stubs ("Folgt mit KI-gestützter Synthese, sobald verfügbar"). Das ist korrektes, ehrliches Verhalten bei deaktivierten KI-Flags (keine erfundenen Inhalte — entspricht der Evidence-Integrity-Regel). Sollte TEKMESIS aber mit `CLAIM_VERIFICATION_ENABLED=false` live gehen, sieht **jeder zahlende Kunde** genau dieses Bild: über die Hälfte der Report-Struktur bleibt leer. Das ist kein neuer Risikopunkt (bereits in `LAUNCH_V2_READINESS.md` Abschnitt 6 als "nie live getestete KI-Pipeline" geführt), aber dieser Befund macht das Ausmass konkret sichtbar und unterstreicht die Dringlichkeit, die KI-Pipeline vor dem breiten Start einmal echt zu verifizieren.
+5. **Positiv hervorzuheben:** Die interaktive Methodik-Seite (`/de/methodology`, Schritt 07 "Probier es selbst") nutzt laut eigenem Hinweistext echten Produktionscode statt einer Demo-Simulation ("keine Demo-Logik, sondern der reale Code") — ein starkes, seltenes Vertrauenssignal für eine wissenschaftliche Evidenzplattform. Die risikoklassifizierten Themen-Badges ("Hochrisiko-Unterthemen eingeschränkt" auf `/de/topics`) setzen die Broad-Domain-Regel aus `docs/CLAUDE.md` sichtbar um. Mobile Darstellung (390px) bei Homepage, Report und Methodik ohne Überlauf oder Bruch, deckt sich mit den bereits bestandenen automatisierten Mobile-Overflow-Tests.
+
+**Nicht gefunden:** keine sicherheitsrelevanten UX-Lecks (Admin-Login-Gate, Preisangaben, Datenschutzhinweise alle wie erwartet), keine gebrochenen Übersetzungen in den geprüften DE/FR-Stichproben, keine erfundenen oder falsch zugeordneten Studiendaten ausserhalb der klar gekennzeichneten Platzhalter.
+
+---
+
+## Nachtrag: Umfassender Funktions-/Technik-Testdurchlauf nach den Produktions-Migrationen
+
+**Datum:** 2026-12-18
+**Anlass:** Auf Erwins Wunsch ("nochmals einen umfassenden Funktions- und Technik-Test machen"), direkt im Anschluss an die Anwendung aller 3 Migrationen gegen die echte Produktionsdatenbank.
+
+**1. Vollständige lokale Regression (`npm run verify` + e2e + a11y) — alle grün:**
+- Lint: 0 Fehler.
+- Typecheck: 0 Fehler.
+- Unit-Tests: **1053/1053 bestanden** (128 Testdateien).
+- Integrationstest: 1/1 bestanden.
+- Production-Build (`next build`, Turbopack): erfolgreich, alle 25 Routen generiert.
+- E2E (Playwright, `--trace off`): **78/78 bestanden**, inkl. aller 9 Premium-Report-Sektionen, Mobile-Overflow-Checks (375/390/768/1440px), Mikrofon-Berechtigungsfluss.
+- A11y (`@a11y`-Tag): **22/22 bestanden** (Startseite, Topics, Example-Report, Methodik, Quellen, Privacy, Legal, Checkout success/cancel, Report-Viewer, 404, `/de/evidence`, Search im rate-limited State).
+
+**2. Live-Smoke-Test der echten Produktionsseite** (über den Vercel-MCP-Connector/`web_fetch_vercel_url`, da der normale Sandbox-Netzwerkzugriff auf `tekmesis.com` geblockt ist — read-only, keine echten Formular-Submits, keine Testkäufe):
+
+| Seite | Status | Befund |
+|---|---|---|
+| `/de` (Homepage) | 200 | Neue Headline "Ist das wirklich wissenschaftlich belegt?" live; `FROM STUDIES TO CLARITY.` als Unterzeile erhalten; keine Rendering-Fehler. |
+| `/fr` (Homepage) | 200 | `lang="fr"`, korrekt übersetzte Headline ("…scientifiquement prouvé ?"), bestätigt indirekt, dass die fr-Locale-Migration den Seitenaufbau nicht beeinträchtigt. |
+| `/de/example-report` | 200 | Evidence-Verdict-Vokabular korrekt eingesetzt ("widerlegt" nur in der Erklärung, dass *nicht* widerlegt gemeint ist — PKG-3-Regel eingehalten), 50× korrekter `Nicht angegeben`-Fallback, Claim-Auditor-Datenfeld vorhanden, keine Exceptions im Markup. |
+| `/en/evidence` | 200 | PKG-12 ehrlich dargestellt: "No evidence checks published yet" — keine erfundenen Platzhalter-Inhalte. |
+| `/admin/payments` (ohne Login) | 200, `x-matched-path: /admin/login` | Server-seitige Auth-Gate funktioniert: leitet serverseitig auf die Login-Seite um, `cache-control: private, no-cache, no-store`, `robots: noindex, nofollow` — keine Admin-Daten ohne Authentifizierung sichtbar. |
+| `/api/stripe/webhook` (GET) | 405 Method Not Allowed | Erwartet — Endpoint akzeptiert nur POST. |
+
+**Sicherheits-Header auf allen geprüften Seiten vorhanden:** `Content-Security-Policy` (mit `strict-dynamic` + Nonce), `Strict-Transport-Security` (inkl. `preload`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Permissions-Policy` (Kamera/Geo aus, Mikrofon nur same-origin, Payment aus).
+
+**Nicht getestet (bewusst, da ausserhalb des read-only-Rahmens):** ein echter Formular-Submit/Checkout-Durchlauf gegen Produktion (hätte reale Datenbankzeilen oder eine echte Stripe-Session erzeugt). Die DB-seitige Korrektheit des fr-Locale- und Claim-Auditor-Fixes wurde stattdessen bereits per echter, zurückgerollter Transaktion direkt gegen Produktion verifiziert (siehe Nachtrag oben). Die KI-Pipeline selbst (echter `ANTHROPIC_API_KEY`-Lauf) bleibt weiterhin ungetestet — unverändert gegenüber dem Readiness-Bericht.
+
+**Ergebnis:** Keine Regression durch die heutigen Produktions-Migrationen oder frühere Commits gefunden. Alle automatisierten Testsuiten grün, die echte Live-Seite verhält sich wie erwartet.
+
+---
+
 ## Nachtrag: Erste echte Verifikation aller Migrationen gegen eine reale Postgres-Datenbank
 
 **Datum:** 2026-12-18
