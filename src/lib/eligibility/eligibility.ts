@@ -118,3 +118,34 @@ export function assessEligibility(searchResult: SearchRunResult): EligibilityAss
     estimatedReportDepthSections: estimateReportDepthFromCounts(included.length, resultBearing.length),
   };
 }
+
+export type NotEligibleReason = "too_few_hits" | "mostly_off_topic" | "insufficient_depth";
+
+/** Below this many raw candidates (pre-screening, pre-dedup) across all sources, the question's topic itself has little indexed literature — not a phrasing problem. */
+const TOO_FEW_HITS_THRESHOLD = 5;
+/** Share of all candidates `screenRecords` dropped as `not_relevant` for this to read as "found things, but they weren't close enough" rather than the generic depth-shortfall message. */
+const OFF_TOPIC_DOMINANT_FRACTION = 0.7;
+
+/**
+ * Distinguishes *why* a search ended up `not_eligible` (LAUNCH_V2_QUALITY_AUDIT.md
+ * §1.5) — `NotEligibleNotice` used to show the same generic sentence
+ * regardless of whether the question barely had any literature at all versus
+ * finding plenty of hits that just weren't on-topic, even though
+ * `excludedByReason`/`candidateCount` already distinguish these cases
+ * internally (previously surfaced only in the admin debug panel). Each
+ * reason implies a different next step for the visitor, so the copy that
+ * reads it (`notEligiblePage` dictionary keys) differs per reason too.
+ * Order matters: checked most-specific-and-cheapest-to-rule-out first.
+ */
+export function categorizeNotEligibleReason(
+  searchResult: Pick<SearchRunResult, "candidateCount" | "excludedByReason">,
+): NotEligibleReason {
+  if (searchResult.candidateCount < TOO_FEW_HITS_THRESHOLD) {
+    return "too_few_hits";
+  }
+  const notRelevantShare = searchResult.excludedByReason.not_relevant / searchResult.candidateCount;
+  if (notRelevantShare >= OFF_TOPIC_DOMINANT_FRACTION) {
+    return "mostly_off_topic";
+  }
+  return "insufficient_depth";
+}

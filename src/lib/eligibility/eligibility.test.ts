@@ -5,6 +5,7 @@ import { NO_FILTERS } from "@/lib/search/filters";
 import { makeRecord } from "@/lib/search/test-fixtures";
 import {
   assessEligibility,
+  categorizeNotEligibleReason,
   deriveEligibilityStatus,
   estimateReportDepth,
   estimateReportDepthFromCounts,
@@ -150,5 +151,43 @@ describe("deriveEligibilityStatus (counts-only core, used by the interactive met
       makeRecord({ dataCompleteness: "metadata_only" }),
     ];
     expect(estimateReportDepthFromCounts(2, 1)).toBe(estimateReportDepth(records));
+  });
+});
+
+describe("categorizeNotEligibleReason (LAUNCH_V2_QUALITY_AUDIT.md §1.5)", () => {
+  it("returns too_few_hits when the topic has barely any indexed literature at all", () => {
+    expect(
+      categorizeNotEligibleReason({
+        candidateCount: 2,
+        excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0 },
+      }),
+    ).toBe("too_few_hits");
+  });
+
+  it("returns mostly_off_topic when plenty of hits exist but nearly all were screened out as not relevant", () => {
+    expect(
+      categorizeNotEligibleReason({
+        candidateCount: 20,
+        excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 1, not_relevant: 15 },
+      }),
+    ).toBe("mostly_off_topic");
+  });
+
+  it("returns insufficient_depth when hits exist, are mostly on-topic, but don't clear the report-depth floor", () => {
+    expect(
+      categorizeNotEligibleReason({
+        candidateCount: 20,
+        excludedByReason: { retracted: 2, protocol_only: 3, insufficient_detail: 10, not_relevant: 2 },
+      }),
+    ).toBe("insufficient_depth");
+  });
+
+  it("treats the too_few_hits check as cheaper and more specific than the off-topic share, even when both would technically apply", () => {
+    expect(
+      categorizeNotEligibleReason({
+        candidateCount: 3,
+        excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 3 },
+      }),
+    ).toBe("too_few_hits");
   });
 });
