@@ -71,4 +71,28 @@ describe("estimateResearchability", () => {
     // Untranslated (dictionary/AI both skipped for this unknown term) rather than thrown or blocked.
     expect(result.translatedQuery.toLowerCase()).toContain("poudremagique");
   });
+
+  it("surfaces untranslatedTerms for a German question with a dictionary gap", async () => {
+    const result = await estimateResearchability("Wirkt Zauberpulver auf Konzentration?", "de", {
+      estimateHitCountOpenAlex: async () => 5,
+    });
+
+    expect(result.untranslatedTerms).toEqual(["zauberpulver"]);
+  });
+
+  it("no longer flags 'erfolgreich' as untranslated (dictionary gap closed 2026-12-18)", async () => {
+    const result = await estimateResearchability("Welche Lernmethode ist erfolgreich?", "de", {
+      estimateHitCountOpenAlex: async () => 5,
+    });
+
+    expect(result.untranslatedTerms).toEqual([]);
+  });
+
+  it("returns an empty untranslatedTerms list for English questions (nothing to translate from/to the same language)", async () => {
+    const result = await estimateResearchability("Does creatine help muscle growth?", "en", {
+      estimateHitCountOpenAlex: async () => 5,
+    });
+
+    expect(result.untranslatedTerms).toEqual([]);
+  });
 });

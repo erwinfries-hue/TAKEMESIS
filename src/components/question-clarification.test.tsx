@@ -141,4 +141,34 @@ describe("QuestionClarification", () => {
       screen.queryByText((_, el) => el?.textContent?.includes("mögliche Treffer") ?? false),
     ).not.toBeInTheDocument();
   });
+
+  it("shows a hint naming the specific words that couldn't be matched to a scientific term", () => {
+    render(
+      <QuestionClarification
+        dict={dict}
+        question="Welche Lernmethode ist erfolgreich?"
+        candidates={[topicA]}
+        fallbackTopics={[topicA, topicB, topicC]}
+        untranslatedTerms={["erfolgreich"]}
+      />,
+    );
+
+    expect(screen.getByText(/keinem wissenschaftlichen Begriff zuordnen.*erfolgreich/)).toBeInTheDocument();
+  });
+
+  it("renders nothing about untranslated terms when the list is empty", () => {
+    render(
+      <QuestionClarification
+        dict={dict}
+        question="Hilft Kreatin beim Muskelaufbau?"
+        candidates={[topicA]}
+        fallbackTopics={[topicA, topicB, topicC]}
+        untranslatedTerms={[]}
+      />,
+    );
+
+    expect(
+      screen.queryByText((_, el) => el?.textContent?.includes("keinem wissenschaftlichen") ?? false),
+    ).not.toBeInTheDocument();
+  });
 });

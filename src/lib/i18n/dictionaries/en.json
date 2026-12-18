@@ -409,6 +409,7 @@
     "translatedQueryLabel": "We're searching for: {{query}}",
     "estimatedHitCountLabel": "Early rough estimate: approx. {{count}} possible matches in one of the searched databases.",
     "estimatedHitCountLow": "Early rough estimate: very few possible matches found. A more specific or differently phrased question often surfaces more evidence.",
+    "untranslatedTermsLabel": "We couldn't match these words to a scientific term: {{terms}}. This isn't an error, but rephrasing often surfaces more evidence.",
     "notClassifiedHeading": "We couldn't clearly assign your question to a domain",
     "notClassifiedBody": "Please choose the most fitting domain yourself.",
     "confirmButton": "Confirm and search sources",

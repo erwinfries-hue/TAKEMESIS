@@ -317,6 +317,37 @@ export async function buildSearchQuery(
 }
 
 /**
+ * Which of the question's meaningful (non-stopword) tokens have no static-
+ * dictionary or compound-split match and would be sent to the 4 external
+ * sources untranslated — e.g. "erfolgreich" in a German question when only
+ * its near-synonym "wirksam" has a dictionary entry (live bug found
+ * 2026-12-18). Used for the question-clarification screen's transparency
+ * hint (LAUNCH_V2_QUALITY_AUDIT.md §1.2 follow-up): an untranslated word is
+ * not automatically wrong (many are legitimate English/Latin terms that
+ * pass through fine, e.g. ingredient names), but surfacing it lets a user
+ * notice and rephrase before running the full search, instead of only
+ * learning about it from a "not enough evidence" result afterward.
+ *
+ * Deliberately pure and synchronous — skips the learned-term cache/AI
+ * fallback tier entirely (same reasoning as estimateResearchability's
+ * skipAiFallback: this must stay fast, free of side effects, and never
+ * duplicate the real search's own cache read/write or AI call).
+ */
+export function findUntranslatedTerms(question: string, locale: Locale): string[] {
+  const dictionary = DICTIONARIES[locale];
+  if (!dictionary) {
+    return [];
+  }
+  const tokens = tokenize(question, STOPWORDS[locale]);
+  const noLearnedTerms = new Map<string, string>();
+  return Array.from(
+    new Set(
+      tokens.filter((token) => translateToken(token, locale, dictionary, noLearnedTerms) === token),
+    ),
+  );
+}
+
+/**
  * Same translation as buildSearchQuery, but keeps each original token's
  * translation as its own group instead of flattening into one string — a
  * single-word source term stays a 1-word group, but a term the dictionary

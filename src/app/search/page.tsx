@@ -229,6 +229,7 @@ export default async function SearchPage({
           claimSubClaims={claimAuditorSubClaims ?? undefined}
           translatedQuery={researchabilityEstimate?.translatedQuery}
           estimatedHitCount={researchabilityEstimate?.estimatedHitCount}
+          untranslatedTerms={researchabilityEstimate?.untranslatedTerms}
         />
       </main>
     );

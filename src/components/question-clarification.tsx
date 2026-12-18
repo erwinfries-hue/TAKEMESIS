@@ -64,6 +64,7 @@ export function QuestionClarification({
   claimSubClaims,
   translatedQuery,
   estimatedHitCount,
+  untranslatedTerms,
 }: {
   dict: Dictionary;
   question: string;
@@ -82,6 +83,17 @@ export function QuestionClarification({
    */
   translatedQuery?: string;
   estimatedHitCount?: number | null;
+  /**
+   * Meaningful question words that couldn't be matched to a scientific term
+   * (LAUNCH_V2_QUALITY_AUDIT.md §1.2 follow-up, live example 2026-12-18:
+   * "erfolgreich" had no dictionary entry while its near-synonym "wirksam"
+   * did). Not an error — many of these are legitimate terms (ingredient
+   * names, etc.) that still match fine — just a transparency hint shown
+   * alongside the translated query above, so a user can notice and rephrase
+   * before running the full search rather than only learning about it from
+   * a "not enough evidence" result afterward.
+   */
+  untranslatedTerms?: string[];
 }) {
   const options = candidates.length > 0 ? candidates : fallbackTopics;
 
@@ -136,6 +148,14 @@ export function QuestionClarification({
                 "{{count}}",
                 String(estimatedHitCount),
               )}
+        </p>
+      )}
+      {untranslatedTerms && untranslatedTerms.length > 0 && (
+        <p className="text-xs text-brand-warning-600">
+          {dict.searchPage.untranslatedTermsLabel.replace(
+            "{{terms}}",
+            untranslatedTerms.join(", "),
+          )}
         </p>
       )}
 

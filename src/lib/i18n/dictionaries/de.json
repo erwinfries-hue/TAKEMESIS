@@ -412,6 +412,7 @@
     "translatedQueryLabel": "Wir suchen damit nach: {{query}}",
     "estimatedHitCountLabel": "Erste grobe Einschätzung: ca. {{count}} mögliche Treffer in einer der durchsuchten Datenbanken.",
     "estimatedHitCountLow": "Erste grobe Einschätzung: nur sehr wenige mögliche Treffer gefunden. Eine konkretere oder anders formulierte Frage findet oft mehr Evidenz.",
+    "untranslatedTermsLabel": "Diese Wörter konnten wir keinem wissenschaftlichen Begriff zuordnen: {{terms}}. Das ist kein Fehler, aber eine andere Formulierung findet oft mehr Evidenz.",
     "notClassifiedHeading": "Wir konnten deine Frage keinem Bereich eindeutig zuordnen",
     "notClassifiedBody": "Bitte wähle selbst den passendsten Bereich.",
     "confirmButton": "Bestätigen und Quellen durchsuchen",

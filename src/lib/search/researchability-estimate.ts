@@ -1,6 +1,6 @@
 import "server-only";
 import type { Locale } from "@/lib/i18n/config";
-import { buildSearchQuery, type BuildSearchQueryDeps } from "./query-translation";
+import { buildSearchQuery, findUntranslatedTerms, type BuildSearchQueryDeps } from "./query-translation";
 import { estimateHitCount as defaultEstimateHitCountOpenAlex } from "@/lib/source-adapters/openalex";
 import { estimateHitCount as defaultEstimateHitCountCrossref } from "@/lib/source-adapters/crossref";
 
@@ -14,6 +14,8 @@ export interface ResearchabilityEstimate {
   translatedQuery: string;
   /** null means "couldn't be estimated" (neither provider responded in time) — never shown as zero. */
   estimatedHitCount: number | null;
+  /** Meaningful question words with no dictionary/compound-split match — see findUntranslatedTerms. */
+  untranslatedTerms: string[];
 }
 
 /**
@@ -46,5 +48,6 @@ export async function estimateResearchability(
   });
   const fromOpenAlex = await estimateHitCountOpenAlex(translatedQuery);
   const estimatedHitCount = fromOpenAlex ?? (await estimateHitCountCrossref(translatedQuery));
-  return { translatedQuery, estimatedHitCount };
+  const untranslatedTerms = findUntranslatedTerms(question, locale);
+  return { translatedQuery, estimatedHitCount, untranslatedTerms };
 }

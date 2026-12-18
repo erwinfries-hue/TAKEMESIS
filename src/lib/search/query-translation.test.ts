@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSearchQuery, buildSearchQueryConcepts } from "./query-translation";
+import { buildSearchQuery, buildSearchQueryConcepts, findUntranslatedTerms } from "./query-translation";
 
 describe("buildSearchQuery", () => {
   it("translates known German domain terms to English and drops stopwords", async () => {
@@ -280,5 +280,33 @@ describe("buildSearchQueryConcepts", () => {
       buildSearchQueryConcepts(question, "de"),
     ]);
     expect(concepts.flat().join(" ")).toBe(flat);
+  });
+});
+
+describe("findUntranslatedTerms", () => {
+  it("lists a meaningful German word with no dictionary or compound-split match", () => {
+    expect(findUntranslatedTerms("Wirkt Zauberpulver auf Konzentration?", "de")).toEqual([
+      "zauberpulver",
+    ]);
+  });
+
+  it("returns an empty list once every meaningful word has a dictionary match", () => {
+    expect(
+      findUntranslatedTerms("Welchen Effekt hat Koffeinkonsum am Nachmittag auf den Schlaf?", "de"),
+    ).toEqual([]);
+  });
+
+  it("no longer flags 'erfolgreich' (dictionary gap closed 2026-12-18)", () => {
+    expect(findUntranslatedTerms("Welche Lernmethode ist erfolgreich?", "de")).toEqual([]);
+  });
+
+  it("returns an empty list for a locale with no dictionary (e.g. English, nothing to translate)", () => {
+    expect(findUntranslatedTerms("Does creatine help muscle growth?", "en")).toEqual([]);
+  });
+
+  it("deduplicates a repeated untranslated word", () => {
+    expect(
+      findUntranslatedTerms("Wirkt Zauberpulver oder Zauberpulver auf Konzentration?", "de"),
+    ).toEqual(["zauberpulver"]);
   });
 });

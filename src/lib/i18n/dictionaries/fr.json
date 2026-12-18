@@ -412,6 +412,7 @@
     "translatedQueryLabel": "Nous recherchons : {{query}}",
     "estimatedHitCountLabel": "Première estimation approximative : env. {{count}} résultats possibles dans l'une des bases de données consultées.",
     "estimatedHitCountLow": "Première estimation approximative : très peu de résultats possibles trouvés. Une question plus précise ou formulée différemment permet souvent de trouver plus de preuves.",
+    "untranslatedTermsLabel": "Nous n'avons pas pu associer ces mots à un terme scientifique : {{terms}}. Ce n'est pas une erreur, mais reformuler la question permet souvent de trouver plus de preuves.",
     "notClassifiedHeading": "Nous n'avons pas pu classer ta question de manière univoque",
     "notClassifiedBody": "Merci de choisir toi-même le domaine le plus approprié.",
     "confirmButton": "Confirmer et consulter les sources",
