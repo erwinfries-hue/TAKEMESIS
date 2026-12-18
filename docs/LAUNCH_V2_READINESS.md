@@ -14,7 +14,9 @@ Jede Aussage unten ist als **IMPLEMENTIERT / GETESTET / FREIGEGEBEN / HYPOTHESE*
 
 **Update 2026-12-17 (nach diesem Bericht):** Du hast bestätigt, dass die 4 zuvor offenen Rechtsthemen (Schweizer DSG, DSGVO, KI-Transparenzpflichten, Nutzungsrechte an Quellendaten) bereits extern geprüft wurden (siehe `docs/LAUNCH_V2_LEGAL_CHECKLIST.md`, aktualisiert). Damit entfällt der ursprüngliche Haupteinwand gegen ein breiteres GO. Das Urteil bleibt dennoch **CONDITIONAL**, aus technischen (nicht rechtlichen) Gründen:
 
-Begründung in Kürze: Alle P0-Pakete sind technisch **GETESTET** (vollständige Regressionsläufe, siehe unten), aber **keines ist formell FREIGEGEBEN** — das gesamte Projekt-Statusvokabular verlangt ausdrücklich, dass nur `ACCEPTED` als abgeschlossen gilt, und diese Freigabe liegt bei dir. Zwei Human-Stop-Conditions (Stripe Tax, Vercel-Auto-Deploy) sind weiterhin unbeantwortet, und eine echte End-to-End-Prüfung der KI-Pipeline mit echtem Netzwerkzugriff hat in dieser Sandbox nie stattgefunden (Abschnitt 3). Sobald diese drei Punkte geklärt sind, steht aus heutiger Sicht nichts mehr einem **vollen GO** im Weg.
+**Update 2026-12-18:** Alle 3 ausstehenden Datenbank-Migrationen (`20260818090000`, `20260819090000`, `20260820090000`) wurden gegen die echte Produktions-Supabase-Instanz (`dzmhibsbbwdcbzzhbpnh`) angewendet und direkt dort verifiziert (echte Transaktion mit Rollback, keine Testdaten zurückgelassen — siehe Abschnitt 3 und `docs/LAUNCH_V2_TEST_RESULTS.md`). Die beiden damit behobenen Bugs (fehlende `claim_auditor_sub_claims`-Spalte, nie erlaubtes `locale='fr'`) sind live geschlossen. Ausserdem wurden die 2 Human-Stop-Conditions geprüft: Vercel deployt den Arbeits-Branch automatisch direkt auf `tekmesis.com` (bestätigt per Vercel-API; **Entscheidung von dir: vorerst so belassen**) und Stripe Tax ist zwar kontoweit aktiv, wird aber **in keiner der echten Checkout-Sessions tatsächlich angewendet** (`automatic_tax.enabled: false` bei allen geprüften realen Sessions, 0 CHF Steuer erhoben) — das widerspricht der dokumentierten Treuhänder-Vorgabe und ist **weiterhin offen, deine Entscheidung ausstehend**.
+
+Begründung in Kürze: Alle P0-Pakete sind technisch **GETESTET** (vollständige Regressionsläufe, siehe unten), aber **keines ist formell FREIGEGEBEN** — das gesamte Projekt-Statusvokabular verlangt ausdrücklich, dass nur `ACCEPTED` als abgeschlossen gilt, und diese Freigabe liegt bei dir. Die Vercel-Frage ist beantwortet (bewusst so belassen), die Stripe-Tax-Frage ist beantwortet im Sinne von "jetzt bekannt, aber ungelöst" — eine echte Entscheidung von dir steht noch aus. Eine echte End-to-End-Prüfung der KI-Pipeline mit echtem Netzwerkzugriff hat in dieser Sandbox nie stattgefunden (Abschnitt 3). Sobald Stripe Tax entschieden und alle Pakete formell ACCEPTED sind, steht aus heutiger Sicht nichts mehr einem **vollen GO** im Weg.
 
 ---
 
@@ -72,13 +74,17 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 
 ## 6. Risiken — Top 5
 
-1. **Neu, kritisch: Französischsprachige Besucher konnten vermutlich nie einen Report kaufen.** `reports.locale` liess in der Datenbank nie `'fr'` zu (Migration `20260820090000`, 2026-12-18 lokal real verifiziert — nicht nur vermutet). Der freie Teaser zeigt sich trotzdem (Fehler wird abgefangen), aber ohne Kaufmöglichkeit — lautlos, nur im Server-Log sichtbar. *Gegenmassnahme:* Migration so schnell wie möglich gegen die Produktionsdatenbank ausführen; danach einmal real mit `/fr/...` einen Kauf durchspielen.
+1. **Neu, offen, deine Entscheidung: Stripe Tax wird bei echten Verkäufen nicht angewendet.** Account-weit "active", aber bei allen 10 geprüften echten Checkout-Sessions `automatic_tax.enabled: false` und 0 CHF Steuer erhoben — auch bei klaren EU-Kundensignalen. Ursache im Code verifiziert: `createCheckoutSession()` (`src/lib/stripe/checkout.ts`) übergibt `automatic_tax` nie. *Gegenmassnahme:* Deine Entscheidung nötig, da eine Korrektur auch `billing_address_collection` und damit den Checkout-Ablauf ändern würde — bewusst nicht ungefragt im Code geändert.
 2. **Nie live getestete KI-Pipeline.** Weder die ursprüngliche Suche/Synthese noch die neuen PKG-1/PKG-10-Module wurden je mit echtem `ANTHROPIC_API_KEY` und echtem Quellenzugriff durchlaufen. *Gegenmassnahme:* Vor Aktivierung der Flags in Produktion einmal gezielt mit 2–3 bekannten Testfragen (z. B. die in `docs/OPEN_RISKS.md` dokumentierten Kreatin-/Herz-Kreislauf-Fälle) manuell durchlaufen und das Ergebnis selbst lesen, bevor es live geht.
-3. **Zwei unbeantwortete Human-Stop-Conditions** (Stripe Tax aktiv? Vercel Auto-Deploy auf `main`?). *Gegenmassnahme:* Beide sind reine Account-Prüfungen à 2 Minuten — siehe Abschnitt 8.
-4. **PKG-12-Inhalt fehlt** (0 von 6 öffentlichen Evidence Checks). *Gegenmassnahme:* Sobald echte Recherche möglich ist (nach Deployment mit Netzwerkzugriff), genügt ein Dateneintrag in `src/content/evidence-checks.ts` — keine weitere Codeänderung nötig.
-5. **AI-Flags könnten divergieren:** Code und Dokumentation gehen von `CLAIM_VERIFICATION_ENABLED=false`/`CLAIM_AUDITOR_ENABLED=false` aus; falls in Vercel versehentlich anders gesetzt, weicht das reale Verhalten von dem hier getesteten (simulierten) ab. *Gegenmassnahme:* Einmaliger Abgleich der Vercel-Environment-Variablen gegen `docs/.env.example`.
+3. **PKG-12-Inhalt fehlt** (0 von 6 öffentlichen Evidence Checks). *Gegenmassnahme:* Sobald echte Recherche möglich ist (nach Deployment mit Netzwerkzugriff), genügt ein Dateneintrag in `src/content/evidence-checks.ts` — keine weitere Codeänderung nötig.
+4. **AI-Flags könnten divergieren:** Code und Dokumentation gehen von `CLAIM_VERIFICATION_ENABLED=false`/`CLAIM_AUDITOR_ENABLED=false` aus; falls in Vercel versehentlich anders gesetzt, weicht das reale Verhalten von dem hier getesteten (simulierten) ab. *Gegenmassnahme:* Einmaliger Abgleich der Vercel-Environment-Variablen gegen `docs/.env.example`.
+5. **Neu, beobachtet, noch nicht untersucht:** Wiederkehrende Resend-Cron-Fehler (`No such checkout.session: cs_test_...`) im Vercel-Error-Log, seit September 2026 — Test-Mode-Session-IDs werden offenbar in einem Live-Kontext nachgeschlagen. *Gegenmassnahme:* kurze gezielte Untersuchung in der nächsten Session, nicht launch-kritisch (betrifft nur eine Hintergrund-Erinnerungsmail, keinen Kaufprozess).
 
 ~~4 ungeklärte Rechtsthemen~~ — **erledigt** (2026-12-17 von dir als extern geprüft bestätigt, siehe `docs/LAUNCH_V2_LEGAL_CHECKLIST.md`). Einzige verbleibende Teilaufgabe: vollständige anwaltliche Prüfung der Haftungsausschluss-Formulierung (Punkt 7 dort) — betrifft eine bereits umgesetzte, nicht eine fehlende Schutzmassnahme.
+
+~~Französischsprachige Besucher konnten vermutlich nie einen Report kaufen~~ — **erledigt** (2026-12-18): Migration `20260820090000` gegen die echte Produktionsdatenbank angewendet und per echter Transaktion verifiziert.
+
+~~Zwei unbeantwortete Human-Stop-Conditions~~ — **teilweise erledigt**: Vercel-Frage geklärt (Auto-Deploy auf Arbeits-Branch bestätigt, von dir bewusst so belassen). Stripe-Tax-Frage ist jetzt oben als eigener, weiterhin offener Risikopunkt #1 geführt (Befund bekannt, Entscheidung/Fix noch offen).
 
 ## 7. Chancen — Top 5
 
@@ -97,12 +103,15 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 | ~~Hoch~~ | ~~Rechtliche Prüfung der 4 offenen Themen~~ | **Erledigt** (2026-12-17, von dir bestätigt) |
 | Niedrig | Vollständige anwaltliche Prüfung der Haftungsausschluss-Formulierung (Punkt 7 der Rechtsliste — betrifft eine bereits umgesetzte Schutzmassnahme) | Fachperson (Anwalt), nicht eilig |
 | Hoch | Einmaliger echter Testlauf der KI-Pipeline vor Produktivschaltung der Flags | Du, nach Deployment |
-| Mittel | Stripe-Dashboard: Stripe Tax aktiv? (Settings → Tax) | Du |
-| Mittel | Vercel-Dashboard: Auto-Deploy bei Push auf `main` aktiv? | Du |
+| **Hoch, offen** | **Stripe Tax ist kontoweit aktiv, wird aber bei echten Checkout-Sessions nicht angewendet (0 CHF Steuer erhoben, auch bei EU-Kunden-Signalen). Code-Fix (`automatic_tax: { enabled: true }` in `src/lib/stripe/checkout.ts`) würde auch `billing_address_collection` und damit den Checkout-Ablauf ändern.** | **Du** — Entscheidung aussstehend, bewusst nicht ungefragt im Code geändert |
+| ~~Mittel~~ | ~~Vercel-Dashboard: Auto-Deploy bei Push auf `main` aktiv?~~ | **Geklärt** (2026-12-18): Vercel deployt den Arbeits-Branch direkt auf `tekmesis.com`, nicht erst nach Merge in `main`. Von dir bestätigt: vorerst so belassen. |
 | Mittel | Alle 12 Pakete formell als ACCEPTED gegenzeichnen (oder gezielt Nacharbeit anfordern) | Du |
 | Niedrig | 6 echte Evidence-Check-Inhalte recherchieren, sobald möglich (PKG-12) | Du / nach Deployment |
-| ~~Mittel~~ | ~~Migration `20260819090000` ausführen~~ | **Lokal real verifiziert** (2026-12-18, echte Postgres-Instanz) — Fix funktioniert nachweislich. Trotzdem noch gegen die echte Supabase-Produktionsinstanz auszuführen. |
-| **Hoch, neu** | **Migration `20260820090000` ausführen** — kritischer Fund: `reports.locale` liess `'fr'` nie zu, jede Report-Erstellung für französischsprachige Besucher ist seit Produktivstart lautlos fehlgeschlagen (Teaser zeigt sich noch, aber ohne Kaufmöglichkeit). Lokal real verifiziert (Fehler vor der Migration reproduziert, Erfolg danach bestätigt). | Du, so schnell wie möglich |
+| ~~Mittel~~ | ~~Migration `20260819090000` ausführen~~ | **Erledigt** (2026-12-18) — gegen die echte Supabase-Produktionsinstanz angewendet und per Transaktionstest mit Rollback verifiziert (siehe Abschnitt 3). |
+| ~~Mittel~~ | ~~Migration `20260820090000` (fr-Locale) ausführen~~ | **Erledigt** (2026-12-18) — gegen die echte Supabase-Produktionsinstanz angewendet und verifiziert. |
+| ~~Mittel~~ | ~~Migration `20260818090000` (`claim_auditor_sub_claims`) ausführen~~ | **Erledigt** (2026-12-18) — gegen die echte Supabase-Produktionsinstanz angewendet und verifiziert. |
+| Niedrig, neu | Ursache für wiederkehrende Resend-Cron-Fehler klären (`No such checkout.session: cs_test_...` — Test-Mode-Session-IDs in `/api/cron/resend-confirmation-emails`, seit September 2026 wiederholt) | Du / nächste Session |
+| ~~Hoch~~ | ~~`reports.locale` liess `'fr'` nie zu, Report-Erstellung für französischsprachige Besucher lautlos fehlgeschlagen~~ | **Erledigt**, siehe Zeile zu Migration `20260820090000` oben |
 | ~~Niedrig~~ | ~~Anthropic als Auftragsverarbeiter auf der Datenschutzseite ergänzen~~ | **Erledigt** (Commit nach diesem Bericht) |
 
 ---

@@ -21,6 +21,33 @@ Dokumentiert reale, tatsächlich ausgeführte Testläufe je Arbeitspaket (`docs/
 
 ---
 
+## Nachtrag: Alle 3 Migrationen gegen die echte Produktions-Supabase-Instanz angewendet und verifiziert
+
+**Datum:** 2026-12-18
+**Anlass:** Erwin hat den Supabase-MCP-Connector verbunden ("Super Base-Verbindung ausgeführt, sollte funktionieren, bitte testen"). Damit erstmals echter Schreibzugriff auf die reale Produktionsdatenbank (Projekt `dzmhibsbbwdcbzzhbpnh`, Region eu-central-2, Postgres 17.6.1) in dieser Session.
+
+**Ausgeführt (`apply_migration`, je `{"success": true}`):**
+1. `add_claim_auditor_sub_claims` — `alter table reports add column claim_auditor_sub_claims text[];`
+2. `cascade_delete_stripe_webhook_events` — FK-Constraint auf `ON DELETE CASCADE` umgestellt (Inhalt identisch zu `supabase/migrations/20260819090000_cascade_delete_stripe_webhook_events.sql`).
+3. `allow_french_locale` — Check-Constraint um `'fr'` erweitert (Inhalt identisch zu `supabase/migrations/20260820090000_allow_french_locale.sql`).
+
+**Verifiziert mit einer echten Transaktion direkt gegen Produktion** (`execute_sql`, `BEGIN;` … `ROLLBACK;`):
+- Ein Test-Report mit `locale = 'fr'` und nicht-null `claim_auditor_sub_claims` eingefügt → **Insert gelingt** (vor der Migration hätte das erste Feld die Check-Constraint verletzt, das zweite die fehlende Spalte).
+- Eine `payments`-Zeile und eine `stripe_webhook_events`-Zeile an diesen Report gehängt.
+- Den Report gelöscht → beide abhängigen Zeilen verschwinden automatisch (`payments_remaining: 0`, `webhook_events_remaining: 0`) — der FK-Cascade-Fix funktioniert nachweislich in der echten Produktionsdatenbank, nicht nur lokal.
+- Die gesamte Transaktion zurückgerollt (`ROLLBACK`), damit keine Testdaten in Produktion zurückbleiben.
+- Abschliessend separat verifiziert: `SELECT count(*) FROM reports WHERE token_hash = 'verify_test_token_delete_me';` → **0** — keine Spur der Testdaten in Produktion.
+
+**Ergebnis:** Alle 3 vormals nur lokal verifizierten Fixes sind jetzt live in Produktion angewendet und direkt dort bestätigt. Produktions-Echtzahlen zum Zeitpunkt der Prüfung (nur gelesen, nicht verändert): `reports` 55 Zeilen, `payments` 12, `stripe_webhook_events` 17, `studies` 217 — ein echtes, laufendes System mit echtem Traffic, nicht nur eine leere Testinstanz.
+
+**Zusätzlich geprüft (read-only, über Vercel- und Stripe-MCP-Connectoren, beide von Erwin verbunden):**
+- **Vercel:** `tekmesis.com`/`www.tekmesis.com` sind direkt auf das neueste Deployment von Branch `claude/takemesis-mvp-app-f622xx` aliasiert — Vercel deployt den Arbeits-Branch automatisch in Produktion, nicht erst nach einem Merge in `main`. Erwin hat sich entschieden, das vorerst so zu belassen.
+- **Stripe:** `GET /v1/tax/settings` zeigt `status: "active"` — aber alle 10 zuletzt geprüften echten Checkout-Sessions (`GET /v1/checkout/sessions`) haben `automatic_tax.enabled: false` und `amount_tax: 0`, auch eine Session mit klaren EU-Signalen (EUR-Präsentationswährung, EU-lokale Zahlungsmethoden). Code-Ursache in `src/lib/stripe/checkout.ts` bestätigt: `createCheckoutSession()` übergibt nie `automatic_tax`. **Nicht behoben** — Entscheidung liegt bei Erwin, da ein Fix auch `billing_address_collection` ändern würde.
+- `get_runtime_errors` (24h) zeigte **keinen** Fehler im Zusammenhang mit der fehlenden `claim_auditor_sub_claims`-Spalte — beruhigend, aber angesichts des geringen Beta-Traffics und der auf 1 Stunde begrenzten Log-Aufbewahrung (Vercel Hobby-Plan) kein vollständiger Ausschluss.
+- Beiläufig entdeckt, noch nicht untersucht: wiederkehrende Fehler "Resend confirmation email failed... No such checkout.session: cs_test_..." im `/api/cron/resend-confirmation-emails`-Job, seit September 2026 — Test-Mode-Session-IDs werden offenbar in einem Produktionskontext nachgeschlagen. Nicht launch-kritisch (Hintergrundjob, kein Kaufprozess), aber real und ungeklärt.
+
+---
+
 ## Nachtrag: Security-/Korrektheits-Review der neuesten Teile (Claim Auditor + Admin-Löschfunktion)
 
 **Datum:** 2026-12-17
