@@ -32,15 +32,17 @@ Gleiche Ausgangslage wie Punkt 1, zusätzlich EU-spezifisch:
 
 ## 3. EU-B2C-MWST / grenzüberschreitende Digitalsteuer
 
-**Status: RESOLVED** (Treuhänder, 2026-07-28)
+**Status: RESOLVED** (Treuhänder, 2026-07-28; Aktualisierung 2026-12-18)
 
 Vollständig durch Erwins Treuhänder beantwortet, siehe `docs/TREUHAENDER_FRAGEN.md` (Fragen) und `docs/FINAL_CONCEPT_DECISIONS.md` Entscheidungen #11/#12/#16/#17:
 - Erwin Fries tritt als Privatperson auf (nicht "AXIA4 GROUP").
 - Schweizer MWST: nicht pflichtig (unter CHF 100'000 Umsatz).
 - Kein EU-OSS-Verfahren beim Start — bewusste Treuhänder-Entscheidung.
-- Mitigation: **Stripe Tax muss ab Tag 1 aktiv sein.**
+- ~~Mitigation: Stripe Tax muss ab Tag 1 aktiv sein.~~
 
-**HUMAN STOP CONDITION — bitte bei Gelegenheit bestätigen:** Da reale Live-Zahlungen bereits stattgefunden haben (`docs/OPEN_RISKS.md` #1, Käufe vom 2026-07-30/31), ist unklar, ob **Stripe Tax im Stripe-Dashboard tatsächlich aktiviert wurde** — das ist eine Account-Einstellung, die ich nicht einsehen kann. Bitte kurz im Stripe-Dashboard prüfen (Settings → Tax).
+**Update 2026-12-18:** Bei der technischen Prüfung wurde festgestellt, dass Stripe Tax zwar kontoweit als "active" konfiguriert ist, aber bei keiner der echten Checkout-Sessions tatsächlich Steuer berechnet wurde (`automatic_tax.enabled: false`, 0 CHF Steuer bei allen geprüften Verkäufen inkl. EU-Kundensignalen) — technische Ursache: `createCheckoutSession()` in `src/lib/stripe/checkout.ts` übergibt `automatic_tax` nie. Auf Rückfrage hat Erwin bestätigt, dass dies laut **aktualisierter Treuhänder-Auskunft kein Problem ist — es wird keine Mehrwertsteuer benötigt** (weder Schweiz noch EU-grenzüberschreitend). Damit entfällt die frühere Mitigation-Vorgabe "Stripe Tax ab Tag 1 aktiv"; kein Code-Fix nötig. Diese Zeile hält Erwins mündliche Bestätigung fest, nicht ein von mir eingesehenes aktualisiertes Treuhänder-Dokument — falls ein solches schriftlich existiert, wäre ein Verweis hier (Dateiname/Datum) sinnvoll für die eigene Nachvollziehbarkeit.
+
+~~**HUMAN STOP CONDITION**~~ — **erledigt** (2026-12-18, siehe Update oben).
 
 ## 4. Verbraucher-/Widerrufsrecht (EU)
 
