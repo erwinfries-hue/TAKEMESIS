@@ -122,4 +122,28 @@ describe("meetsRelevanceThreshold", () => {
     });
     expect(meetsRelevanceThreshold(concepts, relevant)).toBe(true);
   });
+
+  it("LAUNCH_V2_QUALITY_AUDIT.md §1.2: a record saying 'cardiovascular' instead of 'heart' now clears a 1-concept bar", () => {
+    const concepts = [["heart"], ["sleep"]];
+    const record = makeRecord({
+      title: "Sleep Duration and Cardiovascular Disease Risk in Adults",
+      abstract: null,
+    });
+    expect(meetsRelevanceThreshold(concepts, record)).toBe(true);
+  });
+
+  it("LAUNCH_V2_QUALITY_AUDIT.md §1.2: a British-spelling record ('behaviour') now matches a query concept spelled the American way ('behavior')", () => {
+    const concepts = [["eating", "behavior"]];
+    const record = makeRecord({
+      title: "Parental Influence on Children's Eating Behaviour",
+      abstract: null,
+    });
+    expect(meetsRelevanceThreshold(concepts, record)).toBe(true);
+  });
+
+  it("still excludes a record that shares no real synonym with the query", () => {
+    const concepts = [["heart"]];
+    const record = makeRecord({ title: "Effects of Sleep Deprivation on Reaction Time", abstract: null });
+    expect(meetsRelevanceThreshold(concepts, record)).toBe(false);
+  });
 });

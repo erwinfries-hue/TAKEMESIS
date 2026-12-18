@@ -1,4 +1,5 @@
 import type { NormalizedRecord } from "@/lib/source-adapters/types";
+import { areSynonyms } from "./term-synonyms";
 
 /**
  * Closed-class function words (articles, prepositions, conjunctions,
@@ -147,10 +148,14 @@ export const MIN_RELEVANCE_SCORE = 0.4;
 
 /**
  * Whether two already-tokenized words should count as the same term.
- * Exact match, plus tolerance for the handful of regular English plural
+ * Exact match, tolerance for the handful of regular English plural
  * suffixes (-s, -es, -y/-ies) — without this, meetsRelevanceThreshold's
  * per-concept AND (below) would wrongly exclude a genuinely relevant record
- * just because it says "gains" where the query says "gain".
+ * just because it says "gains" where the query says "gain" — and, since
+ * LAUNCH_V2_QUALITY_AUDIT.md §1.2, a curated synonym table (term-synonyms.ts)
+ * for the same reason: a record saying "hypertrophy" instead of "growth",
+ * or "colour" instead of "color", is genuinely on-topic evidence that this
+ * exact-match check would otherwise make invisible.
  */
 function wordsMatch(a: string, b: string): boolean {
   if (a === b) {
@@ -162,6 +167,7 @@ function wordsMatch(a: string, b: string): boolean {
   if (b.endsWith("es") && b.slice(0, -2) === a) return true;
   if (a.endsWith("y") && b === `${a.slice(0, -1)}ies`) return true;
   if (b.endsWith("y") && a === `${b.slice(0, -1)}ies`) return true;
+  if (areSynonyms(a, b)) return true;
   return false;
 }
 
