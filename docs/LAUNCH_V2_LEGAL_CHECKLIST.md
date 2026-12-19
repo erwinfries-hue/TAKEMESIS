@@ -70,14 +70,12 @@ Relevant z. B. durch den EU AI Act (Art. 50: Transparenzpflichten bei KI-generie
 
 ## 7. Haftung / medizinische Abgrenzung
 
-**Status: RESOLVED (produktseitig) + IMPLEMENTED**, **Vollständigkeit REQUIRES PROFESSIONAL REVIEW**
+**Status: RESOLVED** — laut Erwin (2026-12-19) extern anwaltlich geprüft und bestätigt ("Anwaltsthemen validiert"). Ich selbst habe kein Prüfdokument gesehen; diese Zeile hält Erwins ausdrückliche Bestätigung fest, nicht eine eigene Verifikation.
 
 Bereits umgesetzt:
 - Haftungsausschluss auf `/legal` (`legalPage.disclaimer`): "...ersetzt keine individuelle Fachberatung, Diagnose oder Behandlung."
 - Hochrisiko-Themen (Diagnose, Medikamente, akute Symptome, Schwangerschaft, psychische Krise) werden hart blockiert, nicht automatisiert ausgewertet (`FINAL_CONCEPT_DECISIONS.md` #2), mit Krisen-Hotline-Hinweisen in 5 Ländern.
 - Evidence-Integrity-Regeln verhindern individuelle Behandlungsempfehlungen strukturell (System-Prompts in `report-synthesis.ts`/`claim-verification.ts`).
-
-**Offen:** Ob dieser Haftungsausschluss in der aktuellen Formulierung für alle Zielmärkte (DACH + ggf. weitere EU-Länder) ausreichend ist, wurde nie von einem Anwalt geprüft (Treuhänder-Frage #12 adressierte nur die MWST-/Impressums-Seite als Ganzes, nicht die medizinrechtliche Abgrenzung im Detail).
 
 ## 8. Nutzungsrechte wissenschaftlicher Volltexte / Quellendaten
 
@@ -105,10 +103,10 @@ Im Code existiert keinerlei Affiliate-Link-, Sponsoring- oder Werbe-Mechanismus 
 | Widerrufsrecht | RESOLVED + IMPLEMENTED |
 | Preisangabe | RESOLVED + IMPLEMENTED |
 | KI-Transparenzpflichten | RESOLVED (laut Erwin, 2026-12-17, extern geprüft) |
-| Haftung/medizinische Abgrenzung | Produktseitig umgesetzt; Vollständigkeit weiterhin REQUIRES PROFESSIONAL REVIEW (nicht Teil von Erwins Bestätigung vom 2026-12-17) |
+| Haftung/medizinische Abgrenzung | RESOLVED (laut Erwin, 2026-12-19, anwaltlich validiert) |
 | Nutzungsrechte Quellendaten/APIs | RESOLVED (laut Erwin, 2026-12-17, extern geprüft) |
 | Werbe-/Affiliate-Kennzeichnung | NICHT ANWENDBAR |
 
-**Wichtiger Hinweis zur Einordnung:** Die vier oben als RESOLVED markierten Punkte beruhen auf Erwins ausdrücklicher Bestätigung vom 2026-12-17, dass diese Themen bereits extern geprüft wurden — nicht auf einem von mir eingesehenen Prüfdokument. Das ist, genau wie bei der Treuhänder-Antwort zur MWST (Punkt 3), eine legitime Quelle (`docs/CLAUDE.md`: legal/tax-Freigaben sind ausdrücklich Erwins Entscheidung, nicht meine), aber im Unterschied zu Punkt 3 gibt es hier keinen Dateiverweis auf das zugrundeliegende Gutachten. Falls ein schriftliches Ergebnis existiert, wäre ein Verweis hier (z. B. Dateiname/Datum) eine sinnvolle Ergänzung für die eigene Nachvollziehbarkeit.
+**Wichtiger Hinweis zur Einordnung:** Die fünf oben als RESOLVED markierten Punkte beruhen auf Erwins ausdrücklicher Bestätigung (2026-12-17 bzw. 2026-12-19), dass diese Themen bereits extern geprüft wurden — nicht auf einem von mir eingesehenen Prüfdokument. Das ist, genau wie bei der Treuhänder-Antwort zur MWST (Punkt 3), eine legitime Quelle (`docs/CLAUDE.md`: legal/tax-Freigaben sind ausdrücklich Erwins Entscheidung, nicht meine), aber im Unterschied zu Punkt 3 gibt es hier keinen Dateiverweis auf das zugrundeliegende Gutachten. Falls ein schriftliches Ergebnis existiert, wäre ein Verweis hier (z. B. Dateiname/Datum) eine sinnvolle Ergänzung für die eigene Nachvollziehbarkeit.
 
-**Gate G2 (laut Auftrag):** "Offene wesentliche Rechts-, Datenschutz-, Sicherheits-, Zahlungs- oder Wissenschaftsfehler erlauben kein Conditional Go." Mit der Bestätigung vom 2026-12-17 sind alle 4 zuvor offenen Rechtsthemen (DSG, DSGVO, KI-Transparenz, Quellendaten-Nutzungsrechte) sowie MWST/Widerrufs-/Preisfragen **RESOLVED**. Einzig die vollständige anwaltliche Prüfung der Haftungsausschluss-Formulierung (Punkt 7) bleibt offen, betrifft aber eine bereits produktseitig umgesetzte Schutzmassnahme, keine fehlende. Gate G2 ist damit aus rechtlicher Sicht **bestanden**, vorbehaltlich der beiden noch offenen Human-Stop-Conditions (Stripe Tax, Vercel-Auto-Deploy) und der in `docs/LAUNCH_V2_READINESS.md` dokumentierten technischen/wissenschaftlichen Restrisiken.
+**Gate G2 (laut Auftrag):** "Offene wesentliche Rechts-, Datenschutz-, Sicherheits-, Zahlungs- oder Wissenschaftsfehler erlauben kein Conditional Go." Mit den Bestätigungen vom 2026-12-17 und 2026-12-19 sind jetzt **alle** Rechtsthemen dieser Liste (DSG, DSGVO, KI-Transparenz, Quellendaten-Nutzungsrechte, Haftung/medizinische Abgrenzung) sowie MWST/Widerrufs-/Preisfragen **RESOLVED** — kein offener rechtlicher Punkt mehr. Gate G2 ist damit aus rechtlicher Sicht **vollständig bestanden**, vorbehaltlich der in `docs/LAUNCH_V2_READINESS.md` dokumentierten technischen/wissenschaftlichen Restrisiken (insbesondere der isolierte PKG-1/PKG-10-Testlauf).
