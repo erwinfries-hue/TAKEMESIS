@@ -24,6 +24,10 @@ const contentPages = [
   { path: "/de/evidence", heading: "Evidence Library" },
   // First real entry, added 2026-12-19 (docs/LAUNCH_V2_READINESS.md).
   { path: "/de/evidence/kreatin-muskelaufbau", heading: "Hilft Kreatin beim Muskelaufbau?" },
+  // 5 more real entries, added 2026-12-19 — one spot-checked here for
+  // heading render + a11y; the others get their own content assertions
+  // below rather than duplicating this loop for all six.
+  { path: "/de/evidence/omega3-herzinfarkt", heading: "Senkt Omega-3 das Risiko für Herzinfarkt?" },
 ];
 
 for (const { path, heading } of contentPages) {
@@ -63,8 +67,19 @@ test("the evidence library lists the real published check with its real verdict 
   page,
 }) => {
   await page.goto("/de/evidence");
-  await expect(page.getByRole("link", { name: /Hilft Kreatin beim Muskelaufbau\?/ })).toBeVisible();
-  await expect(page.getByText("Teilweise unterstützt")).toBeVisible();
+  const kreatinCard = page.getByRole("link", { name: /Hilft Kreatin beim Muskelaufbau\?/ });
+  await expect(kreatinCard).toBeVisible();
+  // Scoped to this one card: "Teilweise unterstützt" is no longer unique
+  // on the index page once more than one entry shares a verdict (5 more
+  // real entries added 2026-12-19).
+  await expect(kreatinCard.getByText("Teilweise unterstützt")).toBeVisible();
+  // A different real entry (added the same day) must show its own,
+  // different verdict — proof the index renders each entry's real data,
+  // not a copy-pasted placeholder.
+  await expect(
+    page.getByRole("link", { name: /Senkt Omega-3 das Risiko für Herzinfarkt\?/ }),
+  ).toBeVisible();
+  await expect(page.getByText("Widersprüchliche Ergebnisse")).toBeVisible();
 
   await page.goto("/de/evidence/kreatin-muskelaufbau");
   await expect(
