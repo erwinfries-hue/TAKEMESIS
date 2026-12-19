@@ -57,6 +57,7 @@ const EMPTY_EXCLUSION_COUNTS: Record<ExclusionReason, number> = {
   protocol_only: 0,
   insufficient_detail: 0,
   not_relevant: 0,
+  animal_production_context: 0,
 };
 
 /**
@@ -139,6 +140,7 @@ export async function runSearchWithAdapters(
   const { records: deduped, duplicatesRemoved } = dedupeRecords(allRecords);
   const { included, excluded } = screenRecords(deduped, sourceQueryConcepts, {
     requireCoOccurrence: serverEnv.RELEVANCE_COOCCURRENCE_ENABLED,
+    excludeAnimalProductionContext: serverEnv.RELEVANCE_ANIMAL_PRODUCTION_FILTER_ENABLED,
   });
 
   const excludedByReason: Record<ExclusionReason, number> = { ...EMPTY_EXCLUSION_COUNTS };

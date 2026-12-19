@@ -94,6 +94,15 @@ export const serverEnvSchema = z.object({
   // benchmark regression across multiple questions (not just the one that
   // motivated it) has been run and reviewed.
   RANKING_CITATION_COUNT_ENABLED: booleanFromString.default(false),
+  // Staged-rollout flag for the animal-production-context screening filter
+  // (research-quality analysis 2026-12-19, relevance.ts's
+  // isUnaskedAnimalProductionRecord) — excludes farmed-species aquaculture/
+  // livestock nutrition studies for human questions that never asked about
+  // that species (e.g. fish-feed "creatine" studies for "Hilft Kreatin beim
+  // Muskelaufbau?"). Changes what counts as evidence (an exclusion, not
+  // just reordering), so it defaults to false like every other evidence-
+  // screening kill-switch here until benchmark re-validation.
+  RELEVANCE_ANIMAL_PRODUCTION_FILTER_ENABLED: booleanFromString.default(false),
   // Cheapest current Claude model by Erwin's explicit choice (2026-07-26) —
   // per-report AI cost matters far more than model capability at this
   // extraction/synthesis task and beta scale (15 users). See

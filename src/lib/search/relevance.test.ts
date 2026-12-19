@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { computeRelevanceScore, meetsRelevanceThreshold } from "./relevance";
+import {
+  computeRelevanceScore,
+  isUnaskedAnimalProductionRecord,
+  meetsRelevanceThreshold,
+} from "./relevance";
 import { makeRecord } from "./test-fixtures";
 
 describe("computeRelevanceScore", () => {
@@ -272,5 +276,68 @@ describe("meetsRelevanceThreshold", () => {
     // the same way on both sides.
     const concepts = [["krafttraining"], ["jugendlichen"], ["senior"]];
     expect(meetsRelevanceThreshold(concepts, record)).toBe(false);
+  });
+});
+
+describe("isUnaskedAnimalProductionRecord", () => {
+  const creatineMuscleGrowthConcepts = [["kreatin"], ["muskelaufbau"]];
+
+  it("the real production case this fixes (2026-12-19): a farmed-fish creatine/feed study for a human creatine question", () => {
+    const record = makeRecord({
+      title:
+        "Dietary creatine differentially regulates growth, hepatic lipid metabolism and muscle characteristics in largemouth bass (Micropterus salmoides) under seasonal chronic temperature stress",
+    });
+    expect(isUnaskedAnimalProductionRecord(creatineMuscleGrowthConcepts, record)).toBe(true);
+  });
+
+  it("flags other curated farmed species the same way (carp, croaker, seabream)", () => {
+    const carp = makeRecord({
+      title: "Effects of dietary creatine on the muscle growth ... in juvenile grass carp",
+    });
+    const croaker = makeRecord({
+      title: "Effects of creatine on growth performance, muscle quality ... of juvenile large yellow croaker",
+    });
+    const seabream = makeRecord({
+      title: "Effects of dietary creatine supplementation in gilthead seabream muscle growth",
+    });
+    const crayfish = makeRecord({
+      title: "Dietary creatine promoted growth performance, muscle growth ... in red swamp crayfish",
+    });
+    expect(isUnaskedAnimalProductionRecord(creatineMuscleGrowthConcepts, carp)).toBe(true);
+    expect(isUnaskedAnimalProductionRecord(creatineMuscleGrowthConcepts, croaker)).toBe(true);
+    expect(isUnaskedAnimalProductionRecord(creatineMuscleGrowthConcepts, seabream)).toBe(true);
+    expect(isUnaskedAnimalProductionRecord(creatineMuscleGrowthConcepts, crayfish)).toBe(true);
+  });
+
+  it("never flags lab-model-organism studies (rat, mice, pig) — a deliberately narrow first version, also found live 2026-12-19: these are legitimate animal evidence (flagged elsewhere as such), not farmed-food-production false positives", () => {
+    const rat = makeRecord({ title: "Growth hormone effects on creatine uptake by muscle in the hypophysectomized rat" });
+    const mice = makeRecord({ title: "A study on the effect of feeding creatine on growth and its distribution in the liver and muscle of normal mice" });
+    const pig = makeRecord({ title: "Some aspects of the role of muscle creatine in growth of the young pig" });
+    expect(isUnaskedAnimalProductionRecord(creatineMuscleGrowthConcepts, rat)).toBe(false);
+    expect(isUnaskedAnimalProductionRecord(creatineMuscleGrowthConcepts, mice)).toBe(false);
+    expect(isUnaskedAnimalProductionRecord(creatineMuscleGrowthConcepts, pig)).toBe(false);
+  });
+
+  it("never flags a genuine human study with no species term in the title", () => {
+    const record = makeRecord({
+      title: "Creatine Supplementation for Muscle Growth: A Scoping Review of Randomized Clinical Trials",
+    });
+    expect(isUnaskedAnimalProductionRecord(creatineMuscleGrowthConcepts, record)).toBe(false);
+  });
+
+  it("never flags a record whose species term only appears in the abstract, not the title", () => {
+    const record = makeRecord({
+      title: "Creatine supplementation and muscle growth: a review",
+      abstract: "Unlike in bass or carp, the mechanism in humans differs substantially.",
+    });
+    expect(isUnaskedAnimalProductionRecord(creatineMuscleGrowthConcepts, record)).toBe(false);
+  });
+
+  it("never excludes anything if the question itself asked about that species", () => {
+    const record = makeRecord({
+      title: "Dietary creatine and muscle growth in juvenile grass carp",
+    });
+    const concepts = [["kreatin"], ["muskelaufbau"], ["carp"]];
+    expect(isUnaskedAnimalProductionRecord(concepts, record)).toBe(false);
   });
 });

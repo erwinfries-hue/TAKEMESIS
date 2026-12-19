@@ -143,7 +143,14 @@ export function categorizeNotEligibleReason(
   if (searchResult.candidateCount < TOO_FEW_HITS_THRESHOLD) {
     return "too_few_hits";
   }
-  const notRelevantShare = searchResult.excludedByReason.not_relevant / searchResult.candidateCount;
+  // animal_production_context is a distinct, more specific reason than
+  // not_relevant (relevance.ts's isUnaskedAnimalProductionRecord), but
+  // reads the same way to a visitor — "we found things, they weren't on
+  // topic" — so it counts toward the same share here.
+  const notRelevantShare =
+    (searchResult.excludedByReason.not_relevant +
+      searchResult.excludedByReason.animal_production_context) /
+    searchResult.candidateCount;
   if (notRelevantShare >= OFF_TOPIC_DOMINANT_FRACTION) {
     return "mostly_off_topic";
   }

@@ -20,7 +20,7 @@ function fakeSearchResult(records: NormalizedRecord[]): SearchRunResult {
     candidateCount: records.length,
     duplicatesRemoved: 0,
     includedCount: records.length,
-    excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0 },
+    excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0, animal_production_context: 0 },
     filtersApplied: NO_FILTERS,
     excludedByFilterCount: 0,
     perSource: [],
@@ -159,7 +159,7 @@ describe("categorizeNotEligibleReason (LAUNCH_V2_QUALITY_AUDIT.md §1.5)", () =>
     expect(
       categorizeNotEligibleReason({
         candidateCount: 2,
-        excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0 },
+        excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0, animal_production_context: 0 },
       }),
     ).toBe("too_few_hits");
   });
@@ -168,7 +168,7 @@ describe("categorizeNotEligibleReason (LAUNCH_V2_QUALITY_AUDIT.md §1.5)", () =>
     expect(
       categorizeNotEligibleReason({
         candidateCount: 20,
-        excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 1, not_relevant: 15 },
+        excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 1, not_relevant: 15, animal_production_context: 0 },
       }),
     ).toBe("mostly_off_topic");
   });
@@ -177,7 +177,7 @@ describe("categorizeNotEligibleReason (LAUNCH_V2_QUALITY_AUDIT.md §1.5)", () =>
     expect(
       categorizeNotEligibleReason({
         candidateCount: 20,
-        excludedByReason: { retracted: 2, protocol_only: 3, insufficient_detail: 10, not_relevant: 2 },
+        excludedByReason: { retracted: 2, protocol_only: 3, insufficient_detail: 10, not_relevant: 2, animal_production_context: 0 },
       }),
     ).toBe("insufficient_depth");
   });
@@ -186,7 +186,7 @@ describe("categorizeNotEligibleReason (LAUNCH_V2_QUALITY_AUDIT.md §1.5)", () =>
     expect(
       categorizeNotEligibleReason({
         candidateCount: 3,
-        excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 3 },
+        excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 3, animal_production_context: 0 },
       }),
     ).toBe("too_few_hits");
   });

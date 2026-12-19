@@ -25,7 +25,7 @@ function fakeSearchResult(records: NormalizedRecord[]): SearchRunResult {
     candidateCount: records.length,
     duplicatesRemoved: 0,
     includedCount: records.length,
-    excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0 },
+    excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0, animal_production_context: 0 },
     filtersApplied: NO_FILTERS,
     excludedByFilterCount: 0,
     perSource: [{ source: "openalex", ok: true, recordCount: records.length }],

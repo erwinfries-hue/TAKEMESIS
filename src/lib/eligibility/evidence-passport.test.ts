@@ -22,7 +22,7 @@ function fakeSearchResult(
     candidateCount: records.length + 2,
     duplicatesRemoved: 2,
     includedCount: records.length,
-    excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0 },
+    excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0, animal_production_context: 0 },
     filtersApplied: NO_FILTERS,
     excludedByFilterCount: 0,
     perSource,

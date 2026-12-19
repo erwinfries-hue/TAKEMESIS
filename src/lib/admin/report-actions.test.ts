@@ -32,7 +32,7 @@ async function setUp(): Promise<AdminActionDeps & { reportId: string }> {
       candidateCount: 10,
       duplicatesRemoved: 1,
       includedCount: 5,
-      excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0 },
+      excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0, animal_production_context: 0 },
       perSource: [],
     },
     previewPayload: {

@@ -161,4 +161,35 @@ describe("screenRecords", () => {
       screenRecords([record], concepts, { requireCoOccurrence: true }).included,
     ).toHaveLength(0);
   });
+
+  it("threads excludeAnimalProductionContext through — off by default, no change to existing behavior (research-quality analysis, 2026-12-19)", () => {
+    const fishStudy = wrap(
+      makeRecord({
+        title:
+          "Dietary creatine differentially regulates growth ... muscle characteristics in largemouth bass",
+      }),
+    );
+    const concepts = [["creatine"], ["muscle", "growth"]];
+
+    // Off by default: the record still genuinely matches both concepts, so
+    // it's included as before.
+    expect(screenRecords([fishStudy], concepts).included).toHaveLength(1);
+
+    // On: excluded with the new, distinct reason.
+    const result = screenRecords([fishStudy], concepts, { excludeAnimalProductionContext: true });
+    expect(result.included).toHaveLength(0);
+    expect(result.excluded[0].reason).toBe("animal_production_context");
+  });
+
+  it("excludeAnimalProductionContext never excludes a genuine human study with no species term", () => {
+    const humanStudy = wrap(
+      makeRecord({
+        title: "Creatine Supplementation for Muscle Growth: A Scoping Review of Randomized Clinical Trials",
+      }),
+    );
+    const result = screenRecords([humanStudy], [["creatine"], ["muscle", "growth"]], {
+      excludeAnimalProductionContext: true,
+    });
+    expect(result.included).toHaveLength(1);
+  });
 });

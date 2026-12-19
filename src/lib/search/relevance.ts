@@ -260,6 +260,20 @@ export interface MeetsRelevanceThresholdOptions {
    * near each other in this text" from "they are").
    */
   requireCoOccurrence?: boolean;
+
+  /**
+   * Off by default (RELEVANCE_ANIMAL_PRODUCTION_FILTER_ENABLED,
+   * run-search.ts) — same staged-rollout rationale as requireCoOccurrence
+   * above: this changes what counts as evidence (screening), so it needs
+   * its own flag and benchmark re-validation before being trusted broadly,
+   * even though isUnaskedAnimalProductionRecord itself is a narrow, title-
+   * only check. Read and applied by screening.ts, not by
+   * meetsRelevanceThreshold itself (this is a different, independent
+   * exclusion reason, not a relevance-fraction change) — kept on this same
+   * options object purely so run-search.ts only has one options bag to
+   * thread through.
+   */
+  excludeAnimalProductionContext?: boolean;
 }
 
 /** How many tokens apart two concepts' matches may be and still count as "the same context" — not sentence-aware (this codebase's tokenize() doesn't track sentence boundaries, and real abstracts are inconsistently punctuated), just a window over the raw token sequence. 15 is a first, easily-tunable value: wide enough to span a typical clause, narrow enough to separate two genuinely unrelated mentions in a multi-paragraph abstract. */
@@ -392,6 +406,70 @@ function wordsMatch(a: string, b: string): boolean {
   if (b.endsWith("y") && a === `${b.slice(0, -1)}ies`) return true;
   if (areSynonyms(a, b)) return true;
   return false;
+}
+
+/**
+ * Common names of farmed/production species used in aquaculture and
+ * livestock nutrition research — a field that routinely studies "dietary
+ * creatine", "growth performance", and "muscle" quality in animals raised
+ * for food, using language that overlaps literally with human sports-
+ * nutrition questions. Real production case, 2026-12-19: a live search for
+ * "Hilft Kreatin beim Muskelaufbau?" (a human question, no species
+ * mentioned) returned several farmed-fish feed-formulation studies
+ * ("Dietary creatine ... in largemouth bass", "... large yellow croaker",
+ * "... grass carp", "... gilthead seabream") ranked above genuinely
+ * relevant human studies — not because of a tokenization bug or a
+ * different-research-field ambiguity (the kind `requireCoOccurrence`
+ * above and ranking.ts's title-weighting target), but because these
+ * records' literal, real subject is farmed-animal nutrition: "creatine"
+ * and "muscle growth" co-occur in the title because the paper is
+ * genuinely about exactly that, just for a fish, not a person. A curated
+ * list, deliberately not exhaustive — extend it if a new species shows the
+ * same pattern, rather than trying to enumerate every farmed species
+ * up front.
+ */
+const ANIMAL_PRODUCTION_SPECIES_TERMS = new Set([
+  // Farmed fish & aquaculture
+  "bass", "carp", "croaker", "seabream", "tilapia", "salmon", "trout",
+  "catfish", "grouper", "pangasius", "sturgeon", "shrimp", "shrimps",
+  "prawn", "prawns", "crayfish", "mullet", "turbot", "flounder", "halibut",
+  "yellowtail", "tuna",
+  // Livestock & poultry — deliberately excludes "pig"/"pigs" (also found
+  // live, 2026-12-19, "Growth of the Young Pig") and generically-named
+  // livestock words that double as common lab-model-organism terms
+  // (rats/mice included elsewhere in the same live result set, correctly
+  // NOT excluded by this filter — see isUnaskedAnimalProductionRecord's
+  // doc comment: an animal study is allowed, just never presented as
+  // direct human evidence, which is a different, already-existing rule
+  // this filter doesn't touch): too high a false-positive risk for a
+  // first, narrow version of this filter.
+  "broiler", "broilers", "poultry", "piglet", "piglets", "swine", "sow",
+  "sows", "cattle", "calf", "calves", "heifer", "heifers", "lamb", "lambs",
+]);
+
+/**
+ * True when `record`'s title mentions a farmed-production species (see
+ * ANIMAL_PRODUCTION_SPECIES_TERMS) that the original question itself never
+ * asked about — i.e. the match is real, but the record's actual subject is
+ * animal-husbandry/aquaculture nutrition, not the human question asked.
+ * Checks the title only (not the abstract): every real case found live had
+ * the species name in the title itself, and restricting to the title keeps
+ * this narrow — a human study that merely discusses a farmed-animal model
+ * in its abstract (e.g. a translational comparison) is not excluded by
+ * this. If the question's own concepts already mention one of these
+ * species, this never excludes anything (the question is genuinely about
+ * that species, so a matching record is on-topic).
+ */
+export function isUnaskedAnimalProductionRecord(
+  concepts: string[][],
+  record: NormalizedRecord,
+): boolean {
+  const questionTerms = concepts.flat();
+  if (questionTerms.some((term) => ANIMAL_PRODUCTION_SPECIES_TERMS.has(term.toLowerCase()))) {
+    return false;
+  }
+  const titleTerms = tokenize(record.title ?? "");
+  return titleTerms.some((term) => ANIMAL_PRODUCTION_SPECIES_TERMS.has(term));
 }
 
 /**

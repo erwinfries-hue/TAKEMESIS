@@ -2,6 +2,7 @@ import type { DedupedRecord } from "./dedupe";
 import {
   meetsRelevanceThreshold,
   MIN_RELEVANCE_SCORE,
+  isUnaskedAnimalProductionRecord,
   type MeetsRelevanceThresholdOptions,
 } from "./relevance";
 
@@ -15,15 +16,20 @@ export { MIN_RELEVANCE_SCORE };
  * (AI-based, not yet built; see OPEN_RISKS.md) and are deliberately not
  * faked here. "not_relevant" (below) is the one exception: it's a real,
  * mechanically computable signal (term overlap with the question), not a
- * fabricated judgment — see MIN_RELEVANCE_SCORE. "duplicate" is tracked
- * separately by the dedupe step's `duplicatesRemoved` count, not as a
- * per-record exclusion reason here.
+ * fabricated judgment — see MIN_RELEVANCE_SCORE. "animal_production_context"
+ * is the same kind of honest, mechanical signal (see
+ * relevance.ts's isUnaskedAnimalProductionRecord), tracked separately from
+ * "not_relevant" because the record genuinely matches the question's terms
+ * — it's excluded for a different, more specific reason (wrong species,
+ * not wrong topic). "duplicate" is tracked separately by the dedupe step's
+ * `duplicatesRemoved` count, not as a per-record exclusion reason here.
  */
 export type ExclusionReason =
   | "retracted"
   | "protocol_only"
   | "insufficient_detail"
-  | "not_relevant";
+  | "not_relevant"
+  | "animal_production_context";
 
 export interface ScreeningDecision {
   record: DedupedRecord;
@@ -59,6 +65,13 @@ export function screenRecords(
     }
     if (!record.title || record.title.trim().length === 0) {
       excluded.push({ record: deduped, reason: "insufficient_detail" });
+      continue;
+    }
+    if (
+      relevanceOptions.excludeAnimalProductionContext &&
+      isUnaskedAnimalProductionRecord(queryConcepts, record)
+    ) {
+      excluded.push({ record: deduped, reason: "animal_production_context" });
       continue;
     }
     if (!meetsRelevanceThreshold(queryConcepts, record, relevanceOptions)) {

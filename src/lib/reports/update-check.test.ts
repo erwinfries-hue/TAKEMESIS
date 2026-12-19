@@ -14,7 +14,7 @@ const FAKE_SEARCH_STATS = {
   candidateCount: 1,
   duplicatesRemoved: 0,
   includedCount: 1,
-  excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0 },
+  excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0, animal_production_context: 0 },
   perSource: [],
 };
 
@@ -238,7 +238,7 @@ function makeSearchResult(newRecords: ReturnType<typeof makeRecord>[]): SearchRu
     candidateCount: newRecords.length,
     duplicatesRemoved: 0,
     includedCount: newRecords.length,
-    excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0 },
+    excludedByReason: { retracted: 0, protocol_only: 0, insufficient_detail: 0, not_relevant: 0, animal_production_context: 0 },
     filtersApplied: { maxAgeYears: null, studyTypes: null, studyRegions: null },
     excludedByFilterCount: 0,
     perSource: [{ source: "openalex", ok: true, recordCount: newRecords.length }],
