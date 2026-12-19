@@ -55,12 +55,31 @@ export interface RankingWeights {
   completenessBonus: number;
   recency: number;
   correctionPenalty: number;
+  providerRank: number;
+}
+
+/**
+ * Reciprocal rank (1/(rank+1)) of the record's position in its own source's
+ * result order — see NormalizedRecord.providerRank's doc comment for why
+ * position, not a source-specific raw score. 1.0 at rank 0, ~0.5 at rank 1,
+ * fading to ~0.067 at rank 14 (the detailed-results cap) — a secondary
+ * tie-breaking signal, not a replacement for this app's own relevance
+ * check: 0 (no contribution) when a record was never ranked by any source
+ * (e.g. a merged duplicate where only the non-ranking leg of the merge
+ * somehow lacked one — in practice every adapter result always gets one).
+ */
+export function computeProviderRankScore(providerRank: number | undefined): number {
+  if (providerRank === undefined) {
+    return 0;
+  }
+  return 1 / (providerRank + 1);
 }
 
 /**
  * Relevance and study design dominate the score (max ~10 and 5); data
- * completeness and recency are minor tie-breakers (max ~1 each) — the
- * weight spread itself is what keeps this from ranking "solely by recency".
+ * completeness, recency, and provider-rank are minor tie-breakers (max ~1
+ * each) — the weight spread itself is what keeps this from ranking "solely
+ * by recency" (or now, solely by provider rank).
  */
 export const DEFAULT_WEIGHTS: RankingWeights = {
   relevance: 10,
@@ -68,6 +87,7 @@ export const DEFAULT_WEIGHTS: RankingWeights = {
   completenessBonus: 1,
   recency: 1,
   correctionPenalty: 0.5,
+  providerRank: 1,
 };
 
 export function scoreRecord(
@@ -88,8 +108,9 @@ export function scoreRecord(
         : 0;
   const recency = computeRecencyScore(record.year, options.referenceYear) * weights.recency;
   const correctionPenalty = record.retractionStatus === "corrected" ? weights.correctionPenalty : 0;
+  const providerRank = computeProviderRankScore(record.providerRank) * weights.providerRank;
 
-  return relevance + typeWeight + completenessBonus + recency - correctionPenalty;
+  return relevance + typeWeight + completenessBonus + recency - correctionPenalty + providerRank;
 }
 
 /** Ranks records highest-score-first. Does not truncate — callers apply the detailed-results cap (decision #8: 15) separately, since the full ranked list still belongs in the source appendix. */

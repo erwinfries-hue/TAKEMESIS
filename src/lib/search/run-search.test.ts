@@ -48,6 +48,22 @@ describe("runSearchWithAdapters", () => {
     );
   });
 
+  it("attaches providerRank from each source's own result order (research-quality analysis 2026-12-19) — the first result an adapter returns is rank 0, the second is rank 1, regardless of which source it came from", async () => {
+    const a = fakeAdapter("openalex", {
+      records: [
+        makeRecord({ source: "openalex", title: "Spaced Repetition First Result" }),
+        makeRecord({ source: "openalex", title: "Spaced Repetition Second Result" }),
+      ],
+    });
+
+    const result = await runSearchWithAdapters("spaced repetition", "lernen-bildung", [a], "en");
+    const byTitle = Object.fromEntries(
+      result.rankedIncluded.map((r) => [r.deduped.record.title, r.deduped.record.providerRank]),
+    );
+    expect(byTitle["Spaced Repetition First Result"]).toBe(0);
+    expect(byTitle["Spaced Repetition Second Result"]).toBe(1);
+  });
+
   it("isolates a failing source instead of failing the whole search", async () => {
     const working = fakeAdapter("openalex", {
       records: [makeRecord({ source: "openalex" })],

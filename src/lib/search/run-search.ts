@@ -106,11 +106,16 @@ export async function runSearchWithAdapters(
   await Promise.all(
     adapters.map(async (adapter) => {
       try {
-        const records = (
-          await adapter.search({ query: sourceQuery, limit: DETAILED_RESULTS_CAP })
-        ).filter(
-          (record) => normalizedExcludeDoi === null || normalizeDoi(record.doi) !== normalizedExcludeDoi,
-        );
+        const rawRecords = await adapter.search({ query: sourceQuery, limit: DETAILED_RESULTS_CAP });
+        // providerRank: this source's own result order is its own relevance
+        // ranking (see NormalizedRecord.providerRank's doc comment) —
+        // captured here, once, right where each adapter's results come
+        // back, before dedupe/screening/ranking ever touch them.
+        const records = rawRecords
+          .map((record, index) => ({ ...record, providerRank: index }))
+          .filter(
+            (record) => normalizedExcludeDoi === null || normalizeDoi(record.doi) !== normalizedExcludeDoi,
+          );
         allRecords.push(...records);
         perSource.push({ source: adapter.capabilities.id, ok: true, recordCount: records.length });
       } catch (error) {

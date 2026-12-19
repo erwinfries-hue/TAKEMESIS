@@ -83,6 +83,25 @@ export interface NormalizedRecord {
    * absent is treated identically to an empty array (region "not_reported").
    */
   meshHeadings?: string[];
+  /**
+   * This record's 0-based position within its own source's search results,
+   * before dedupe/screening/ranking ever runs — a scale-independent proxy
+   * for "how relevant did the source itself think this was". OpenAlex and
+   * Crossref both compute and return their own numeric relevance score
+   * (OpenAlex: `relevance_score`; Crossref: `score`) and already sort by it
+   * — but those raw scores aren't comparable across sources or even across
+   * queries within one source (BM25-style magnitudes depend on corpus size
+   * and query length, never normalized to a fixed range), so reading them
+   * directly would mean combining numbers on different, unknown scales.
+   * Position in each source's own result order carries the same ranking
+   * information without that problem, and — unlike reading a source-
+   * specific score field — needs no adapter-by-adapter changes: it works
+   * uniformly for all 5 adapters, including the 3 that expose no explicit
+   * score field at all. Set once, in run-search.ts, right where each
+   * adapter's results come back; ranking.ts turns it into a (reciprocal-
+   * rank) scoring signal. Research-quality analysis, 2026-12-19.
+   */
+  providerRank?: number;
 }
 
 export interface SourceSearchParams {

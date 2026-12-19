@@ -54,6 +54,25 @@ describe("dedupeRecords", () => {
     expect(merged.dataCompleteness).toBe("abstract");
   });
 
+  it("keeps the best (lowest) providerRank across sources that both returned the same work (research-quality analysis 2026-12-19) — being ranked highly by any one source is a positive signal", () => {
+    const rankedLow = makeRecord({ doi: "10.1/x", providerRank: 9 });
+    const rankedHigh = makeRecord({ doi: "10.1/x", providerRank: 2 });
+
+    const result = dedupeRecords([rankedLow, rankedHigh]);
+    expect(result.records[0].record.providerRank).toBe(2);
+  });
+
+  it("falls back to whichever side actually has a providerRank, and to undefined if neither does", () => {
+    const withRank = makeRecord({ doi: "10.1/y", providerRank: 5 });
+    const withoutRank = makeRecord({ doi: "10.1/y", providerRank: undefined });
+    expect(dedupeRecords([withoutRank, withRank]).records[0].record.providerRank).toBe(5);
+    expect(dedupeRecords([withRank, withoutRank]).records[0].record.providerRank).toBe(5);
+
+    const neitherA = makeRecord({ doi: "10.1/z" });
+    const neitherB = makeRecord({ doi: "10.1/z" });
+    expect(dedupeRecords([neitherA, neitherB]).records[0].record.providerRank).toBeUndefined();
+  });
+
   it("fills in meshHeadings from the duplicate when the primary record has none (decision #6 study-region filter)", () => {
     const withoutMesh = makeRecord({ doi: "10.1/z", source: "openalex" });
     const withMesh = makeRecord({ doi: "10.1/z", source: "europe_pmc", meshHeadings: ["Germany"] });

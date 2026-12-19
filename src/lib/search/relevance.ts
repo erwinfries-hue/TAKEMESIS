@@ -119,28 +119,53 @@ function tokenize(text: string): string[] {
 }
 
 /**
- * Fraction of the query's meaningful terms that appear in the record's
- * title+abstract, 0..1. Deliberately simple term overlap, not semantic
- * similarity — consistent with the rest of Phase 3-5 being rule-based until
- * AI query interpretation exists. Used for ranking (ranking.ts); see
- * `meetsRelevanceThreshold` below for the screening include/exclude decision,
- * which needs an extra rule this raw fraction can't express on its own.
+ * A title match counts for this much more than an abstract-only match in
+ * `computeRelevanceScore` (ranking only — see that function's doc comment).
+ * Research-quality analysis, 2026-12-19: a title is curated, dense text an
+ * author chose to state the paper's actual subject; an abstract is long
+ * enough that unrelated papers accumulate incidental overlap just by
+ * writing at length (confirmed live: generic HR/organizational-psychology
+ * papers with full abstracts kept outranking genuinely on-topic
+ * cognitive-psychology papers for a "Multitasking und Arbeitsleistung"
+ * query, purely because the off-topic papers' abstracts happened to
+ * restate more of the query's literal words). 2 is a first, moderate,
+ * easily-tunable step — not tuned to force a particular example's outcome.
+ */
+const TITLE_MATCH_WEIGHT = 2;
+const ABSTRACT_MATCH_WEIGHT = 1;
+
+/**
+ * Query-term overlap with the record's title and abstract, weighted so a
+ * title match counts for TITLE_MATCH_WEIGHT and an abstract-only match for
+ * ABSTRACT_MATCH_WEIGHT (each query term counts at most once, under
+ * whichever location it was found in, title taking priority) — normalized
+ * so the result still ranges 0..1, with 1.0 reachable only when every term
+ * is found in the title (matching this function's pre-2026-12-19 range,
+ * where any match anywhere counted the same). Deliberately simple term
+ * overlap, not semantic similarity — consistent with the rest of Phase 3-5
+ * being rule-based until AI query interpretation exists. Used for ranking
+ * only (ranking.ts) — never changes what counts as evidence at all; see
+ * `meetsRelevanceThreshold` below for the screening include/exclude
+ * decision, which needs an extra rule this raw fraction can't express on
+ * its own and is intentionally untouched by this weighting.
  */
 export function computeRelevanceScore(query: string, record: NormalizedRecord): number {
   const queryTerms = new Set(tokenize(query));
   if (queryTerms.size === 0) {
     return 0;
   }
-  const recordText = [record.title, record.abstract].filter(Boolean).join(" ");
-  const recordTerms = new Set(tokenize(recordText));
+  const titleTerms = new Set(tokenize(record.title ?? ""));
+  const abstractTerms = new Set(tokenize(record.abstract ?? ""));
 
-  let matches = 0;
+  let weightedMatches = 0;
   for (const term of queryTerms) {
-    if (recordTerms.has(term)) {
-      matches += 1;
+    if (titleTerms.has(term)) {
+      weightedMatches += TITLE_MATCH_WEIGHT;
+    } else if (abstractTerms.has(term)) {
+      weightedMatches += ABSTRACT_MATCH_WEIGHT;
     }
   }
-  return matches / queryTerms.size;
+  return weightedMatches / (queryTerms.size * TITLE_MATCH_WEIGHT);
 }
 
 /** Below this term-overlap fraction (for questions with 3+ meaningful terms), a record is considered off-topic — see `meetsRelevanceThreshold`. */

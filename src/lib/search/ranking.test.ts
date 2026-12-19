@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { computeRecencyScore, publicationTypeWeight, rankRecords, scoreRecord } from "./ranking";
+import {
+  computeProviderRankScore,
+  computeRecencyScore,
+  publicationTypeWeight,
+  rankRecords,
+  scoreRecord,
+} from "./ranking";
 import { makeRecord } from "./test-fixtures";
 
 function wrap(record: ReturnType<typeof makeRecord>) {
@@ -28,7 +34,49 @@ describe("computeRecencyScore", () => {
   });
 });
 
+describe("computeProviderRankScore", () => {
+  it("scores 1 at rank 0, fading as rank increases", () => {
+    expect(computeProviderRankScore(0)).toBe(1);
+    expect(computeProviderRankScore(1)).toBeCloseTo(0.5);
+    expect(computeProviderRankScore(14)).toBeCloseTo(1 / 15);
+  });
+
+  it("scores 0 when no source ever ranked the record", () => {
+    expect(computeProviderRankScore(undefined)).toBe(0);
+  });
+});
+
 describe("scoreRecord / rankRecords", () => {
+  it("research-quality analysis 2026-12-19: breaks a tie in favor of the record a source itself ranked higher, without overriding relevance/study design", () => {
+    const rankedFirstBySource = wrap(
+      makeRecord({ title: "Same Title", publicationType: "rct", providerRank: 0 }),
+    );
+    const rankedLastBySource = wrap(
+      makeRecord({ title: "Same Title", publicationType: "rct", providerRank: 14 }),
+    );
+
+    const ranked = rankRecords([rankedLastBySource, rankedFirstBySource], "same title");
+    expect(ranked[0].deduped).toBe(rankedFirstBySource);
+
+    // Still just a minor tie-breaker (weight 1) — a genuinely more relevant
+    // or better-designed record always wins regardless of provider rank.
+    const lowRankButRelevantMeta = wrap(
+      makeRecord({
+        title: "Spaced Repetition Meta-Analysis",
+        publicationType: "meta_analysis",
+        providerRank: 14,
+      }),
+    );
+    const topRankButIrrelevant = wrap(
+      makeRecord({ title: "Completely Unrelated", publicationType: "case_report", providerRank: 0 }),
+    );
+    const rankedByRelevance = rankRecords(
+      [topRankButIrrelevant, lowRankButRelevantMeta],
+      "spaced repetition",
+    );
+    expect(rankedByRelevance[0].deduped).toBe(lowRankButRelevantMeta);
+  });
+
   it("ranks a highly relevant meta-analysis above an irrelevant one", () => {
     const relevant = wrap(
       makeRecord({

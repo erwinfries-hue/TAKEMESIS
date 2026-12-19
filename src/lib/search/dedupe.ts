@@ -46,6 +46,13 @@ const DATA_COMPLETENESS_RANK: Record<NormalizedRecord["dataCompleteness"], numbe
 
 const RETRACTION_PRIORITY: RetractionStatus[] = ["retracted", "corrected", "none", "unknown"];
 
+/** A record ranked highly by ANY of the sources that returned it is a positive signal — keep the best (lowest) rank, not an arbitrary pick. */
+function mergeProviderRank(a: number | undefined, b: number | undefined): number | undefined {
+  if (a === undefined) return b;
+  if (b === undefined) return a;
+  return Math.min(a, b);
+}
+
 /**
  * When two sources disagree on retraction status, the more concerning
  * status always wins — a "none"/"unknown" from one source must never hide
@@ -75,6 +82,7 @@ function mergeRecords(a: NormalizedRecord, b: NormalizedRecord): NormalizedRecor
         ? a.dataCompleteness
         : b.dataCompleteness,
     meshHeadings: a.meshHeadings && a.meshHeadings.length > 0 ? a.meshHeadings : b.meshHeadings,
+    providerRank: mergeProviderRank(a.providerRank, b.providerRank),
   };
 }
 

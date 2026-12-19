@@ -19,12 +19,22 @@ describe("computeRelevanceScore", () => {
     expect(computeRelevanceScore("spaced repetition", record)).toBe(0);
   });
 
-  it("also searches the abstract, not just the title", () => {
+  it("also searches the abstract, not just the title, but weights an abstract-only match at half a title match (research-quality analysis, 2026-12-19: a title match is a much stronger relevance signal than an abstract-only one — see TITLE_MATCH_WEIGHT's doc comment)", () => {
     const record = makeRecord({
       title: "A Generic Study",
       abstract: "This paper investigates spaced repetition effects.",
     });
-    expect(computeRelevanceScore("spaced repetition", record)).toBe(1);
+    expect(computeRelevanceScore("spaced repetition", record)).toBe(0.5);
+  });
+
+  it("weights a title match at full strength and an abstract-only match at half, for the same record", () => {
+    const record = makeRecord({
+      title: "Spaced Repetition Improves Retention",
+      abstract: "This paper also discusses active recall as a related technique.",
+    });
+    // "spaced"/"repetition"/"retention" all in the title (full weight);
+    // "recall" only in the abstract (half weight) -> (3*2 + 1*1) / (4*2) = 0.875.
+    expect(computeRelevanceScore("spaced repetition retention recall", record)).toBeCloseTo(0.875);
   });
 
   it("returns 0 for an empty query rather than dividing by zero", () => {
