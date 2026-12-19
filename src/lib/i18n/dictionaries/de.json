@@ -240,7 +240,7 @@
       },
       {
         "title": "Studien suchen & prüfen",
-        "body": "Treffer werden dedupliziert, nach Relevanz und Studiendesign eingeordnet und auf Eignung geprüft."
+        "body": "Treffer werden dedupliziert, nach Relevanz und Studiendesign eingeordnet und auf Eignung geprüft. Die Sortierung basiert auf Stichwort-Übereinstimmung, nicht auf inhaltlichem Verständnis: Bei mehrdeutigen Begriffen können fachfremde Treffer weit oben erscheinen. Das ist keine inhaltliche Bewertung der Relevanz."
       },
       {
         "title": "Eignung bewerten",

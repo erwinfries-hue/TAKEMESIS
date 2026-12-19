@@ -237,7 +237,7 @@
       },
       {
         "title": "Search & screen studies",
-        "body": "Results are deduplicated, ranked by relevance and study design, and checked for eligibility."
+        "body": "Results are deduplicated, ranked by relevance and study design, and checked for eligibility. Ranking is based on keyword matching, not on understanding the content: for ambiguous terms, results from an unrelated field can appear near the top. This is not a content judgment of relevance."
       },
       {
         "title": "Assess eligibility",

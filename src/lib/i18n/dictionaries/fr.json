@@ -240,7 +240,7 @@
       },
       {
         "title": "Rechercher & vérifier les études",
-        "body": "Les résultats sont dédupliqués, classés selon leur pertinence et leur type d'étude, puis vérifiés quant à leur éligibilité."
+        "body": "Les résultats sont dédupliqués, classés selon leur pertinence et leur type d'étude, puis vérifiés quant à leur éligibilité. Le classement repose sur la correspondance de mots-clés, pas sur une compréhension du contenu : pour les termes ambigus, des résultats d'un domaine différent peuvent apparaître en haut de liste. Cela ne constitue pas une évaluation du contenu."
       },
       {
         "title": "Évaluer l'éligibilité",
