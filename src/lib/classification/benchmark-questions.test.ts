@@ -26,13 +26,31 @@ import { isConfidentlyResearchable } from "./researchability";
  * results, null results, low evidence volume, retracted studies turning
  * up in real results, unclear-population studies actually being found,
  * invalid DOI/PMID lookups) — requires live network access to the source
- * APIs and to Anthropic, which this sandbox does not have. Those cases
- * are included below with their *input* fully specified and their
- * classification-layer behavior verified; their evidence-quality outcome
- * is marked `liveSearchNeeded: true` and stays unverified until a real
- * run after deployment (docs/LAUNCH_V2_TEST_RESULTS.md records this
- * limitation explicitly, consistent with every other "needs live API
- * access" gap already documented in this project).
+ * APIs and to Anthropic. This sandbox didn't have that for most of this
+ * project; the `liveSearchNeeded: true` cases below are still *marked*
+ * accordingly (their outcome isn't re-verified on every CI run — that
+ * would make this suite flaky and network-dependent) and this file's
+ * assertions stay classification-layer-only by design.
+ *
+ * Update 2026-12-19: outbound network access to the real source APIs
+ * (not Anthropic — still no key) worked for the first time. A one-off,
+ * non-committed manual script ran `runSearch`/`lookupByDoi` for real
+ * against ~9 of the questions below spanning most categories (see
+ * docs/LAUNCH_V2_READINESS.md's 2026-12-19 update for the full results).
+ * Two real, previously invisible bugs were found and fixed from it
+ * (Europe PMC's resultType=core timing out on every single real request;
+ * Crossref missing a retracted paper whose title literally says
+ * "RETRACTED:"). One more was found and deliberately left unfixed pending
+ * a more careful follow-up: the relevance screener let through several
+ * records that only shared generic demographic/comparison terms
+ * ("jungen", "Frauen und Männern", "COVID-19"+"Adults") with the query,
+ * not its actual subject — the same class of false positive
+ * relevance.ts's existing stopwords ("measures"+"everyday life") were
+ * added for, but for different terms, and these particular terms are
+ * sometimes the genuine subject of an "unclear_populations" question
+ * (sex/age-difference studies), so blanket-stopwording them risks
+ * removing real signal rather than noise. Needs its own careful pass, not
+ * a rushed late-night patch.
  *
  * ≥15 of these (marked `deepManualReview: true`) are the directive's
  * required deep-manual-verification subset once a live run is possible —
