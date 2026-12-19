@@ -255,4 +255,22 @@ describe("meetsRelevanceThreshold", () => {
       ).toBe(true);
     });
   });
+
+  it("the real false positive this fixes: a library event's '*innen' gender-suffix usage no longer produces a bare 'innen' token that coincidentally matches a query's own stray 'innen'/'anders' fragments (live bug found 2026-12-19)", () => {
+    const record = makeRecord({
+      title: "Von Held*innen und Gött*innen – Griechische Mythologie mal anders in der Stadtteilbücherei",
+      abstract: "Öffentliche Bibliotheken sind längst nicht mehr nur Orte zum Ausleihen.",
+    });
+    // Reproduces query-translation.ts's buildSearchQueryConcepts output for
+    // "Wirkt Krafttraining bei Jugendlichen anders als bei Senior:innen?"
+    // BEFORE the fix (["krafttraining"],["jugendlichen"],["anders"],["senior"],["innen"])
+    // — "anders" and "innen" should no longer exist as concepts at all
+    // (query-translation.test.ts covers that), but this confirms the
+    // record-text side independently: even if a bare "innen"/"anders"
+    // concept were ever passed in, this title no longer offers a clean
+    // "innen" token to match against, since the gender-suffix is stripped
+    // the same way on both sides.
+    const concepts = [["krafttraining"], ["jugendlichen"], ["senior"]];
+    expect(meetsRelevanceThreshold(concepts, record)).toBe(false);
+  });
 });

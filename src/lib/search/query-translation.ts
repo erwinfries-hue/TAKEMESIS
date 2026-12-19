@@ -185,6 +185,15 @@ function translateToken(
 function tokenize(text: string, stopwords: Set<string>): string[] {
   return text
     .toLowerCase()
+    // German gender-inclusive notation ("Senior:innen", "Schüler*innen") —
+    // live bug found 2026-12-19: splitting ":"/"*" like any other
+    // punctuation (below) left a meaningless "innen"/"in" fragment as its
+    // own token/concept, which then matched literally in unrelated text
+    // elsewhere (e.g. a library event's title using "Held*innen") and
+    // helped an off-topic record clear the relevance bar for a completely
+    // different question. Drop the suffix entirely — the base word alone
+    // is the real search-relevant concept either way.
+    .replace(/[:*](innen|in)\b/g, "")
     .replace(/[?.,;:!()„""'’]/g, " ")
     .replace(/-/g, " ")
     .split(/\s+/)

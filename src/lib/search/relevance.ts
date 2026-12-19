@@ -58,6 +58,18 @@ export const STOPWORDS = new Set([
   // relevance match against otherwise-correct English record text down
   // below the threshold for a topic with genuinely good source coverage.
   "hängt", "hängen", "hing", "hingen", "gehangen", "zusammen",
+  // Live bug found 2026-12-19: "anders" ("differently/other") — the
+  // generic comparison connector in questions like "Wirkt X bei A anders
+  // als bei B?" ("Does X affect A differently than B?") — was never
+  // filtered, so it stood as its own concept. A public library's event
+  // listing ("Griechische Mythologie mal ANDERS...") happened to contain
+  // the literal word "anders" in a completely unrelated sense ("a
+  // different take on Greek mythology"), which combined with another
+  // unrelated coincidental match (see the ":innen"/"*innen" gender-suffix
+  // tokenization fix below) to clear the 3+-concept relevance fraction for
+  // a strength-training question with nothing to do with libraries or
+  // mythology.
+  "anders",
   // English
   "the", "and", "or", "but", "if", "then", "than", "as", "of", "to", "in",
   "on", "at", "by", "for", "with", "about", "against", "between", "into",
@@ -106,9 +118,23 @@ export const STOPWORDS = new Set([
   "son", "sa", "ses", "avoir", "a", "ont", "avait", "avaient",
 ]);
 
+/**
+ * German gender-inclusive notation ("Senior:innen", "Held*innen") — live
+ * bug found 2026-12-19: splitting ":"/"*" like any other punctuation left
+ * a meaningless "innen"/"in" fragment as its own token, which then matched
+ * literally wherever that fragment happened to appear in unrelated text
+ * (a library event's title used "Held*innen"/"Gött*innen") and helped an
+ * off-topic record clear the relevance bar for a completely different
+ * question. Drop the suffix entirely — the base word alone is the real
+ * search-relevant concept either way. query-translation.ts's own tokenize()
+ * has the identical fix, for the same reason on the query side.
+ */
+function stripGenderInclusiveSuffixes(lowercasedText: string): string {
+  return lowercasedText.replace(/[:*](innen|in)\b/g, "");
+}
+
 function tokenize(text: string): string[] {
-  return text
-    .toLowerCase()
+  return stripGenderInclusiveSuffixes(text.toLowerCase())
     // äöüß: German. àâçéèêëîïôœùûüÿ: French accented characters — without
     // these, an untranslated French fallback token (no dictionary entry)
     // would get chopped into fragments at every accent instead of staying
@@ -130,8 +156,7 @@ function tokenize(text: string): string[] {
  * else in this codebase) just for this one feature.
  */
 function tokenizeKeepingAbbreviations(text: string): string[] {
-  return text
-    .toLowerCase()
+  return stripGenderInclusiveSuffixes(text.toLowerCase())
     .replace(/[^a-z0-9äöüßàâçéèêëîïôœùûÿ]+/g, " ")
     .split(" ")
     .filter((word) => word.length > 0 && !STOPWORDS.has(word));

@@ -300,6 +300,23 @@ describe("buildSearchQueryConcepts", () => {
     ]);
     expect(concepts.flat().join(" ")).toBe(flat);
   });
+
+  it("drops the ':innen' gender-inclusive suffix instead of leaving it as its own meaningless concept (live bug found 2026-12-19: 'Senior:innen' produced a bare 'innen' concept that matched literally in an unrelated library event's title, 'Held*innen', helping it clear the relevance bar for an unrelated strength-training question)", async () => {
+    const concepts = await buildSearchQueryConcepts(
+      "Wirkt Krafttraining bei Jugendlichen anders als bei Senior:innen?",
+      "de",
+    );
+    expect(concepts).toContainEqual(["senior"]);
+    expect(concepts.flat()).not.toContain("innen");
+    // "anders" is a generic comparison connector, not a real concept.
+    expect(concepts.flat()).not.toContain("anders");
+  });
+
+  it("drops the '*innen' gender-inclusive suffix the same way", async () => {
+    const concepts = await buildSearchQueryConcepts("Wirkt Yoga bei Lehrer*innen?", "de");
+    expect(concepts.flat()).not.toContain("innen");
+    expect(concepts.flat()).toContain("lehrer");
+  });
 });
 
 describe("findUntranslatedTerms", () => {
