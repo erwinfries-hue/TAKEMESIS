@@ -208,5 +208,51 @@ describe("meetsRelevanceThreshold", () => {
         meetsRelevanceThreshold(concepts, farApartRecord, { requireCoOccurrence: true }),
       ).toBe(false);
     });
+
+    // Real limitation found live, 2026-12-19, fixed the same night: this
+    // exact abstract (The creatine kinase system and pleiotropic effects of
+    // creatine, real PubMed record) defines "creatine (Cr)" in its first
+    // sentence, then uses only "Cr" for the rest of the text — including
+    // right next to "muscle...growth" near the end — so the literal word
+    // "creatine" never occurs close to "muscle"/"growth", even though the
+    // review substantively discusses exactly that.
+    const creatineKinaseAbstract =
+      "The pleiotropic effects of creatine (Cr) are based mostly on the functions of the enzyme " +
+      "creatine kinase (CK) and its high-energy product phosphocreatine (PCr). " +
+      `${Array(30).fill("filler").join(" ")} ` +
+      "The stimulating effects of Cr for muscle and bone growth and maintenance are now recognized.";
+
+    it("resolves a 'longform (Shortform)' abbreviation so a later mention via the short form still counts for co-occurrence (fix for the real limitation above)", () => {
+      const record = makeRecord({ title: "Creatine Review", abstract: creatineKinaseAbstract });
+      const concepts = [["creatine"], ["muscle", "growth"]];
+      expect(
+        meetsRelevanceThreshold(concepts, record, { requireCoOccurrence: true }),
+      ).toBe(true);
+    });
+
+    it("does not invent an abbreviation match when none is actually defined in the text", () => {
+      const record = makeRecord({
+        title: "Unrelated",
+        abstract: `creatine ${Array(20).fill("filler").join(" ")} cr muscle growth`,
+      });
+      const concepts = [["creatine"], ["muscle", "growth"]];
+      // "cr" appears, but with no "creatine (Cr)"-style definition anywhere
+      // in this text, it's just an unrelated token, not a resolved alias —
+      // co-occurrence correctly still fails here.
+      expect(
+        meetsRelevanceThreshold(concepts, record, { requireCoOccurrence: true }),
+      ).toBe(false);
+    });
+
+    it("resolves a genuine multi-word acronym too, not just single-word truncations", () => {
+      const record = makeRecord({
+        title: "Trial Report",
+        abstract: `This randomized controlled trial (RCT) ${Array(20).fill("filler").join(" ")} RCT design was robust`,
+      });
+      const concepts = [["randomized"], ["design"]];
+      expect(
+        meetsRelevanceThreshold(concepts, record, { requireCoOccurrence: true }),
+      ).toBe(true);
+    });
   });
 });

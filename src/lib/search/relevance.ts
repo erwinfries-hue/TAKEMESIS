@@ -119,6 +119,25 @@ function tokenize(text: string): string[] {
 }
 
 /**
+ * Same as tokenize(), but keeps short (1-2 letter) tokens — needed so a
+ * short abbreviation like "Cr" or "CK" survives to be looked up in the
+ * alias map built by extractAbbreviationAliases. Used only for
+ * requireCoOccurrence's position-finding (conceptsCoOccur below), never for
+ * the main concept-match check above: that check already works correctly
+ * via the term's own full-length literal occurrence(s) elsewhere in the
+ * text in every real case found so far, so it's left untouched rather than
+ * widening tokenize()'s general-purpose length filter (used everywhere
+ * else in this codebase) just for this one feature.
+ */
+function tokenizeKeepingAbbreviations(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9äöüßàâçéèêëîïôœùûÿ]+/g, " ")
+    .split(" ")
+    .filter((word) => word.length > 0 && !STOPWORDS.has(word));
+}
+
+/**
  * A title match counts for this much more than an abstract-only match in
  * `computeRelevanceScore` (ranking only — see that function's doc comment).
  * Research-quality analysis, 2026-12-19: a title is curated, dense text an
@@ -209,11 +228,103 @@ export interface MeetsRelevanceThresholdOptions {
 /** How many tokens apart two concepts' matches may be and still count as "the same context" — not sentence-aware (this codebase's tokenize() doesn't track sentence boundaries, and real abstracts are inconsistently punctuated), just a window over the raw token sequence. 15 is a first, easily-tunable value: wide enough to span a typical clause, narrow enough to separate two genuinely unrelated mentions in a multi-paragraph abstract. */
 const CO_OCCURRENCE_WINDOW_TOKENS = 15;
 
-/** Every token index where any of this concept's words (via wordsMatch) appears — a concept can match at several positions; co-occurrence only needs the closest pair. */
-function conceptMatchPositions(conceptTerms: string[], recordTerms: string[]): number[] {
+/**
+ * Schwartz & Hearst (2003), "A Simple Algorithm for Identifying Abbreviation
+ * Definitions in Biomedical Text" — a standard, deterministic, widely-used
+ * (not invented here) technique: a parenthetical like "creatine (Cr)" or
+ * "randomized controlled trial (RCT)" defines an abbreviation when the
+ * short form's letters match the long form's words' initials, scanned
+ * right-to-left. Real limitation found live, 2026-12-19: a genuinely
+ * relevant creatine review defined "creatine (Cr)" in its first sentence
+ * and used only "Cr" for the rest of the abstract, so the literal word
+ * "creatine" never appeared near "muscle growth" even though the text
+ * substantively discusses exactly that — this resolves "Cr" back to
+ * "creatine" wherever it's used, scoped to that one record's own text (the
+ * same short form can mean something else entirely in a different paper),
+ * so wordsMatch-based matching can see through the abbreviation.
+ *
+ * Only ever adds matches a plain literal/synonym check would miss — never
+ * removes one — so unlike requireCoOccurrence this needs no feature flag:
+ * it's a pure recall improvement, not a precision/recall tradeoff.
+ */
+function extractAbbreviationAliases(text: string): Map<string, string> {
+  const aliases = new Map<string, string>();
+  // Find each "(SHORTFORM)" occurrence, then look at the words immediately
+  // *preceding* it, bounded to a small local window — not an unbounded
+  // backward search over the whole text, which would risk matching across
+  // unrelated sentences (or, with a naive non-greedy regex, accidentally
+  // swallowing everything back to the start of the document).
+  const shortFormPattern = /\(([A-Za-z][A-Za-z0-9]{1,9})\)/g;
+  let match: RegExpExecArray | null;
+  while ((match = shortFormPattern.exec(text)) !== null) {
+    const shortForm = match[1];
+    const precedingWords = text
+      .slice(0, match.index)
+      .split(/\s+/)
+      .map((word) => word.replace(/[^A-Za-z0-9-]/g, ""))
+      .filter(Boolean);
+    if (precedingWords.length === 0) {
+      continue;
+    }
+
+    // Single-word truncation ("creatine (Cr)") — the real motivating case,
+    // found live 2026-12-19: a plain case-insensitive prefix of the one
+    // word immediately before the parenthesis.
+    const lastWord = precedingWords[precedingWords.length - 1];
+    if (lastWord.toLowerCase().startsWith(shortForm.toLowerCase())) {
+      aliases.set(shortForm.toLowerCase(), lastWord.toLowerCase());
+      continue;
+    }
+
+    // Multi-word acronym ("randomized controlled trial (RCT)") — each
+    // letter of shortForm matches some word's initial, consumed
+    // right-to-left, within a window of the last few preceding words
+    // (generous relative to shortForm's length, since real acronyms often
+    // skip minor words like "of"/"the").
+    const windowSize = Math.min(precedingWords.length, shortForm.length + 2);
+    const candidateWords = precedingWords.slice(-windowSize);
+    if (matchesWordInitialsRightToLeft(candidateWords, shortForm)) {
+      aliases.set(shortForm.toLowerCase(), candidateWords.join(" ").toLowerCase());
+    }
+  }
+  return aliases;
+}
+
+/** In the spirit of Schwartz & Hearst (2003) without reimplementing its full character-level backward scan: every letter of shortForm must match the start of some word in `words`, consumed right-to-left — "RCT" matches ["randomized","controlled","trial"] ('t','c','r' against the three words in reverse). */
+function matchesWordInitialsRightToLeft(words: string[], shortForm: string): boolean {
+  let shortIndex = shortForm.length - 1;
+  let wordIndex = words.length - 1;
+  while (shortIndex >= 0 && wordIndex >= 0) {
+    const letter = shortForm[shortIndex].toLowerCase();
+    if (words[wordIndex].toLowerCase().startsWith(letter)) {
+      shortIndex -= 1;
+    }
+    wordIndex -= 1;
+  }
+  return shortIndex < 0;
+}
+
+/** Whether `term` matches `recordTerm` directly, or `recordTerm` is an abbreviation (per `aliases`) whose resolved long form contains a word matching `term`. */
+function matchesWithAliases(term: string, recordTerm: string, aliases: Map<string, string>): boolean {
+  if (wordsMatch(term, recordTerm)) {
+    return true;
+  }
+  const longForm = aliases.get(recordTerm);
+  if (!longForm) {
+    return false;
+  }
+  return tokenize(longForm).some((word) => wordsMatch(term, word));
+}
+
+/** Every token index where any of this concept's words (via wordsMatch, with abbreviation resolution) appears — a concept can match at several positions; co-occurrence only needs the closest pair. */
+function conceptMatchPositions(
+  conceptTerms: string[],
+  recordTerms: string[],
+  aliases: Map<string, string>,
+): number[] {
   const positions: number[] = [];
   recordTerms.forEach((recordTerm, index) => {
-    if (conceptTerms.some((term) => wordsMatch(term, recordTerm))) {
+    if (conceptTerms.some((term) => matchesWithAliases(term, recordTerm, aliases))) {
       positions.push(index);
     }
   });
@@ -221,9 +332,14 @@ function conceptMatchPositions(conceptTerms: string[], recordTerms: string[]): n
 }
 
 /** Whether any match of conceptA falls within CO_OCCURRENCE_WINDOW_TOKENS of any match of conceptB — both concepts individually matching somewhere in the document is already established by the caller; this only asks whether at least one of those matches happened near each other, not merely "both exist". */
-function conceptsCoOccur(conceptA: string[], conceptB: string[], recordTerms: string[]): boolean {
-  const positionsA = conceptMatchPositions(conceptA, recordTerms);
-  const positionsB = conceptMatchPositions(conceptB, recordTerms);
+function conceptsCoOccur(
+  conceptA: string[],
+  conceptB: string[],
+  recordTerms: string[],
+  aliases: Map<string, string>,
+): boolean {
+  const positionsA = conceptMatchPositions(conceptA, recordTerms, aliases);
+  const positionsB = conceptMatchPositions(conceptB, recordTerms, aliases);
   return positionsA.some((a) => positionsB.some((b) => Math.abs(a - b) <= CO_OCCURRENCE_WINDOW_TOKENS));
 }
 
@@ -282,9 +398,12 @@ export function meetsRelevanceThreshold(
 
   const recordText = [record.title, record.abstract].filter(Boolean).join(" ");
   const recordTerms = tokenize(recordText);
+  const aliases = extractAbbreviationAliases(recordText);
 
   const matchedConceptCount = meaningfulConcepts.filter((conceptTerms) =>
-    conceptTerms.every((term) => recordTerms.some((recordTerm) => wordsMatch(term, recordTerm))),
+    conceptTerms.every((term) =>
+      recordTerms.some((recordTerm) => matchesWithAliases(term, recordTerm, aliases)),
+    ),
   ).length;
 
   if (meaningfulConcepts.length <= 2) {
@@ -293,7 +412,8 @@ export function meetsRelevanceThreshold(
       return false;
     }
     if (options.requireCoOccurrence && meaningfulConcepts.length === 2) {
-      return conceptsCoOccur(meaningfulConcepts[0], meaningfulConcepts[1], recordTerms);
+      const positionTerms = tokenizeKeepingAbbreviations(recordText);
+      return conceptsCoOccur(meaningfulConcepts[0], meaningfulConcepts[1], positionTerms, aliases);
     }
     return true;
   }
