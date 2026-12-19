@@ -62,9 +62,33 @@ function extractAuthors(item: CrossrefItem): string[] {
     .filter((name) => name.length > 0);
 }
 
+// Matches the standard publisher convention for marking a retracted
+// article's title ("RETRACTED: ...", "RETRACTED ARTICLE: ...",
+// "Retraction: ...", "[Retracted] ...") — anchored to the *start* of the
+// title specifically, so a title merely discussing retraction as a topic
+// later on never matches.
+const RETRACTED_TITLE_PREFIX = /^\[?retract(ed|ion)\b/i;
+
+/**
+ * Live finding, 2026-12-19: Crossref's own structured `update-to` relation
+ * — the only signal this previously checked — is not reliably populated by
+ * every publisher. A real, direct lookup of the Wakefield et al. 1998
+ * MMR/autism paper (DOI 10.1016/S0140-6736(97)11096-0, one of the most
+ * consequential retracted papers in medical history, retracted by The
+ * Lancet in 2010) came back "unknown" from this function even though its
+ * own title, as Crossref returns it, literally starts with "RETRACTED:".
+ * This title-prefix check is a second, independent signal — the standard
+ * convention publishers use specifically so a retracted paper is
+ * unambiguous even when structured retraction metadata is missing or
+ * incomplete.
+ */
 function extractRetractionStatus(item: CrossrefItem): RetractionStatus {
   const updates = item["update-to"] ?? [];
   if (updates.some((u) => u.type === "retraction")) {
+    return "retracted";
+  }
+  const title = item.title?.[0]?.trim();
+  if (title && RETRACTED_TITLE_PREFIX.test(title)) {
     return "retracted";
   }
   if (updates.some((u) => u.type === "correction")) {

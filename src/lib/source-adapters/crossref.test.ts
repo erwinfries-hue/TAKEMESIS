@@ -60,6 +60,58 @@ describe("crossrefAdapter.search", () => {
   });
 });
 
+describe("retraction detection — title-prefix fallback (live finding, 2026-12-19)", () => {
+  function itemWith(title: string, updateTo?: Array<{ type: string }>) {
+    return { ...fixture.message.items[0], title: [title], "update-to": updateTo };
+  }
+
+  it("flags a record as retracted from its title alone when Crossref's own update-to relation is missing (real case: Wakefield et al. 1998 MMR/autism paper)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      mockFetchReturning({
+        message: itemWith(
+          "RETRACTED: Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children",
+        ),
+      }),
+    );
+    const record = await lookupByDoi("10.1016/s0140-6736(97)11096-0");
+    expect(record?.retractionStatus).toBe("retracted");
+    vi.unstubAllGlobals();
+  });
+
+  it("also recognizes the 'Retraction:' and '[Retracted]' title conventions", async () => {
+    vi.stubGlobal("fetch", mockFetchReturning({ message: itemWith("Retraction: A withdrawn study") }));
+    expect((await lookupByDoi("10.1/a"))?.retractionStatus).toBe("retracted");
+    vi.unstubAllGlobals();
+
+    vi.stubGlobal("fetch", mockFetchReturning({ message: itemWith("[Retracted] A withdrawn study") }));
+    expect((await lookupByDoi("10.1/b"))?.retractionStatus).toBe("retracted");
+    vi.unstubAllGlobals();
+  });
+
+  it("does not false-positive on a title that merely discusses retraction as a topic", async () => {
+    vi.stubGlobal(
+      "fetch",
+      mockFetchReturning({
+        message: itemWith("Public trust after a high-profile vaccine study retraction"),
+      }),
+    );
+    const record = await lookupByDoi("10.1/c");
+    expect(record?.retractionStatus).toBe("unknown");
+    vi.unstubAllGlobals();
+  });
+
+  it("still honors the structured update-to relation even when the title has no prefix", async () => {
+    vi.stubGlobal(
+      "fetch",
+      mockFetchReturning({ message: itemWith("An ordinary title", [{ type: "retraction" }]) }),
+    );
+    const record = await lookupByDoi("10.1/d");
+    expect(record?.retractionStatus).toBe("retracted");
+    vi.unstubAllGlobals();
+  });
+});
+
 describe("lookupByDoi", () => {
   it("returns the normalized record for a known DOI", async () => {
     vi.stubGlobal(
