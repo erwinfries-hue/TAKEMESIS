@@ -182,6 +182,51 @@ export const MIN_RELEVANCE_SCORE = 0.4;
  * or "colour" instead of "color", is genuinely on-topic evidence that this
  * exact-match check would otherwise make invisible.
  */
+export interface MeetsRelevanceThresholdOptions {
+  /**
+   * Off by default (RELEVANCE_COOCCURRENCE_ENABLED, run-search.ts) — a
+   * staged rollout, same pattern as CLAIM_VERIFICATION_ENABLED/
+   * AI_EXTRACTION_ENABLED, since this changes what counts as evidence at
+   * all (screening), not just display order (ranking.ts's title-weighting
+   * is a separate, already-live change with no such flag, precisely
+   * because it only reorders, never excludes).
+   *
+   * Real production cases found live, 2026-12-19: both concept words
+   * matched *somewhere* in a record's title+abstract but in completely
+   * unrelated contexts — a public library's event listing ("Von Held*innen
+   * und Gött*innen – Griechische Mythologie...") matched "Jugendliche" +
+   * "Senior:innen" from unrelated audience-tag text for a strength-training
+   * question, and a generic HR/organizational-psychology paper matched
+   * "multitasking" + "performance" for a cognitive-psychology question
+   * (that second case needs ranking.ts's title-weighting too, not just
+   * this — co-occurrence alone can't tell "on-topic paper, wrong field"
+   * from "on-topic paper, right field", only "the two words are nowhere
+   * near each other in this text" from "they are").
+   */
+  requireCoOccurrence?: boolean;
+}
+
+/** How many tokens apart two concepts' matches may be and still count as "the same context" — not sentence-aware (this codebase's tokenize() doesn't track sentence boundaries, and real abstracts are inconsistently punctuated), just a window over the raw token sequence. 15 is a first, easily-tunable value: wide enough to span a typical clause, narrow enough to separate two genuinely unrelated mentions in a multi-paragraph abstract. */
+const CO_OCCURRENCE_WINDOW_TOKENS = 15;
+
+/** Every token index where any of this concept's words (via wordsMatch) appears — a concept can match at several positions; co-occurrence only needs the closest pair. */
+function conceptMatchPositions(conceptTerms: string[], recordTerms: string[]): number[] {
+  const positions: number[] = [];
+  recordTerms.forEach((recordTerm, index) => {
+    if (conceptTerms.some((term) => wordsMatch(term, recordTerm))) {
+      positions.push(index);
+    }
+  });
+  return positions;
+}
+
+/** Whether any match of conceptA falls within CO_OCCURRENCE_WINDOW_TOKENS of any match of conceptB — both concepts individually matching somewhere in the document is already established by the caller; this only asks whether at least one of those matches happened near each other, not merely "both exist". */
+function conceptsCoOccur(conceptA: string[], conceptB: string[], recordTerms: string[]): boolean {
+  const positionsA = conceptMatchPositions(conceptA, recordTerms);
+  const positionsB = conceptMatchPositions(conceptB, recordTerms);
+  return positionsA.some((a) => positionsB.some((b) => Math.abs(a - b) <= CO_OCCURRENCE_WINDOW_TOKENS));
+}
+
 function wordsMatch(a: string, b: string): boolean {
   if (a === b) {
     return true;
@@ -223,7 +268,11 @@ function wordsMatch(a: string, b: string): boolean {
  * noun while never mentioning the actual named subject still cleared 0.4.
  * For 3+ concepts, the plain fraction threshold is a strong enough signal.
  */
-export function meetsRelevanceThreshold(concepts: string[][], record: NormalizedRecord): boolean {
+export function meetsRelevanceThreshold(
+  concepts: string[][],
+  record: NormalizedRecord,
+  options: MeetsRelevanceThresholdOptions = {},
+): boolean {
   const meaningfulConcepts = concepts.map((concept) => tokenize(concept.join(" "))).filter(
     (terms) => terms.length > 0,
   );
@@ -239,7 +288,14 @@ export function meetsRelevanceThreshold(concepts: string[][], record: Normalized
   ).length;
 
   if (meaningfulConcepts.length <= 2) {
-    return matchedConceptCount === meaningfulConcepts.length;
+    const allConceptsMatched = matchedConceptCount === meaningfulConcepts.length;
+    if (!allConceptsMatched) {
+      return false;
+    }
+    if (options.requireCoOccurrence && meaningfulConcepts.length === 2) {
+      return conceptsCoOccur(meaningfulConcepts[0], meaningfulConcepts[1], recordTerms);
+    }
+    return true;
   }
   return matchedConceptCount / meaningfulConcepts.length >= MIN_RELEVANCE_SCORE;
 }

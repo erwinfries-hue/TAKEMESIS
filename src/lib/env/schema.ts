@@ -64,6 +64,14 @@ export const serverEnvSchema = z.object({
   // point, so it gets its own flag rather than piggybacking on
   // AI_EXTRACTION_ENABLED. Defaults to false.
   CLAIM_AUDITOR_ENABLED: booleanFromString.default(false),
+  // Staged-rollout flag for the 2-concept co-occurrence relevance check
+  // (relevance.ts's MeetsRelevanceThresholdOptions.requireCoOccurrence,
+  // research-quality analysis 2026-12-19) — changes screening itself (what
+  // counts as evidence), not just ranking order, so it defaults to false
+  // like every other evidence-affecting kill-switch here until a full
+  // benchmark regression against the 50 questions in
+  // benchmark-questions.test.ts has been run and reviewed.
+  RELEVANCE_COOCCURRENCE_ENABLED: booleanFromString.default(false),
   // Cheapest current Claude model by Erwin's explicit choice (2026-07-26) —
   // per-report AI cost matters far more than model capability at this
   // extraction/synthesis task and beta scale (15 users). See

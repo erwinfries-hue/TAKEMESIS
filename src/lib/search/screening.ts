@@ -1,5 +1,9 @@
 import type { DedupedRecord } from "./dedupe";
-import { meetsRelevanceThreshold, MIN_RELEVANCE_SCORE } from "./relevance";
+import {
+  meetsRelevanceThreshold,
+  MIN_RELEVANCE_SCORE,
+  type MeetsRelevanceThresholdOptions,
+} from "./relevance";
 
 export { MIN_RELEVANCE_SCORE };
 
@@ -34,7 +38,11 @@ export interface ScreeningResult {
 /** Bump when the screening rules change, so a stored search run can record which version produced it. */
 export const SCREENING_VERSION = "screening-v2";
 
-export function screenRecords(records: DedupedRecord[], queryConcepts: string[][]): ScreeningResult {
+export function screenRecords(
+  records: DedupedRecord[],
+  queryConcepts: string[][],
+  relevanceOptions: MeetsRelevanceThresholdOptions = {},
+): ScreeningResult {
   const included: DedupedRecord[] = [];
   const excluded: ScreeningDecision[] = [];
 
@@ -53,7 +61,7 @@ export function screenRecords(records: DedupedRecord[], queryConcepts: string[][
       excluded.push({ record: deduped, reason: "insufficient_detail" });
       continue;
     }
-    if (!meetsRelevanceThreshold(queryConcepts, record)) {
+    if (!meetsRelevanceThreshold(queryConcepts, record, relevanceOptions)) {
       excluded.push({ record: deduped, reason: "not_relevant" });
       continue;
     }

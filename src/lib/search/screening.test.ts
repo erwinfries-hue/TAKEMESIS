@@ -146,4 +146,19 @@ describe("screenRecords", () => {
     );
     expect(result.included).toHaveLength(1);
   });
+
+  it("threads requireCoOccurrence through to meetsRelevanceThreshold (#3, research-quality analysis, 2026-12-19 — off by default, no change to existing behavior)", () => {
+    const record = wrap(
+      makeRecord({
+        title: "Filler",
+        abstract: `alpha ${Array(20).fill("filler").join(" ")} beta`,
+      }),
+    );
+    const concepts = [["alpha"], ["beta"]];
+
+    expect(screenRecords([record], concepts).included).toHaveLength(1);
+    expect(
+      screenRecords([record], concepts, { requireCoOccurrence: true }).included,
+    ).toHaveLength(0);
+  });
 });

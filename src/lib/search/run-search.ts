@@ -1,5 +1,6 @@
 import "server-only";
 import type { Locale } from "@/lib/i18n/config";
+import { serverEnv } from "@/lib/env/server";
 import { adaptersForTopic } from "@/lib/source-adapters/registry";
 import type { NormalizedRecord, SourceAdapter, SourceId } from "@/lib/source-adapters/types";
 import { dedupeRecords, normalizeDoi } from "./dedupe";
@@ -131,7 +132,9 @@ export async function runSearchWithAdapters(
 
   const candidateCount = allRecords.length;
   const { records: deduped, duplicatesRemoved } = dedupeRecords(allRecords);
-  const { included, excluded } = screenRecords(deduped, sourceQueryConcepts);
+  const { included, excluded } = screenRecords(deduped, sourceQueryConcepts, {
+    requireCoOccurrence: serverEnv.RELEVANCE_COOCCURRENCE_ENABLED,
+  });
 
   const excludedByReason: Record<ExclusionReason, number> = { ...EMPTY_EXCLUSION_COUNTS };
   for (const decision of excluded) {

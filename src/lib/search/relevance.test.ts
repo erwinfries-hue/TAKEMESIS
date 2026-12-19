@@ -156,4 +156,57 @@ describe("meetsRelevanceThreshold", () => {
     const record = makeRecord({ title: "Effects of Sleep Deprivation on Reaction Time", abstract: null });
     expect(meetsRelevanceThreshold(concepts, record)).toBe(false);
   });
+
+  describe("requireCoOccurrence (#3, research-quality analysis, 2026-12-19 — off by default, RELEVANCE_COOCCURRENCE_ENABLED)", () => {
+    // Reproduces the real live-found false positive: a public library event
+    // listing matched "jugendliche" ("adolescents") + "senioren" ("seniors")
+    // only because both happened to appear, far apart, in an unrelated
+    // audience-tag sentence — nowhere near each other, and nowhere near the
+    // record's actual (Greek-mythology) subject.
+    const farApartRecord = makeRecord({
+      title: "Von Held Innen und Goett Innen Griechische Mythologie",
+      // "jugendliche" and "senioren" are both present, but separated by 20
+      // unrelated filler tokens — well beyond CO_OCCURRENCE_WINDOW_TOKENS
+      // (15), the same way the real library-event listing's two audience
+      // tags were nowhere near each other in the actual text.
+      abstract: `jugendliche ${Array(20).fill("filler").join(" ")} senioren`,
+    });
+    const sameContextRecord = makeRecord({
+      title: "Krafttraining bei jugendliche und senioren im Vergleich",
+      abstract: "jugendliche senioren vergleich",
+    });
+
+    it("is off by default — the far-apart case still passes, same as before this feature existed", () => {
+      const concepts = [["jugendliche"], ["senioren"]];
+      expect(meetsRelevanceThreshold(concepts, farApartRecord)).toBe(true);
+    });
+
+    it("rejects the far-apart case once enabled", () => {
+      const concepts = [["jugendliche"], ["senioren"]];
+      expect(
+        meetsRelevanceThreshold(concepts, farApartRecord, { requireCoOccurrence: true }),
+      ).toBe(false);
+    });
+
+    it("still accepts a record where both concepts genuinely appear close together", () => {
+      const concepts = [["jugendliche"], ["senioren"]];
+      expect(
+        meetsRelevanceThreshold(concepts, sameContextRecord, { requireCoOccurrence: true }),
+      ).toBe(true);
+    });
+
+    it("only applies to exactly 2 concepts — a 1-concept question has nothing to co-occur with", () => {
+      const concepts = [["senioren"]];
+      expect(
+        meetsRelevanceThreshold(concepts, farApartRecord, { requireCoOccurrence: true }),
+      ).toBe(true);
+    });
+
+    it("never overrides the existing concept-match requirement — a concept missing entirely still excludes, co-occurrence or not", () => {
+      const concepts = [["jugendliche"], ["nonexistentterm"]];
+      expect(
+        meetsRelevanceThreshold(concepts, farApartRecord, { requireCoOccurrence: true }),
+      ).toBe(false);
+    });
+  });
 });
