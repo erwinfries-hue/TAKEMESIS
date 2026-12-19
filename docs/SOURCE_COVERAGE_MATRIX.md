@@ -11,7 +11,7 @@ this matrix defines routing intent, not final query parameters.
 | Ernährung & Supplements | Europe PMC, PubMed/NCBI | OpenAlex, Crossref | |
 | Schlaf & Regeneration | Europe PMC, PubMed/NCBI | OpenAlex, Crossref | |
 | Fitness & körperliche Leistungsfähigkeit | Europe PMC, PubMed/NCBI | OpenAlex, Crossref | Sports-science leaning; OpenAlex often has better coverage than PubMed here |
-| Lernen & Bildung | OpenAlex | Europe PMC (learning-psychology-adjacent), Crossref; optional ERIC (P1) | Curated example report topic (decision #3) lives here. Upgraded 2026-12-19 (research-quality analysis) |
+| Lernen & Bildung | OpenAlex | Europe PMC (learning-psychology-adjacent), Crossref, ERIC (education-literature-specific, api.ies.ed.gov, free, no key) | Curated example report topic (decision #3) lives here. Both enrichments added/built 2026-12-19 (research-quality analysis) — ERIC was the long-planned "optional P1" |
 | Arbeit, Produktivität & Organisation | OpenAlex | Europe PMC (work-/cognitive-psychology-adjacent), Crossref | Upgraded 2026-12-19 (research-quality analysis) — a showcase example question for this topic live-tested poorly on the narrower route |
 | Psychologie, Wohlbefinden & Gewohnheiten | OpenAlex | Europe PMC (where clinical-adjacent), Crossref | |
 | Beziehungen & Kommunikation | OpenAlex | Europe PMC, Crossref | Upgraded 2026-12-18 (LAUNCH_V2_QUALITY_AUDIT.md §1.4) — this row was stale until 2026-12-19 |

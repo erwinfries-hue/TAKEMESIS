@@ -1,6 +1,7 @@
 import "server-only";
 import { arxivAdapter } from "./arxiv";
 import { crossrefAdapter } from "./crossref";
+import { ericAdapter } from "./eric";
 import { europePmcAdapter } from "./europe-pmc";
 import { ncbiAdapter } from "./ncbi";
 import { openAlexAdapter } from "./openalex";
@@ -19,6 +20,7 @@ export const allAdapters: SourceAdapter[] = [
   europePmcAdapter,
   ncbiAdapter,
   arxivAdapter,
+  ericAdapter,
 ];
 
 const BIOMEDICAL_ROUTE: SourceAdapter[] = [
@@ -48,8 +50,15 @@ const TOPIC_ROUTES: Record<string, SourceAdapter[]> = {
   // on multitasking/attention/task-switching is heavily indexed in
   // PubMed-adjacent literature (Europe PMC), which this route never
   // queried. Same real topical-fit rationale as psychologie-wohlbefinden's
-  // 2026-12-18 upgrade below, not a guess.
-  "lernen-bildung": BROAD_WITH_BIOMEDICAL_ENRICHMENT,
+  // 2026-12-18 upgrade below, not a guess. "lernen-bildung" additionally
+  // gets ERIC (education-literature-specific, api.ies.ed.gov, free, no key)
+  // on top of the shared enrichment route — this was already the stated
+  // plan in topics.ts ("ERIC optional (P1)") before tonight, now built and
+  // live-verified (research-quality analysis, 2026-12-19). ERIC is
+  // deliberately NOT added to the shared constant itself: it's a real fit
+  // only for this one topic, not for arbeit-produktivitaet/psychologie-
+  // wohlbefinden/beziehungen-kommunikation/kinder-erziehung.
+  "lernen-bildung": [...BROAD_WITH_BIOMEDICAL_ENRICHMENT, ericAdapter],
   "arbeit-produktivitaet": BROAD_WITH_BIOMEDICAL_ENRICHMENT,
   "psychologie-wohlbefinden": BROAD_WITH_BIOMEDICAL_ENRICHMENT,
   // Upgraded from BROAD_ROUTE 2026-12-18 (LAUNCH_V2_QUALITY_AUDIT.md §1.4):

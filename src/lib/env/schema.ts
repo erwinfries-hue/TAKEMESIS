@@ -40,6 +40,16 @@ export const serverEnvSchema = z.object({
   NCBI_TOOL: z.string().min(1).default("TEKMESIS"),
   NCBI_EMAIL: z.string().email().optional(),
   SEMANTIC_SCHOLAR_API_KEY: z.string().optional(),
+  // ERIC (Education Resources Information Center, api.ies.ed.gov) — live
+  // API verified 2026-12-19 (research-quality analysis): free, no key
+  // required. Research-quality analysis, new adapter.
+  ERIC_BASE_URL: z.string().url().default("https://api.ies.ed.gov/eric"),
+  // CORE (core.ac.uk) — a free API key is required (self-service
+  // registration); optional here so the adapter can degrade to "not
+  // configured" rather than crash until Erwin provides one. Research-
+  // quality analysis, new adapter.
+  CORE_BASE_URL: z.string().url().default("https://api.core.ac.uk/v3"),
+  CORE_API_KEY: z.string().optional(),
 
   ANTHROPIC_API_KEY: z.string().optional(),
   AI_EXTRACTION_ENABLED: booleanFromString.default(false),

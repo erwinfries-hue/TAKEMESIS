@@ -26,11 +26,19 @@ describe("adaptersForTopic", () => {
     expect(route.map((a) => a.capabilities.id)).toEqual(["openalex", "europe_pmc", "crossref"]);
   });
 
-  it("routes lernen-bildung and arbeit-produktivitaet through Europe PMC too (research-quality analysis 2026-12-19: Erwin's own 'Multitasking und Arbeitsleistung' showcase question live-tested poorly on the narrower OpenAlex+Crossref-only route — cognitive-/work-psychology literature is heavily Europe-PMC-indexed, the same real topical-fit rationale as psychologie-wohlbefinden/beziehungen-kommunikation)", () => {
-    for (const slug of ["lernen-bildung", "arbeit-produktivitaet"]) {
-      const route = adaptersForTopic(slug);
-      expect(route.map((a) => a.capabilities.id)).toEqual(["openalex", "europe_pmc", "crossref"]);
-    }
+  it("routes arbeit-produktivitaet through Europe PMC too (research-quality analysis 2026-12-19: Erwin's own 'Multitasking und Arbeitsleistung' showcase question live-tested poorly on the narrower OpenAlex+Crossref-only route — cognitive-/work-psychology literature is heavily Europe-PMC-indexed, the same real topical-fit rationale as psychologie-wohlbefinden/beziehungen-kommunikation)", () => {
+    const route = adaptersForTopic("arbeit-produktivitaet");
+    expect(route.map((a) => a.capabilities.id)).toEqual(["openalex", "europe_pmc", "crossref"]);
+  });
+
+  it("routes lernen-bildung through Europe PMC AND ERIC (same 2026-12-19 analysis — ERIC, education-literature-specific, was the long-planned 'optional P1' in topics.ts, now built and live-verified)", () => {
+    const route = adaptersForTopic("lernen-bildung");
+    expect(route.map((a) => a.capabilities.id)).toEqual([
+      "openalex",
+      "europe_pmc",
+      "crossref",
+      "eric",
+    ]);
   });
 
   it("leaves konsum-kaufentscheidungen and umwelt-nachhaltigkeit on the narrower broad route (deliberate, documented tradeoff, not an oversight)", () => {

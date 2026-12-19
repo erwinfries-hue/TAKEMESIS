@@ -41,6 +41,11 @@ export const CORPUS_SIZES: Partial<Record<SourceId, CorpusSize>> = {
     asOf: "2026-07",
     sourceUrl: "https://blog.arxiv.org/2026/07/09/arxiv-now-hosts-over-3-million-articles/",
   },
+  eric: {
+    approxCount: 1_600_000,
+    asOf: "2026-12",
+    sourceUrl: "https://ies.ed.gov/use-work/education-research-database-eric",
+  },
 };
 
 /**

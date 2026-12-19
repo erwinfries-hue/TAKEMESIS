@@ -219,7 +219,7 @@ export const topics: Topic[] = [
   {
     slug: "lernen-bildung",
     riskProfile: "standard",
-    sourceRoute: "OpenAlex (primär) · Europe PMC (lernpsychologisch angrenzend), Crossref (ergänzend), ERIC optional (P1)",
+    sourceRoute: "OpenAlex (primär) · Europe PMC (lernpsychologisch angrenzend), Crossref, ERIC (bildungsfachlich) (ergänzend)",
     de: {
       name: "Lernen & Bildung",
       description: "Fragen zu Lernmethoden, Gedächtnis und Lernerfolg.",

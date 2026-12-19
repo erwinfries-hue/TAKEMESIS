@@ -1,0 +1,24 @@
+{
+  "response": {
+    "numFound": 2,
+    "docs": [
+      {
+        "id": "EJ1464578",
+        "title": "Spaced Repetition Learning Games on Mobile Devices: Foundations and Perspectives",
+        "author": ["Fixture Author A", "Fixture Author B"],
+        "description": "This paper investigates spaced repetition algorithms implemented into a learning game.",
+        "subject": ["Repetition", "Educational Games", "Algorithms"],
+        "publicationtype": ["Journal Articles", "Systematic Review"],
+        "publicationdateyear": 2014
+      },
+      {
+        "id": "ED508353",
+        "title": "Early Beginnings: Early Literacy Knowledge and Instruction",
+        "author": [],
+        "subject": ["Young Children", "Early Childhood Education"],
+        "publicationtype": ["Guides - General"],
+        "publicationdateyear": 2009
+      }
+    ]
+  }
+}

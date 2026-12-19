@@ -9,7 +9,14 @@
  * a record came from.
  */
 
-export type SourceId = "openalex" | "crossref" | "europe_pmc" | "ncbi_pubmed" | "arxiv";
+export type SourceId =
+  | "openalex"
+  | "crossref"
+  | "europe_pmc"
+  | "ncbi_pubmed"
+  | "arxiv"
+  | "eric"
+  | "core";
 
 /**
  * Human-readable display name per source, for any customer-facing surface
@@ -27,6 +34,8 @@ export const SOURCE_DISPLAY_NAMES: Record<SourceId, string> = {
   europe_pmc: "Europe PMC",
   ncbi_pubmed: "NCBI PubMed",
   arxiv: "arXiv",
+  eric: "ERIC",
+  core: "CORE",
 };
 
 export type PublicationType =
