@@ -16,6 +16,12 @@ Jede Aussage unten ist als **IMPLEMENTIERT / GETESTET / FREIGEGEBEN / HYPOTHESE*
 
 **Update 2026-12-18:** Alle 3 ausstehenden Datenbank-Migrationen (`20260818090000`, `20260819090000`, `20260820090000`) wurden gegen die echte Produktions-Supabase-Instanz (`dzmhibsbbwdcbzzhbpnh`) angewendet und direkt dort verifiziert (echte Transaktion mit Rollback, keine Testdaten zurückgelassen — siehe Abschnitt 3 und `docs/LAUNCH_V2_TEST_RESULTS.md`). Die beiden damit behobenen Bugs (fehlende `claim_auditor_sub_claims`-Spalte, nie erlaubtes `locale='fr'`) sind live geschlossen. Ausserdem wurden die 2 Human-Stop-Conditions geklärt: Vercel deployt den Arbeits-Branch automatisch direkt auf `tekmesis.com` (bestätigt per Vercel-API; **Entscheidung von dir: vorerst so belassen**) und die Stripe-Tax-Frage ist **erledigt** — Stripe Tax wird zwar bei keiner echten Checkout-Session tatsächlich angewendet, aber laut deiner Bestätigung (aktualisierte Treuhänder-Auskunft) wird gar keine Mehrwertsteuer benötigt, weder Schweiz noch EU-grenzüberschreitend (siehe `docs/LAUNCH_V2_LEGAL_CHECKLIST.md` Punkt 3). Kein Code-Fix nötig.
 
+**Update 2026-12-19 (Nachtarbeit):** Quality-Audit-Nacharbeit abgeschlossen (siehe `docs/LAUNCH_V2_QUALITY_AUDIT.md`): Wörterbuch-Lücke "erfolgreich" behoben, Quellen-Anzeigenamen statt interner IDs im Report, proaktiver Transparenz-Hinweis bei unübersetzbaren Wörtern, kuratierte Synonym-Toleranz in der Relevanzprüfung (§1.2, bisher höchste offene Priorität), DOI-Einreichungs-Erwartungsmanagement (§3.1), optische Angleichung des Gesamtprodukts an das neue Premium-Report-Design. Zusätzlich zwei **neue, eigenständige Red-Team-Funde** ausserhalb des ursprünglichen Audits, beide noch in derselben Nacht behoben, regressionsgetestet und deployt:
+1. **Kritisch, bereits in Produktion ausnutzbar gewesen:** `/api/report-chat` prüfte keinerlei Kaufnachweis und vertraute vom Client gesendeten Studiendaten blind — jeder konnte ohne Kauf echte, kostenpflichtige Anthropic-Anfragen auslösen, und die öffentliche `/example-report`-Seite zeigte das funktionierende Widget offen. Fix: Endpunkt verschoben nach `/api/report/[token]/chat`, verlangt jetzt ein gültiges, bezahltes Report-Token; Grunddaten werden serverseitig aus dem gespeicherten Report gelesen, nie vom Client übernommen.
+2. **Mittel, Kostenrisiko:** Die KI-gestützte Erforschbarkeits-Vorprüfung (`checkResearchability`) lief bewusst vor dem Free-Search-Rate-Limit, hatte aber selbst kein eigenes Limit — unbegrenzt viele mehrdeutige Fragen hätten unbegrenzt viele echte KI-Aufrufe auslösen können. Fix: eigenes, unabhängiges Tages-Limit pro IP (`RESEARCHABILITY_AI_DAILY_LIMIT`), fail-open wie der Rest dieser Prüfung.
+
+Beide Funde und Fixes sind live auf `tekmesis.com` verifiziert (alter Endpunkt liefert 404, neue Trennung per Unit-Test nachgewiesen).
+
 Begründung in Kürze: Alle P0-Pakete sind technisch **GETESTET** (vollständige Regressionsläufe, siehe unten), aber **keines ist formell FREIGEGEBEN** — das gesamte Projekt-Statusvokabular verlangt ausdrücklich, dass nur `ACCEPTED` als abgeschlossen gilt, und diese Freigabe liegt bei dir. Beide Human-Stop-Conditions sind jetzt geklärt (Vercel: bewusst so belassen; Stripe Tax: keine MWST nötig, bestätigt). Die ursprüngliche Such-/Synthese-Pipeline ist seit Juli live und real getestet (siehe Abschnitt 6, Risiko #2 — Korrektur). Offen bleibt nur ein echter, isolierter Testlauf der beiden neuen PKG-1/PKG-10-Module, bevor deren Flags in Produktion aktiviert werden. Sobald alle Pakete formell ACCEPTED sind und dieser Testlauf steht, steht aus heutiger Sicht nichts mehr einem **vollen GO** im Weg.
 
 ---
@@ -41,6 +47,8 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 | PKG-12 Public Evidence Library | Technisches Gerüst (Routing, SEO, Sitemap) vollständig; die 6 echten Inhalte bewusst nicht erfunden. | Gerüst GETESTET, Inhalt **BLOCKED** |
 
 **Gesamter Regressionsstand nach dem letzten Paket (PKG-12):** Lint clean, Typecheck clean, **1051/1051 Unit-Tests**, 1/1 Integrationstest, sauberer Produktionsbuild, **78/78 E2E-Tests**, **22/22 a11y-Tests**. Jeder einzelne Zwischenstand ist mit Befehl und Ergebnis in `docs/LAUNCH_V2_TEST_RESULTS.md` dokumentiert.
+
+**Stand nach der Nachtarbeit 2026-12-19:** Lint clean, Typecheck clean, **1107/1107 Unit-Tests**, sauberer Produktionsbuild, **78/78 E2E-Tests** (inkl. a11y) — nach jedem einzelnen der 8 Commits dieser Nacht vollständig neu durchlaufen, nicht nur am Ende.
 
 ---
 
@@ -85,6 +93,10 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 ~~Französischsprachige Besucher konnten vermutlich nie einen Report kaufen~~ — **erledigt** (2026-12-18): Migration `20260820090000` gegen die echte Produktionsdatenbank angewendet und per echter Transaktion verifiziert.
 
 ~~Zwei unbeantwortete Human-Stop-Conditions~~ — **teilweise erledigt**: Vercel-Frage geklärt (Auto-Deploy auf Arbeits-Branch bestätigt, von dir bewusst so belassen). Stripe-Tax-Frage ist jetzt oben als eigener, weiterhin offener Risikopunkt #1 geführt (Befund bekannt, Entscheidung/Fix noch offen).
+
+~~Follow-up-Chat-Endpunkt ohne Kaufnachweis~~ — **gefunden und behoben** (2026-12-19, eigenständiger Red-Team-Fund ausserhalb des PKG-9-Durchlaufs): `/api/report-chat` prüfte keinerlei Kaufnachweis und vertraute vom Client gesendeten Studiendaten blind — bereits in Produktion ausnutzbar, da `AI_EXTRACTION_ENABLED` seit Juli live ist, und von der öffentlichen `/example-report`-Seite aus trivial auffindbar. Endpunkt jetzt unter `/api/report/[token]/chat`, verlangt ein gültiges, bezahltes Report-Token; Grunddaten kommen serverseitig aus dem gespeicherten Report. Live verifiziert (alter Pfad liefert 404).
+
+~~Erforschbarkeits-KI-Prüfung ohne eigenes Rate-Limit~~ — **gefunden und behoben** (2026-12-19): Lief bewusst vor dem Free-Search-Limit (damit eine nicht erforschbare Frage kein Kontingent verbraucht), dadurch aber komplett ungeschützt vor unbegrenzten echten KI-Aufrufen bei mehrdeutigen Fragen. Eigenes, unabhängiges Tages-Limit pro IP ergänzt (`RESEARCHABILITY_AI_DAILY_LIMIT = 50`), fail-open wie der Rest der Prüfung.
 
 ## 7. Chancen — Top 5
 
