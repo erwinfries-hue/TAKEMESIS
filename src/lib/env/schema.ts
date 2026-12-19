@@ -72,6 +72,21 @@ export const serverEnvSchema = z.object({
   // benchmark regression against the 50 questions in
   // benchmark-questions.test.ts has been run and reviewed.
   RELEVANCE_COOCCURRENCE_ENABLED: booleanFromString.default(false),
+  // Independent kill-switch for the whole-question AI translation tier
+  // (Erwin, 2026-12-19: "Sollte... die englische Übersetzung automatisch
+  // generiert werden" — a safer alternative to extending the existing
+  // per-term AI fallback to German, which docs/OPEN_RISKS.md #29
+  // deliberately restricts to French after a real sold-bad-report
+  // incident: a context-free single-word translation of "stabiler" came
+  // back as the bare adjective "stable," flooding a report with unrelated
+  // hits). This tier only ever WIDENS the raw query string sent to the 4
+  // sources (query-translation.ts's buildAiWidenedSearchQuery) — the
+  // mechanical dictionary/compound-split concepts used for relevance
+  // SCREENING (run-search.ts) are never touched by it, so even a bad AI
+  // translation can only bring in more candidates for the existing,
+  // German-safe screening gate to reject, never relax that gate itself.
+  // Defaults to false like every other cost-relevant AI kill-switch here.
+  QUESTION_TRANSLATION_AI_ENABLED: booleanFromString.default(false),
   // Cheapest current Claude model by Erwin's explicit choice (2026-07-26) —
   // per-report AI cost matters far more than model capability at this
   // extraction/synthesis task and beta scale (15 users). See

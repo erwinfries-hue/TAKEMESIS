@@ -7,6 +7,8 @@ import { STOPWORDS as RELEVANCE_STOPWORDS } from "./relevance";
 import type { LearnedTermRepository } from "./learned-terms/learned-term-repository";
 import { SupabaseLearnedTermRepository } from "./learned-terms/supabase-learned-term-repository";
 import { translateTermsWithAi as defaultTranslateTermsWithAi } from "./learned-terms/term-translation-ai";
+import { translateQuestionWithAi as defaultTranslateQuestionWithAi } from "./question-translation-ai";
+import { recordAiCallMetric, timeAiCall } from "@/lib/ai/ai-call-metrics";
 
 /**
  * Question words and connectors that carry no search value and would
@@ -102,6 +104,21 @@ const DICTIONARIES: Partial<Record<Locale, Record<string, string>>> = {
  * französisch noch implementieren wollen" — Erwin, French-locale rollout).
  */
 const AUTO_LEARN_LOCALES = new Set<Locale>(["fr"]);
+
+/**
+ * Locales that get the whole-question AI translation tier (see
+ * buildAiWidenedSearchQuery below) when QUESTION_TRANSLATION_AI_ENABLED is
+ * on. German only, deliberately: French already has its own per-term
+ * fallback (AUTO_LEARN_LOCALES above) — adding this second, whole-question
+ * tier for French too would just double its AI cost per search for no
+ * benefit. German has no AI-assisted tier at all today (see
+ * AUTO_LEARN_LOCALES's own comment for why it's excluded from that one),
+ * which is exactly the gap this tier fills, with a design that keeps the
+ * safety property that incident required: it only ever widens the raw
+ * query sent to the 4 sources, never the concepts used for relevance
+ * screening.
+ */
+const AI_QUESTION_TRANSLATION_LOCALES = new Set<Locale>(["de"]);
 
 /**
  * German compounding lets speakers freely concatenate words — optionally
@@ -394,4 +411,70 @@ export async function buildSearchQueryConcepts(
     const translated = translateToken(token, locale, dictionary, learned);
     return translated.split(" ").filter((word) => word.length > 0);
   });
+}
+
+export interface BuildAiWidenedSearchQueryDeps {
+  translateQuestionWithAi?: typeof defaultTranslateQuestionWithAi;
+}
+
+/**
+ * Widens the mechanical (dictionary + compound-split) query string with a
+ * whole-question AI translation, for the 4 external sources' better recall
+ * of vocabulary the static dictionary doesn't cover (e.g. "Kaffee"/"Krebs"/
+ * "Schmerzen" before docs/LAUNCH_V2_READINESS.md's 2026-12-19 dictionary
+ * additions, or any future gap, since no hand-maintained list can ever be
+ * exhaustive). Deliberately additive, never a replacement — the caller's
+ * own mechanical query/concepts keep being used for relevance SCREENING
+ * unchanged (run-search.ts), so this can only ever bring in more candidates
+ * for that unaffected, German-safe gate to accept or reject, never relax
+ * the gate itself (see question-translation-ai.ts's own doc comment for
+ * the full safety rationale and the incident it avoids).
+ *
+ * Degrades to `mechanicalQuery` unchanged — silently, logging only — on any
+ * of: the feature flag off, AI not configured, this locale not in
+ * AI_QUESTION_TRANSLATION_LOCALES, the mechanical pass already translated
+ * everything (nothing to gain, so the AI call is skipped entirely — a real
+ * cost saving, not just a formality), the AI call failing/timing out, or
+ * an empty/untrustworthy AI response. A search must never fail or degrade
+ * below its pre-existing behavior because of this tier.
+ */
+export async function buildAiWidenedSearchQuery(
+  question: string,
+  locale: Locale,
+  mechanicalQuery: string,
+  deps: BuildAiWidenedSearchQueryDeps = {},
+): Promise<string> {
+  if (
+    !serverEnv.QUESTION_TRANSLATION_AI_ENABLED ||
+    !AI_QUESTION_TRANSLATION_LOCALES.has(locale) ||
+    !serverEnv.AI_EXTRACTION_ENABLED ||
+    !serverEnv.ANTHROPIC_API_KEY
+  ) {
+    return mechanicalQuery;
+  }
+
+  // Nothing left for AI to add — skip the call entirely (real cost saving).
+  if (findUntranslatedTerms(question, locale).length === 0) {
+    return mechanicalQuery;
+  }
+
+  const translateQuestionWithAi = deps.translateQuestionWithAi ?? defaultTranslateQuestionWithAi;
+
+  try {
+    const { response: translation, durationMs } = await timeAiCall("question_translation", () =>
+      translateQuestionWithAi(question, locale),
+    );
+    if (!translation) {
+      recordAiCallMetric({ call: "question_translation", durationMs, outcome: "empty" });
+      return mechanicalQuery;
+    }
+    recordAiCallMetric({ call: "question_translation", durationMs, outcome: "success" });
+
+    const mechanicalTerms = new Set(mechanicalQuery.split(" ").filter((word) => word.length > 0));
+    const newTerms = tokenize(translation, STOPWORDS_EN).filter((term) => !mechanicalTerms.has(term));
+    return newTerms.length > 0 ? `${mechanicalQuery} ${newTerms.join(" ")}` : mechanicalQuery;
+  } catch (error) {
+    console.error("AI question translation failed — continuing with the mechanical query only:", error);
+    return mechanicalQuery;
+  }
 }

@@ -14,7 +14,8 @@ export type AiCallName =
   | "report_synthesis"
   | "claim_verification"
   | "report_chat"
-  | "claim_decomposition";
+  | "claim_decomposition"
+  | "question_translation";
 export type AiCallOutcome = "success" | "empty" | "malformed" | "error";
 
 export interface AiCallMetric {

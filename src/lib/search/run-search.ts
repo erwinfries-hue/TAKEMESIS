@@ -7,7 +7,7 @@ import { dedupeRecords, normalizeDoi } from "./dedupe";
 import { screenRecords, SCREENING_VERSION, type ExclusionReason } from "./screening";
 import { rankRecords, type ScoredRecord } from "./ranking";
 import { applyFilters, NO_FILTERS, type SearchFilters } from "./filters";
-import { buildSearchQueryConcepts } from "./query-translation";
+import { buildAiWidenedSearchQuery, buildSearchQueryConcepts } from "./query-translation";
 
 /** Decision #8: max 15 studies in the detailed comparison/profile sections. */
 export const DETAILED_RESULTS_CAP = 15;
@@ -96,11 +96,16 @@ export async function runSearchWithAdapters(
   //
   // Built once as concept groups (one source term's translation per group)
   // rather than calling buildSearchQuery separately — screening needs the
-  // groups to check per-concept relevance (see relevance.ts), while the
-  // adapters/ranking only need the flattened flat string, which is exactly
-  // equivalent to buildSearchQuery's own output.
+  // groups to check per-concept relevance (see relevance.ts) and must stay
+  // on this exact mechanical translation, never the AI-widened one below.
   const sourceQueryConcepts = await buildSearchQueryConcepts(question, locale);
-  const sourceQuery = sourceQueryConcepts.flat().join(" ");
+  const mechanicalQuery = sourceQueryConcepts.flat().join(" ");
+  // Widens the raw query sent to the adapters below only — sourceQueryConcepts
+  // itself (used for screening a few lines down) is never touched by this,
+  // so even a bad AI translation can only add candidates for that
+  // unaffected, German-safe screening gate to reject, never relax it. See
+  // query-translation.ts's buildAiWidenedSearchQuery for the full rationale.
+  const sourceQuery = await buildAiWidenedSearchQuery(question, locale, mechanicalQuery);
 
   // Each source's failure is isolated — one adapter being down must not
   // prevent results from the others (docs/10, "Resilience").
