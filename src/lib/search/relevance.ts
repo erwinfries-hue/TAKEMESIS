@@ -82,6 +82,20 @@ export const STOPWORDS = new Set([
   "macht", "machst", "machen", "machte", "machten", "gemacht",
   "führt", "führst", "führen", "führte", "führten", "geführt", "generell",
   "verursacht", "verursachst", "verursachen", "verursachte", "verursachten",
+  // Found 2026-12-19 (Evidence-Library-Recherche, "Lindert Probiotika
+  // Symptome des Reizdarmsyndroms?"): "lindert" ("relieves") is the exact
+  // same class of generic connector verb as "hilft"/"wirkt" above, used
+  // across a huge number of unrelated German medical-news headlines
+  // ("X lindert Y-Symptome" is a near-universal headline template — real
+  // live examples found: "Antikörper lindert Symptome der Myasthenia
+  // gravis", "Schwarzkümmelöl lindert COVID-Symptome", none about
+  // probiotics or irritable bowel syndrome at all). Left unstopped, a
+  // 4-concept question ("probiotika", "lindert", "symptome",
+  // "reizdarmsyndroms") falls under the fractional (not full-match)
+  // relevance rule, and "lindert" + "symptome" alone cleared the 0.4
+  // threshold on 15 completely off-topic headlines sharing only that
+  // generic template, never the actual subject.
+  "lindert", "linderst", "lindern", "linderte", "linderten", "gelindert",
   // English
   "the", "and", "or", "but", "if", "then", "than", "as", "of", "to", "in",
   "on", "at", "by", "for", "with", "about", "against", "between", "into",

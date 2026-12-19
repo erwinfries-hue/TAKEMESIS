@@ -357,3 +357,28 @@ describe("isUnaskedAnimalProductionRecord", () => {
     expect(isUnaskedAnimalProductionRecord(concepts, record)).toBe(false);
   });
 });
+
+describe("meetsRelevanceThreshold — 'lindert' stopword (2026-12-19 live finding)", () => {
+  it("the real production case this fixes: 'X lindert Y-Symptome' headlines about a completely different topic no longer clear the fractional threshold", () => {
+    // Reproduces query-translation.ts's buildSearchQueryConcepts output for
+    // "Lindert Probiotika Symptome des Reizdarmsyndroms?" before the fix:
+    // ["probiotics"], ["lindert"], ["symptome"], ["reizdarmsyndroms"] — 4
+    // concepts, so the fractional (not full-match) rule applied, and real
+    // off-topic headlines like "Antikörper lindert Symptome der Myasthenia
+    // gravis" cleared 0.4 on "lindert" + "symptome" alone.
+    const record = makeRecord({
+      title: "Antikörper lindert Symptome der Myasthenia gravis",
+    });
+    const concepts = [["probiotics"], ["lindert"], ["symptome"], ["reizdarmsyndroms"]];
+    expect(meetsRelevanceThreshold(concepts, record)).toBe(false);
+  });
+
+  it("still includes a record genuinely about both the treatment and the condition", () => {
+    const record = makeRecord({
+      title: "Probiotics relieve symptoms of irritable bowel syndrome",
+      abstract: "Reizdarmsyndrom probiotics",
+    });
+    const concepts = [["probiotics"], ["lindert"], ["symptome"], ["reizdarmsyndroms"]];
+    expect(meetsRelevanceThreshold(concepts, record)).toBe(true);
+  });
+});
