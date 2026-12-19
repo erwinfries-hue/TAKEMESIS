@@ -73,6 +73,8 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 
 **Stand nach der Nachtarbeit 2026-12-19 (inkl. Recherchequalitäts-Initiative):** Lint clean, Typecheck clean, **1146/1146 Unit-Tests**, sauberer Produktionsbuild, **78/78 E2E-Tests** (inkl. a11y) — nach jedem einzelnen Commit dieser Nacht vollständig neu durchlaufen, nicht nur am Ende.
 
+**Nachtrag "Sweep automatisieren":** Der manuelle, einmalige Concept-Sweep-Scan, der am 19.12. die beiden ":innen"/"anders"-Bugs fand, ist jetzt eine permanente, automatisierte Testdatei (`src/lib/search/concept-quality-sweep.test.ts`, 38 Tests) statt eines nicht committeten Einmal-Skripts. Sie läuft bei jedem `npm run test` über alle 37 nicht-adversarialen Benchmark-Fragen und schlägt fehl, falls (a) einer der beiden bereits gefundenen Junk-Fragmente ("innen", "anders") zurückkommt, oder (b) ein neues, kurzes (≤2 Zeichen) alphabetisches Konzept-Token auftaucht, das nicht auf einer kleinen, geprüften Allowlist steht. Verifiziert: der ursprüngliche Bug (gender-suffix-Stripping testweise entfernt) wurde vom neuen Test tatsächlich erkannt, bevor der Fix wiederhergestellt wurde. Die Benchmark-Fragen selbst wurden dafür in ein eigenes, wiederverwendbares Modul (`src/lib/classification/benchmark-questions.ts`) ausgelagert, damit sie nicht dupliziert werden müssen. **Stand danach:** 1191/1191 Unit-Tests, Lint/Typecheck/Build/78 E2E weiterhin clean.
+
 ---
 
 ## 3. Wissenschaftliche Qualität
