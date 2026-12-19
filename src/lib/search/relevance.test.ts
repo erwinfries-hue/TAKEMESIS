@@ -309,6 +309,22 @@ describe("isUnaskedAnimalProductionRecord", () => {
     expect(isUnaskedAnimalProductionRecord(creatineMuscleGrowthConcepts, crayfish)).toBe(true);
   });
 
+  it("the real venue-only case this fixes (2026-12-19): a title with no species word, published in an animal-production-only journal", () => {
+    const record = makeRecord({
+      title: "Muscle Creatine: Its Possible Relationship to Inherited Differences in the Growth Potential on Argentine Deficient Diets",
+      venue: "Poultry Science",
+    });
+    expect(isUnaskedAnimalProductionRecord(creatineMuscleGrowthConcepts, record)).toBe(true);
+  });
+
+  it("never flags a record in a general nutrition/physiology venue that merely also publishes some animal studies", () => {
+    const record = makeRecord({
+      title: "Creatine supplementation and muscle growth in humans",
+      venue: "British Journal of Nutrition",
+    });
+    expect(isUnaskedAnimalProductionRecord(creatineMuscleGrowthConcepts, record)).toBe(false);
+  });
+
   it("never flags lab-model-organism studies (rat, mice, pig) — a deliberately narrow first version, also found live 2026-12-19: these are legitimate animal evidence (flagged elsewhere as such), not farmed-food-production false positives", () => {
     const rat = makeRecord({ title: "Growth hormone effects on creatine uptake by muscle in the hypophysectomized rat" });
     const mice = makeRecord({ title: "A study on the effect of feeding creatine on growth and its distribution in the liver and muscle of normal mice" });

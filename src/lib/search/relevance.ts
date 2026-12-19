@@ -448,12 +448,32 @@ const ANIMAL_PRODUCTION_SPECIES_TERMS = new Set([
 ]);
 
 /**
+ * Unambiguous animal-production-only venue words — journals whose entire
+ * scope is farmed-animal science, so a record published there is never
+ * about direct human evidence even when its title has no species name at
+ * all. Real case found live, 2026-12-19: "Muscle Creatine: Its Possible
+ * Relationship to Inherited Differences in the Growth Potential on
+ * Argentine Deficient Diets" (venue: "Poultry Science") — a real creatine/
+ * muscle-growth title match with no species word in it, which the
+ * title-only, species-name check above would miss entirely. Deliberately
+ * narrow: general nutrition/physiology journals that merely *also* publish
+ * some animal studies (e.g. "British Journal of Nutrition", seen in the
+ * same live pull for a genuine fish-feed paper) are NOT included here —
+ * only journals whose whole remit is animal production, where this
+ * wouldn't risk excluding a real human study that happened to appear
+ * there.
+ */
+const ANIMAL_PRODUCTION_VENUE_TERMS = new Set(["poultry", "aquaculture", "livestock"]);
+
+/**
  * True when `record`'s title mentions a farmed-production species (see
- * ANIMAL_PRODUCTION_SPECIES_TERMS) that the original question itself never
- * asked about — i.e. the match is real, but the record's actual subject is
- * animal-husbandry/aquaculture nutrition, not the human question asked.
- * Checks the title only (not the abstract): every real case found live had
- * the species name in the title itself, and restricting to the title keeps
+ * ANIMAL_PRODUCTION_SPECIES_TERMS), or its venue is an animal-production-
+ * only journal (see ANIMAL_PRODUCTION_VENUE_TERMS), and the original
+ * question itself never asked about that species/domain — i.e. the match
+ * is real, but the record's actual subject is animal-husbandry/aquaculture
+ * nutrition, not the human question asked. The species check looks at the
+ * title only (not the abstract): every real case found live had the
+ * species name in the title itself, and restricting to the title keeps
  * this narrow — a human study that merely discusses a farmed-animal model
  * in its abstract (e.g. a translational comparison) is not excluded by
  * this. If the question's own concepts already mention one of these
@@ -464,12 +484,20 @@ export function isUnaskedAnimalProductionRecord(
   concepts: string[][],
   record: NormalizedRecord,
 ): boolean {
-  const questionTerms = concepts.flat();
-  if (questionTerms.some((term) => ANIMAL_PRODUCTION_SPECIES_TERMS.has(term.toLowerCase()))) {
+  const questionTerms = concepts.flat().map((term) => term.toLowerCase());
+  if (
+    questionTerms.some(
+      (term) => ANIMAL_PRODUCTION_SPECIES_TERMS.has(term) || ANIMAL_PRODUCTION_VENUE_TERMS.has(term),
+    )
+  ) {
     return false;
   }
   const titleTerms = tokenize(record.title ?? "");
-  return titleTerms.some((term) => ANIMAL_PRODUCTION_SPECIES_TERMS.has(term));
+  if (titleTerms.some((term) => ANIMAL_PRODUCTION_SPECIES_TERMS.has(term))) {
+    return true;
+  }
+  const venueTerms = tokenize(record.venue ?? "");
+  return venueTerms.some((term) => ANIMAL_PRODUCTION_VENUE_TERMS.has(term));
 }
 
 /**

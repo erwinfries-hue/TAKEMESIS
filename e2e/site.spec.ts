@@ -17,12 +17,13 @@ const contentPages = [
   // "token genuinely doesn't exist" branch, which has its own heading.
   { path: "/report/some-random-token", heading: "Report nicht verfügbar" },
   { path: "/this-page-does-not-exist", heading: "Diese Seite konnten wir nicht finden" },
-  // LAUNCH_V2_PLAN.md PKG-12 — real, testable now even though
-  // evidenceChecks is empty: the index page's honest empty state. Locale-
-  // prefixed (unlike the legacy bare paths above): /evidence never existed
-  // before path-based i18n, so it gets no legacy redirect in middleware.ts
-  // — every internal link to it is already locale-prefixed.
+  // LAUNCH_V2_PLAN.md PKG-12. Locale-prefixed (unlike the legacy bare paths
+  // above): /evidence never existed before path-based i18n, so it gets no
+  // legacy redirect in middleware.ts — every internal link to it is
+  // already locale-prefixed.
   { path: "/de/evidence", heading: "Evidence Library" },
+  // First real entry, added 2026-12-19 (docs/LAUNCH_V2_READINESS.md).
+  { path: "/de/evidence/kreatin-muskelaufbau", heading: "Hilft Kreatin beim Muskelaufbau?" },
 ];
 
 for (const { path, heading } of contentPages) {
@@ -58,11 +59,17 @@ test("an unknown evidence-check slug returns a real 404, not a fabricated page (
   await expect(page.getByText("Fehler 404")).toBeVisible();
 });
 
-test("the evidence library shows an honest empty state (no fabricated checks) while none are published yet", async ({
+test("the evidence library lists the real published check with its real verdict and sources, not fabricated content (LAUNCH_V2_PLAN.md PKG-12)", async ({
   page,
 }) => {
   await page.goto("/de/evidence");
-  await expect(page.getByText("Noch keine Evidence Checks veröffentlicht")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Hilft Kreatin beim Muskelaufbau\?/ })).toBeVisible();
+  await expect(page.getByText("Teilweise unterstützt")).toBeVisible();
+
+  await page.goto("/de/evidence/kreatin-muskelaufbau");
+  await expect(
+    page.getByRole("link", { name: /Creatine Supplementation for Muscle Growth/ }),
+  ).toHaveAttribute("href", "https://doi.org/10.3390/nu14061255");
 });
 
 test("the evidence library has correct hreflang alternates for all three locales", async ({ page }) => {

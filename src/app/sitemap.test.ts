@@ -1,4 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Isolates this file's "9 static routes" count from how many real evidence
+// checks exist (src/content/evidence-checks.ts gained its first real entry
+// 2026-12-19) — that dynamic-entry behavior has its own dedicated coverage
+// in sitemap-evidence-checks.test.ts, with its own mocked fixture.
+vi.mock("@/content/evidence-checks", () => ({ evidenceChecks: [] }));
+
 import sitemap from "./sitemap";
 
 describe("sitemap", () => {
