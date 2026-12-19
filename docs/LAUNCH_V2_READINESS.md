@@ -32,6 +32,17 @@ Beide Funde und Fixes sind live auf `tekmesis.com` verifiziert (alter Endpunkt l
 
 Alle 4 Funde live verifiziert, alle Fixes regressionsgetestet (Lint, Typecheck, 1116 Unit-Tests, Build, 78 E2E-Tests) und auf `tekmesis.com` deployt.
 
+**Update 2026-12-19, Recherchequalitäts-Initiative (auf Erwins ausdrücklichen Wunsch, "Kernversprechen" verbessern):** Ausgelöst durch einen realen Screenshot von Erwins eigener Vorzeige-Beispielfrage ("Welchen Einfluss hat Multitasking auf die Arbeitsleistung?"), die nur themenfremde indonesische HR-/Vergütungspapers statt echter kognitionspsychologischer Multitasking-Forschung zeigte. Fünf Massnahmen, priorisiert nach Risiko:
+1. **Quellenrouting erweitert** (#1): "arbeit-produktivitaet" und "lernen-bildung" bekommen Europe PMC als Ergänzung (gleiches Muster wie psychologie-wohlbefinden, 2026-12-18) — kognitionspsychologische Literatur ist dort stark indexiert.
+2. **Echte Regression im eigenen Fix gefunden und behoben:** Die Nacht-vorherige Europe-PMC-`resultType=lite`-Korrektur (Timeout-Fix) hatte einen Nebeneffekt, der erst beim vollen Pipeline-Test sichtbar wurde — `lite` liefert NIE Abstract-Text, wodurch echte Europe-PMC-Treffer das Relevanz-Screening nicht mehr bestanden (0 von 15 kamen durch). Fix: separater, gezielter Zweit-Abruf pro Treffer (gleiches Muster wie ncbi.ts), live gemessen ~4.3s für 15 parallele Einzelabrufe statt 24s für einen Sammelabruf.
+3. **#0 — Vorhandene Quellen-Scores nutzen:** OpenAlex/Crossref liefern längst eigene Relevanz-Scores, die bisher komplett verworfen wurden. Statt der absoluten (nicht vergleichbaren) Zahlen wird die eigene Ergebnis-Reihenfolge jeder Quelle als zusätzliches, schwaches Ranking-Signal genutzt (reziproker Rang) — funktioniert einheitlich für alle Quellen, auch die ohne eigenes Score-Feld.
+4. **#2 — Titel-Gewichtung im Ranking:** Ein Titel-Treffer zählt jetzt doppelt so stark wie ein reiner Abstract-Treffer (nur Ranking, keine Auswirkung auf Ein-/Ausschluss).
+5. **#5 — ERIC als neue Quelle gebaut und live:** Bildungsfachliteratur-API (api.ies.ed.gov), kostenlos, kein Key nötig — war bereits als "optional P1" geplant, jetzt live-verifiziert umgesetzt für "Lernen & Bildung".
+6. **#4 — CORE als neue Quelle vorbereitet, aber NICHT live:** Volltext-Zugang (core.ac.uk), braucht einen kostenlosen, selbst zu registrierenden API-Key — bei Erwin angefragt (noch nicht bestätigt). Code + Tests stehen, gegen die echte, live verifizierte Antwortstruktur geprüft, aber bewusst noch nicht ins Routing eingehängt, bis ein echter, authentifizierter Testlauf steht.
+7. **#3 — Co-Occurrence-Prüfung konzeptionell vorbereitet, NICHT umgesetzt:** verändert das Screening selbst (was als Evidenz zählt), nicht nur die Reihenfolge — bewusst zurückgestellt, bis ein voller Testlauf gegen die 50 Benchmark-Fragen steht.
+
+Alle Fixes/Pakete 1-5 regressionsgetestet (Lint, Typecheck, 1138 Unit-Tests, Build, 78 E2E-Tests) und auf `tekmesis.com` deployt. Noch offen: CORE-Key, Co-Occurrence-Umsetzung, weitere Quellenkandidaten (Semantic Scholar — Zugangslage derzeit zu unsicher; Lens.org — Genehmigungsverfahren nötig; PsycINFO — nur kostenpflichtig lizenzierbar, entfällt).
+
 Begründung in Kürze: Alle P0-Pakete sind technisch **GETESTET** (vollständige Regressionsläufe, siehe unten), aber **keines ist formell FREIGEGEBEN** — das gesamte Projekt-Statusvokabular verlangt ausdrücklich, dass nur `ACCEPTED` als abgeschlossen gilt, und diese Freigabe liegt bei dir. Beide Human-Stop-Conditions sind jetzt geklärt (Vercel: bewusst so belassen; Stripe Tax: keine MWST nötig, bestätigt). Die ursprüngliche Such-/Synthese-Pipeline ist seit Juli live und real getestet (siehe Abschnitt 6, Risiko #2 — Korrektur). Offen bleibt nur ein echter, isolierter Testlauf der beiden neuen PKG-1/PKG-10-Module, bevor deren Flags in Produktion aktiviert werden. Sobald alle Pakete formell ACCEPTED sind und dieser Testlauf steht, steht aus heutiger Sicht nichts mehr einem **vollen GO** im Weg.
 
 ---
@@ -58,7 +69,7 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 
 **Gesamter Regressionsstand nach dem letzten Paket (PKG-12):** Lint clean, Typecheck clean, **1051/1051 Unit-Tests**, 1/1 Integrationstest, sauberer Produktionsbuild, **78/78 E2E-Tests**, **22/22 a11y-Tests**. Jeder einzelne Zwischenstand ist mit Befehl und Ergebnis in `docs/LAUNCH_V2_TEST_RESULTS.md` dokumentiert.
 
-**Stand nach der Nachtarbeit 2026-12-19:** Lint clean, Typecheck clean, **1116/1116 Unit-Tests**, sauberer Produktionsbuild, **78/78 E2E-Tests** (inkl. a11y) — nach jedem einzelnen der 9 Commits dieser Nacht vollständig neu durchlaufen, nicht nur am Ende.
+**Stand nach der Nachtarbeit 2026-12-19 (inkl. Recherchequalitäts-Initiative):** Lint clean, Typecheck clean, **1138/1138 Unit-Tests**, sauberer Produktionsbuild, **78/78 E2E-Tests** (inkl. a11y) — nach jedem einzelnen Commit dieser Nacht vollständig neu durchlaufen, nicht nur am Ende.
 
 ---
 
