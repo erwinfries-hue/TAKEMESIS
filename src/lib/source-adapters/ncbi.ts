@@ -208,9 +208,27 @@ function commonParams(url: URL): void {
  * `AND` between every term forces a strict intersection instead, per
  * NCBI's own documented search syntax (https://www.ncbi.nlm.nih.gov/books/NBK25501/).
  */
+/**
+ * Live-verified 2026-12-19 (docs/LAUNCH_V2_READINESS.md): query-translation.ts's
+ * tokenize() strips hyphens before splitting, so "omega-3" arrives here as
+ * two separate tokens, "omega" and "3" — and ANDing a bare 1-2 digit
+ * fragment in with real search terms reliably zeroes out PubMed's whole
+ * result set (confirmed directly against the E-utilities API: "omega AND
+ * risk AND heart AND attack" → 31 hits, adding "AND 3" → 0 hits). A bare
+ * short digit never carries search meaning on its own here, so it's
+ * dropped before the strict AND-join — unless that would empty the term
+ * list entirely, in which case the original tokens are kept rather than
+ * sending PubMed an empty query.
+ */
+function isBareShortDigit(term: string): boolean {
+  return /^\d{1,2}$/.test(term);
+}
+
 function buildPubmedTerm(query: string): string {
   const terms = query.split(/\s+/).filter(Boolean);
-  return terms.length > 1 ? terms.join(" AND ") : query;
+  const meaningfulTerms = terms.filter((term) => !isBareShortDigit(term));
+  const effectiveTerms = meaningfulTerms.length > 0 ? meaningfulTerms : terms;
+  return effectiveTerms.length > 1 ? effectiveTerms.join(" AND ") : effectiveTerms[0];
 }
 
 function buildEsearchUrl(params: SourceSearchParams): string {

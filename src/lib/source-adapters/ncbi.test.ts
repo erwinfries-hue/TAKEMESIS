@@ -32,6 +32,51 @@ describe("ncbiAdapter.search", () => {
     vi.unstubAllGlobals();
   });
 
+  it("drops bare 1-2 digit fragments before the AND-join (live bug 2026-12-19: 'omega-3' tokenizes to 'omega'+'3', and AND-ing in a bare '3' zeroed every result for a well-researched topic — confirmed directly against E-utilities: 'omega AND risk AND heart AND attack' = 31 hits, adding 'AND 3' = 0)", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(esearchFixture))
+      .mockResolvedValueOnce(jsonResponse(esummaryFixture))
+      .mockResolvedValueOnce(textResponse(EMPTY_EFETCH));
+    vi.stubGlobal("fetch", fetchImpl);
+
+    await ncbiAdapter.search({ query: "omega 3 risk heart attack" });
+    const esearchUrl = new URL(fetchImpl.mock.calls[0][0] as string);
+    expect(esearchUrl.searchParams.get("term")).toBe("omega AND risk AND heart AND attack");
+
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps a bare digit when filtering it out would leave nothing to search", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(esearchFixture))
+      .mockResolvedValueOnce(jsonResponse(esummaryFixture))
+      .mockResolvedValueOnce(textResponse(EMPTY_EFETCH));
+    vi.stubGlobal("fetch", fetchImpl);
+
+    await ncbiAdapter.search({ query: "3 19" });
+    const esearchUrl = new URL(fetchImpl.mock.calls[0][0] as string);
+    expect(esearchUrl.searchParams.get("term")).toBe("3 AND 19");
+
+    vi.unstubAllGlobals();
+  });
+
+  it("leaves longer numbers (years, dosages) untouched", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(esearchFixture))
+      .mockResolvedValueOnce(jsonResponse(esummaryFixture))
+      .mockResolvedValueOnce(textResponse(EMPTY_EFETCH));
+    vi.stubGlobal("fetch", fetchImpl);
+
+    await ncbiAdapter.search({ query: "vitamin d 2024 dosage 500" });
+    const esearchUrl = new URL(fetchImpl.mock.calls[0][0] as string);
+    expect(esearchUrl.searchParams.get("term")).toBe("vitamin AND d AND 2024 AND dosage AND 500");
+
+    vi.unstubAllGlobals();
+  });
+
   it("chains esearch -> esummary -> efetch and normalizes into NormalizedRecord shape, including abstracts", async () => {
     const fetchImpl = vi
       .fn()

@@ -251,6 +251,25 @@ describe("buildSearchQuery", () => {
     expect(query).not.toMatch(/\berfolgreich\b/);
   });
 
+  it("translates 'herzinfarkt' (live bug found 2026-12-19: this exact question returned 0 PubMed results because 'herzinfarkt' had no dictionary entry and its compound-split also failed, since 'infarkt' alone wasn't known either)", async () => {
+    const query = await buildSearchQuery("Senkt Omega-3 das Risiko für Herzinfarkt?", "de");
+    expect(query).toContain("heart");
+    expect(query).toContain("attack");
+    expect(query).not.toMatch(/\bherzinfarkt\b/);
+  });
+
+  it("translates demographic terms needed for sex/age-difference questions (live bug found 2026-12-19: 'Intervallfasten bei postmenopausalen Frauen' returned 0 PubMed results because 'Frauen'/'postmenopausalen'/'Insulinsensitivität' were all untranslated)", async () => {
+    const query = await buildSearchQuery(
+      "Verbessert Intervallfasten die Insulinsensitivität bei postmenopausalen Frauen?",
+      "de",
+    );
+    expect(query).toContain("women");
+    expect(query).toContain("postmenopausal");
+    expect(query).toContain("insulin sensitivity");
+    expect(query).not.toMatch(/\bfrauen\b/);
+    expect(query).not.toMatch(/\bpostmenopausalen\b/);
+  });
+
 });
 
 describe("buildSearchQueryConcepts", () => {

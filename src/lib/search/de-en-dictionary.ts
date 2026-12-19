@@ -94,6 +94,20 @@ export const DE_EN_DICTIONARY: Record<string, string> = {
   erwachsene: "adults",
   erwachsenen: "adults",
   kinder: "children",
+  // Live-verifiziert 2026-12-19 (docs/LAUNCH_V2_READINESS.md): fehlende
+  // Einträge für "Frauen"/"postmenopausalen"/"Insulinsensitivität" liessen
+  // diese Wörter unübersetzt im Suchbegriff stehen — bei NCBI (strikte
+  // UND-Verknüpfung aller Wörter, siehe ncbi.ts) genügt schon ein einziges
+  // unübersetztes Wort, um 0 Treffer für ein gut erforschtes Thema
+  // (Intervallfasten bei postmenopausalen Frauen) zu erzeugen.
+  frauen: "women",
+  frau: "woman",
+  männer: "men",
+  mann: "man",
+  postmenopausalen: "postmenopausal",
+  postmenopausaler: "postmenopausal",
+  postmenopausale: "postmenopausal",
+  insulinsensitivität: "insulin sensitivity",
   allgemeine: "general",
   allgemeinen: "general",
   allgemeines: "general",
@@ -152,6 +166,14 @@ export const DE_EN_DICTIONARY: Record<string, string> = {
   herzgesundheit: "heart health",
   herzerkrankung: "heart disease",
   herzerkrankungen: "heart disease",
+  // Live-verifiziert 2026-12-19 (docs/LAUNCH_V2_READINESS.md): die PubMed-Suche
+  // lieferte für "Senkt Omega-3 das Risiko für Herzinfarkt?" 0 Treffer, obwohl
+  // das Thema extrem gut erforscht ist — "infarkt" allein ist kein
+  // Dictionary-Eintrag, also scheitert auch der Kompositum-Split von
+  // "herzinfarkt" ("herz"+"infarkt"), und das deutsche Wort blieb unübersetzt
+  // im an die 4 Quellen gesendeten Suchbegriff stehen.
+  herzinfarkt: "heart attack",
+  myokardinfarkt: "myocardial infarction",
   blutdruck: "blood pressure",
   bluthochdruck: "high blood pressure",
   cholesterin: "cholesterol",
