@@ -5,6 +5,9 @@ vi.mock("@/lib/env/server", () => ({
 }));
 
 import { checkResearchability, isConfidentlyResearchable } from "./researchability";
+import type { RateLimiter } from "@/lib/security/rate-limiter";
+
+const TEST_IP = "203.0.113.1";
 
 describe("isConfidentlyResearchable", () => {
   it("recognizes an effect/relationship question as confidently researchable (German)", () => {
@@ -37,18 +40,21 @@ describe("isConfidentlyResearchable", () => {
 });
 
 describe("checkResearchability", () => {
-  it("uses the fast path (no AI call) for a confidently researchable question", async () => {
+  it("uses the fast path (no AI call, no rate-limit check) for a confidently researchable question", async () => {
     const classifyResearchability = vi.fn();
-    const result = await checkResearchability("Hilft Kreatin beim Muskelaufbau?", "de", {
+    const rateLimiter: RateLimiter = { consume: vi.fn() };
+    const result = await checkResearchability("Hilft Kreatin beim Muskelaufbau?", "de", TEST_IP, {
       classifyResearchability,
+      rateLimiter,
     });
     expect(result).toEqual({ researchable: true, source: "fast_path" });
     expect(classifyResearchability).not.toHaveBeenCalled();
+    expect(rateLimiter.consume).not.toHaveBeenCalled();
   });
 
   it("calls the AI classifier for an ambiguous question and returns its verdict", async () => {
     const classifyResearchability = vi.fn().mockResolvedValue(false);
-    const result = await checkResearchability("Warum ist der Eiffelturm so hoch?", "de", {
+    const result = await checkResearchability("Warum ist der Eiffelturm so hoch?", "de", TEST_IP, {
       classifyResearchability,
     });
     expect(result).toEqual({ researchable: false, source: "ai" });
@@ -57,7 +63,7 @@ describe("checkResearchability", () => {
 
   it("fails open when the AI classifier returns null", async () => {
     const classifyResearchability = vi.fn().mockResolvedValue(null);
-    const result = await checkResearchability("Warum ist der Eiffelturm so hoch?", "de", {
+    const result = await checkResearchability("Warum ist der Eiffelturm so hoch?", "de", TEST_IP, {
       classifyResearchability,
     });
     expect(result).toEqual({ researchable: true, source: "ai_unavailable" });
@@ -65,7 +71,7 @@ describe("checkResearchability", () => {
 
   it("fails open when the AI classifier throws", async () => {
     const classifyResearchability = vi.fn().mockRejectedValue(new Error("network down"));
-    const result = await checkResearchability("Warum ist der Eiffelturm so hoch?", "de", {
+    const result = await checkResearchability("Warum ist der Eiffelturm so hoch?", "de", TEST_IP, {
       classifyResearchability,
     });
     expect(result).toEqual({ researchable: true, source: "ai_unavailable" });

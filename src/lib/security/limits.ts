@@ -35,3 +35,20 @@ export const ADMIN_LOGIN_DAILY_LIMIT = 20;
  * REPORT_CHAT_DAILY_LIMIT.
  */
 export const CLAIM_AUDITOR_DAILY_LIMIT = 20;
+
+/**
+ * Per IP per UTC day, on the researchability AI check inside the free
+ * search flow (red-team finding, 2026-12-19). classification/
+ * researchability.ts's AI branch runs deliberately *before*
+ * checkFreeSearchLimit (so a non-researchable question doesn't burn the
+ * user's free-search quota) — but that also meant it ran before ANY rate
+ * limit at all: the cheap fast path only catches questions using a fixed
+ * set of connector-verb terms, trivially avoidable, so an attacker sending
+ * many distinct ambiguous questions could trigger unlimited real,
+ * billed Anthropic calls with nothing to stop them. Deliberately higher
+ * than REPORT_CHAT_DAILY_LIMIT/CLAIM_AUDITOR_DAILY_LIMIT: this runs for
+ * every ambiguous free-search question, not just an explicit premium/
+ * opt-in action, so a legitimate visitor trying several real questions in
+ * a day must not be blocked by it.
+ */
+export const RESEARCHABILITY_AI_DAILY_LIMIT = 50;

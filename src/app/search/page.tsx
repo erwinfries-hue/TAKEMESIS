@@ -250,15 +250,24 @@ export default async function SearchPage({
     ),
   );
 
+  const headerStore = await headers();
+  const clientIdentifier =
+    headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    headerStore.get("x-real-ip") ??
+    "unknown";
+
   // Researchability gate (docs/OPEN_RISKS.md #34/#35 — decided 2026-08-05):
   // catches a question type no rephrasing or better source coverage could
   // fix (a specific factual/trivia question, not a general effect/
   // relationship question), before the costly search or the free-search
   // quota is spent. Skipped entirely for the DOI-lookup flow — comparing
   // against a specific known study is a different, always-legitimate use
-  // case, not a freeform question this check is about.
+  // case, not a freeform question this check is about. `clientIdentifier`
+  // is passed through so its own AI branch can rate-limit itself
+  // independently of checkFreeSearchLimit below (red-team finding,
+  // 2026-12-19 — see RESEARCHABILITY_AI_DAILY_LIMIT).
   if (!seedDoi) {
-    const researchability = await checkResearchability(question, locale);
+    const researchability = await checkResearchability(question, locale, clientIdentifier);
     if (!researchability.researchable) {
       await track({
         eventName: "not_researchable",
@@ -274,11 +283,6 @@ export default async function SearchPage({
 
   // Domain confirmed: check the free-search limit (decision #7) right before
   // the costly step — the classification/clarification above is free/local.
-  const headerStore = await headers();
-  const clientIdentifier =
-    headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    headerStore.get("x-real-ip") ??
-    "unknown";
   const { allowed } = await checkFreeSearchLimit(clientIdentifier);
   if (!allowed) {
     return (

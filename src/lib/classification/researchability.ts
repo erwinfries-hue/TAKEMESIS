@@ -2,6 +2,10 @@ import "server-only";
 import type { Locale } from "@/lib/i18n/config";
 import { serverEnv } from "@/lib/env/server";
 import { classifyResearchability as defaultClassifyResearchability } from "@/lib/ai/researchability-classification";
+import { dailyWindowKey, hashRateLimitKey } from "@/lib/security/rate-limit-key";
+import { getRateLimiter } from "@/lib/security/get-rate-limiter";
+import type { RateLimiter } from "@/lib/security/rate-limiter";
+import { RESEARCHABILITY_AI_DAILY_LIMIT } from "@/lib/security/limits";
 
 /**
  * Cheap fast path (docs/OPEN_RISKS.md #34's follow-up decision, "hybrid" —
@@ -70,11 +74,12 @@ export function isConfidentlyResearchable(question: string, locale: Locale): boo
 export interface ResearchabilityResult {
   researchable: boolean;
   /** Admin/analytics visibility only — never surfaced to the user. */
-  source: "fast_path" | "ai" | "ai_unavailable";
+  source: "fast_path" | "ai" | "ai_unavailable" | "ai_rate_limited";
 }
 
 export interface CheckResearchabilityDeps {
   classifyResearchability?: typeof defaultClassifyResearchability;
+  rateLimiter?: RateLimiter;
 }
 
 /**
@@ -85,10 +90,21 @@ export interface CheckResearchabilityDeps {
  * open: this check must never be the reason search stops working when AI
  * isn't provisioned, same graceful-degradation contract as every other
  * AI-gated feature in this app.
+ *
+ * `clientIdentifier` gates only the AI branch (red-team finding,
+ * 2026-12-19, RESEARCHABILITY_AI_DAILY_LIMIT): this runs *before*
+ * checkFreeSearchLimit by design, so without its own independent limit an
+ * attacker sending many distinct ambiguous questions (easy — the fast
+ * path is a fixed, avoidable term list) could trigger unlimited real,
+ * billed Anthropic calls. Exhausting this budget fails open the same way
+ * AI-unavailable does — it only ever stops the AI *spend*, never blocks a
+ * real visitor's search; the downstream free-search limit still bounds
+ * overall cost.
  */
 export async function checkResearchability(
   question: string,
   locale: Locale,
+  clientIdentifier: string,
   deps: CheckResearchabilityDeps = {},
 ): Promise<ResearchabilityResult> {
   if (isConfidentlyResearchable(question, locale)) {
@@ -97,6 +113,18 @@ export async function checkResearchability(
 
   if (!serverEnv.AI_EXTRACTION_ENABLED || !serverEnv.ANTHROPIC_API_KEY) {
     return { researchable: true, source: "ai_unavailable" };
+  }
+
+  const rateLimiter = deps.rateLimiter ?? getRateLimiter();
+  const hashedKey = hashRateLimitKey(`researchability-ai:${clientIdentifier}`);
+  if (hashedKey) {
+    const { allowed } = await rateLimiter.consume(
+      dailyWindowKey(hashedKey),
+      RESEARCHABILITY_AI_DAILY_LIMIT,
+    );
+    if (!allowed) {
+      return { researchable: true, source: "ai_rate_limited" };
+    }
   }
 
   const classifyResearchability = deps.classifyResearchability ?? defaultClassifyResearchability;
