@@ -283,6 +283,39 @@ describe("buildSearchQuery", () => {
     expect(query).not.toMatch(/\btyp\b/);
   });
 
+  it("translates the red-meat/colon-cancer question (found 2026-12-19, follow-up sweep: 'Erhöht rotes Fleisch das Darmkrebsrisiko?' sent the fully untranslated German compound 'darmkrebsrisiko' — one of the best-studied topics in nutrition epidemiology — to all 4 sources)", async () => {
+    const query = await buildSearchQuery("Erhöht rotes Fleisch das Darmkrebsrisiko?", "de");
+    expect(query).toBe("red meat colon cancer risk");
+  });
+
+  it("translates 'kaffee'/'gesättigtes'/'fett'/'ungesund'/'lebenserwartung'/'alkohol'/'schmerzen'/'chronische'/'psychische'/'autismus' (found 2026-12-19, follow-up sweep across the 50-question benchmark set)", async () => {
+    expect(await buildSearchQuery("Verbessert Kaffee die Lebenserwartung?", "de")).toBe(
+      "coffee life expectancy",
+    );
+    expect(await buildSearchQuery("Ist gesättigtes Fett ungesund für das Herz?", "de")).toBe(
+      "saturated fat unhealthy heart",
+    );
+    expect(await buildSearchQuery("Erhöht Alkoholkonsum in geringen Mengen die Lebenserwartung?", "de")).toContain(
+      "alcohol consumption",
+    );
+    const chronicPainQuery = await buildSearchQuery("Wirkt Akupunktur gegen chronische Schmerzen?", "de");
+    expect(chronicPainQuery).toContain("chronic");
+    expect(chronicPainQuery).toContain("pain");
+    expect(
+      await buildSearchQuery("Wirkt sich Grünfläche in der Nachbarschaft auf die psychische Gesundheit aus?", "de"),
+    ).toContain("mental health");
+    expect(await buildSearchQuery("Verursachen Impfungen Autismus?", "de")).toBe("vaccines autism");
+  });
+
+  it("drops the 'macht'/'führt'/'verursacht'/'generell' connector verbs and modifier (found 2026-12-19, same class as 'hilft'/'wirkt' above — a record could otherwise clear the relevance bar on the connector plus one generic noun alone)", async () => {
+    expect(await buildSearchQuery("Macht Erfolg glücklich?", "de")).not.toMatch(/\bmacht\b/);
+    expect(await buildSearchQuery("Führt hoher Zuckerkonsum bei Kindern zu Verhaltensauffälligkeiten?", "de")).not.toMatch(
+      /\bführt\b/,
+    );
+    expect(await buildSearchQuery("Verursachen Impfungen Autismus?", "de")).not.toMatch(/\bverursachen\b/);
+    expect(await buildSearchQuery("Schadet Multitasking generell?", "de")).not.toMatch(/\bgenerell\b/);
+  });
+
 });
 
 describe("buildSearchQueryConcepts", () => {

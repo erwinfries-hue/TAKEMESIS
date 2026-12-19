@@ -70,6 +70,18 @@ export const STOPWORDS = new Set([
   // a strength-training question with nothing to do with libraries or
   // mythology.
   "anders",
+  // Found 2026-12-19 (follow-up sweep, Erwin: "Ich strebe das Optimum an"):
+  // "macht"/"machen" ("makes") and "führt"/"führen" ("leads to") are the
+  // same class of generic connector verb as "hilft"/"wirkt" above ("Macht
+  // Erfolg glücklich?", "Führt hoher Zuckerkonsum... zu
+  // Verhaltensauffälligkeiten?") but were never added — same risk: a
+  // record could clear the relevance bar on the connector verb plus one
+  // generic noun, never the question's actual subject. "generell"
+  // ("generally") is a content-free modifier in the same vein as "auch"/
+  // "nur" above.
+  "macht", "machst", "machen", "machte", "machten", "gemacht",
+  "führt", "führst", "führen", "führte", "führten", "geführt", "generell",
+  "verursacht", "verursachst", "verursachen", "verursachte", "verursachten",
   // English
   "the", "and", "or", "but", "if", "then", "than", "as", "of", "to", "in",
   "on", "at", "by", "for", "with", "about", "against", "between", "into",

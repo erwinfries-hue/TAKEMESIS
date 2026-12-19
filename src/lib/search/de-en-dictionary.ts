@@ -185,6 +185,28 @@ export const DE_EN_DICTIONARY: Record<string, string> = {
   herzfrequenz: "heart rate",
   ausdauersport: "endurance sport",
   ausdauertraining: "endurance training",
+  // Found 2026-12-19 (follow-up sweep, Erwin: "Ich strebe das Optimum an"):
+  // "krebs"/"darm" are core German health vocabulary with no entry at all,
+  // so "Erhöht rotes Fleisch das Darmkrebsrisiko?" — one of the
+  // best-studied topics in nutrition epidemiology (IARC classified red
+  // meat as a Group 2A carcinogen in 2015) — sent the fully untranslated
+  // German compound "darmkrebsrisiko" to all 4 sources. "darmkrebs" is
+  // added directly (not just via darm+krebs compound-split) so the
+  // existing splitCompound() can still resolve "darmkrebsrisiko" through
+  // it ("darmkrebs" + "risiko", both now known).
+  krebs: "cancer",
+  darm: "intestine",
+  darmkrebs: "colon cancer",
+  // Same sweep: "infarkt" alone (not just inside "herzinfarkt", already
+  // covered above) is its own standalone token in "...nach einem Infarkt?".
+  infarkt: "heart attack",
+  herzfunktion: "cardiac function",
+  chronische: "chronic",
+  schmerzen: "pain",
+  ungesund: "unhealthy",
+  autismus: "autism",
+  impfung: "vaccine",
+  impfungen: "vaccines",
 
   // Ernährung & Supplements / Nutrition & Supplements
   ernährung: "nutrition",
@@ -217,6 +239,18 @@ export const DE_EN_DICTIONARY: Record<string, string> = {
   dosierung: "dosage",
   dosierungen: "dosages",
   vitamin: "vitamin",
+  // Found 2026-12-19 (follow-up sweep): "kaffee"/"fleisch" are extremely
+  // common question words with no entry — "Verbessert Kaffee die
+  // kognitive Leistung am Morgen?" and "Erhöht rotes Fleisch das
+  // Darmkrebsrisiko?" both sent the German word straight through.
+  kaffee: "coffee",
+  fleisch: "meat",
+  rot: "red",
+  rotes: "red",
+  fett: "fat",
+  gesättigtes: "saturated",
+  alkohol: "alcohol",
+  lebenserwartung: "life expectancy",
   magnesium: "magnesium",
 
   // Schlaf & Regeneration / Sleep & Regeneration
@@ -283,6 +317,13 @@ export const DE_EN_DICTIONARY: Record<string, string> = {
   lohn: "wage",
 
   // Psychologie, Wohlbefinden & Gewohnheiten / Psychology, Well-being & Habits
+  // Found 2026-12-19 (follow-up sweep): "psychische" ("psychological" in
+  // the clinical/mental-health sense) had no entry — "psychische
+  // Gesundheit" is one of the most common health-research phrases and
+  // was sent to the 4 sources untranslated. Mapped to "mental" (not
+  // "psychological") to match "mental health"'s standard English
+  // collocation, consistent with "geistige" above already using "mental".
+  psychische: "mental",
   gewohnheiten: "habits",
   gewohnheit: "habit",
   stressregulation: "stress regulation",
