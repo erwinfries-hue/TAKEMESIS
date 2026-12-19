@@ -104,7 +104,7 @@ export default async function EvidenceCheckPage({
           <h2 className="font-semibold text-brand-navy-900">{v.ctaHeading}</h2>
           <p className="mt-1 text-sm text-brand-neutral-600">{v.ctaBody}</p>
           <Link
-            href={`/${locale}`}
+            href={`/search?q=${encodeURIComponent(copy.question)}`}
             className="mt-3 inline-block rounded-full bg-brand-navy-900 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-navy-800"
           >
             {v.ctaButton}

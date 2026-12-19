@@ -70,6 +70,13 @@ test("the evidence library lists the real published check with its real verdict 
   await expect(
     page.getByRole("link", { name: /Creatine Supplementation for Muscle Growth/ }),
   ).toHaveAttribute("href", "https://doi.org/10.3390/nu14061255");
+  // The "get the full report" CTA sends the visitor straight into a search
+  // prefilled with this exact question, not the bare homepage (red-team/UX
+  // review, 2026-12-19) — a real missed-conversion bug otherwise.
+  await expect(page.getByRole("link", { name: "Eigene Frage stellen" })).toHaveAttribute(
+    "href",
+    "/search?q=Hilft%20Kreatin%20beim%20Muskelaufbau%3F",
+  );
 });
 
 test("the evidence library has correct hreflang alternates for all three locales", async ({ page }) => {
@@ -96,6 +103,13 @@ test("main navigation links reach every content page", async ({ page }) => {
   await expect(nav.getByRole("link", { name: "Methodik" })).toHaveAttribute(
     "href",
     "/de/methodology",
+  );
+  // Added 2026-12-19 alongside the Evidence Library's first real entry —
+  // previously reachable only via a direct URL or the sitemap, not from
+  // main navigation.
+  await expect(nav.getByRole("link", { name: "Evidence Library" })).toHaveAttribute(
+    "href",
+    "/de/evidence",
   );
 });
 
