@@ -144,6 +144,10 @@ export const DE_EN_DICTIONARY: Record<string, string> = {
   alltägliche: "everyday",
 
   // Gesundheit & Prävention / Health & Prevention
+  // Found 2026-12-19 (concept sweep): "typ" in "Typ-2-Diabetes" left
+  // untranslated — the German word, never matching the English "type"
+  // real papers use.
+  typ: "type",
   prävention: "prevention",
   präventionsmassnahmen: "prevention measures",
   präventive: "preventive",
@@ -188,6 +192,13 @@ export const DE_EN_DICTIONARY: Record<string, string> = {
   ernährungsweisen: "diets",
   ernährungsumstellungen: "dietary changes",
   omega3: "omega-3",
+  // Found 2026-12-19 (concept sweep across the 50-question benchmark set):
+  // "Senkt Zucker-Reduktion das Risiko für Typ-2-Diabetes?" left "zucker"
+  // and "reduktion" (hyphen-split, dictionary-reachable individually)
+  // untranslated — German words that would never match the English
+  // "sugar"/"reduction" real papers actually use.
+  zucker: "sugar",
+  reduktion: "reduction",
   kreatin: "creatine",
   geistige: "mental",
   körperliche: "physical",

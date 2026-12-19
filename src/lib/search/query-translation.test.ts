@@ -270,6 +270,19 @@ describe("buildSearchQuery", () => {
     expect(query).not.toMatch(/\bpostmenopausalen\b/);
   });
 
+  it("translates 'typ'/'zucker'/'reduktion' (found 2026-12-19, concept sweep across the 50-question benchmark set: 'Senkt Zucker-Reduktion das Risiko für Typ-2-Diabetes?' left all three untranslated — German words that would never match the English terms real papers use)", async () => {
+    const query = await buildSearchQuery(
+      "Senkt Zucker-Reduktion das Risiko für Typ-2-Diabetes?",
+      "de",
+    );
+    expect(query).toContain("sugar");
+    expect(query).toContain("reduction");
+    expect(query).toContain("type");
+    expect(query).not.toMatch(/\bzucker\b/);
+    expect(query).not.toMatch(/\breduktion\b/);
+    expect(query).not.toMatch(/\btyp\b/);
+  });
+
 });
 
 describe("buildSearchQueryConcepts", () => {
