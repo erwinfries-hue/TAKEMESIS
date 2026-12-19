@@ -94,11 +94,23 @@ function buildSearchUrl(params: SourceSearchParams): string {
   url.searchParams.set("query", params.query);
   url.searchParams.set("format", "json");
   url.searchParams.set("pageSize", String(params.limit ?? 15));
-  // "core" (vs. the default "lite") is required for Europe PMC to include
-  // meshHeadingList — needed for the study-region filter (mesh-geography.ts,
-  // decision #6). Not live-verified from this sandbox (no outbound network
-  // access) — see mesh-geography.ts's header comment.
-  url.searchParams.set("resultType", "core");
+  // "lite", not "core". Live-verified 2026-12-19 (first time this sandbox
+  // had outbound network access to check): "core" — which this used to
+  // request, to get meshHeadingList for the study-region filter
+  // (mesh-geography.ts, decision #6) — routinely took >20s per request
+  // against the real Europe PMC API, well past this app's 10s per-attempt
+  // timeout (http.ts), so EVERY real search request to this adapter failed
+  // on all 3 attempts, 100% of the time, with no error ever surfacing to a
+  // user (fails open, same as any unavailable source). Europe PMC has
+  // likely never returned a single real result in production. "lite"
+  // answers in well under a second for the same query. The cost is losing
+  // Europe PMC's own MeSH geographic tags specifically — NCBI/PubMed's
+  // adapter (ncbi.ts) independently supplies the same meshHeadings field
+  // via its own efetch call, so the region filter still has real MeSH data
+  // from that source; a record with none from either still safely degrades
+  // to "not_reported" (mesh-geography.ts's documented, already-handled
+  // default), never silently excluded.
+  url.searchParams.set("resultType", "lite");
   return url.toString();
 }
 

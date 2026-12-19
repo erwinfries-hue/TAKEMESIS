@@ -34,7 +34,7 @@ describe("europePmcAdapter.search", () => {
     vi.unstubAllGlobals();
   });
 
-  it("extracts MeSH descriptor names when present (resultType=core), for the study-region filter", async () => {
+  it("extracts MeSH descriptor names when present, for the study-region filter", async () => {
     vi.stubGlobal("fetch", mockFetchReturning(fixture));
 
     const records = await europePmcAdapter.search({ query: "melatonin sleep" });
@@ -45,13 +45,13 @@ describe("europePmcAdapter.search", () => {
     vi.unstubAllGlobals();
   });
 
-  it("requests resultType=core so Europe PMC includes meshHeadingList", async () => {
+  it("requests resultType=lite — live-verified 2026-12-19: resultType=core routinely took >20s against the real API, past this app's 10s timeout, so every real search request to this adapter was failing", async () => {
     const fetchImpl = mockFetchReturning(fixture);
     vi.stubGlobal("fetch", fetchImpl);
 
     await europePmcAdapter.search({ query: "melatonin sleep" });
     const url = new URL(fetchImpl.mock.calls[0][0] as string);
-    expect(url.searchParams.get("resultType")).toBe("core");
+    expect(url.searchParams.get("resultType")).toBe("lite");
 
     vi.unstubAllGlobals();
   });
