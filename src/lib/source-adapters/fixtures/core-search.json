@@ -1,0 +1,35 @@
+{
+  "total_hits": 8637233,
+  "limit": 2,
+  "offset": 0,
+  "items": [
+    {
+      "id": 171513974,
+      "title": "Learning Curves for Decision Making in Supervised Machine Learning: A Survey",
+      "authors": ["van Rijn J.N.", "Mohr F."],
+      "abstract_text": "Learning curves are a concept from social sciences that has been adopted in machine learning research.",
+      "doi": "10.1007/s10994-024-06619-7",
+      "year_published": 2024,
+      "document_type": "text",
+      "download_url": "https://core.ac.uk/download/491847202.pdf",
+      "source_fulltext_urls": ["https://core.ac.uk/download/491847202.pdf"],
+      "work_url": "https://core.ac.uk/works/171513974",
+      "publisher": "Machine Learning",
+      "field_of_study": "Computer Science"
+    },
+    {
+      "id": 222222222,
+      "title": "A Fixture Study With No Full Text",
+      "authors": [],
+      "abstract_text": null,
+      "doi": null,
+      "year_published": 2019,
+      "document_type": "text",
+      "download_url": null,
+      "source_fulltext_urls": [],
+      "work_url": "https://core.ac.uk/works/222222222",
+      "publisher": null,
+      "field_of_study": null
+    }
+  ]
+}
