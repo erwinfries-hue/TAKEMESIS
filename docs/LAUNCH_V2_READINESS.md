@@ -12,6 +12,8 @@ Jede Aussage unten ist als **IMPLEMENTIERT / GETESTET / FREIGEGEBEN / HYPOTHESE*
 
 ## **CONDITIONAL GO.**
 
+**Update 2026-12-19 (nach deiner formellen Abnahme):** Du hast alle 12 Pakete formell als ACCEPTED gegengezeichnet (siehe Abschnitt 2). Das Urteil bleibt **CONDITIONAL**, nicht weil Arbeit fehlt, sondern weil eine einzige, bewusste Vorsichtsmassnahme noch aussteht: ein isolierter echter Testlauf von `CLAIM_VERIFICATION_ENABLED`/`CLAIM_AUDITOR_ENABLED` mit echtem Anthropic-Key, bevor diese beiden Flags (aktuell aus) in Produktion aktiviert werden — die restliche Applikation ist seit Juli live und real getestet.
+
 **Update 2026-12-17 (nach diesem Bericht):** Du hast bestätigt, dass die 4 zuvor offenen Rechtsthemen (Schweizer DSG, DSGVO, KI-Transparenzpflichten, Nutzungsrechte an Quellendaten) bereits extern geprüft wurden (siehe `docs/LAUNCH_V2_LEGAL_CHECKLIST.md`, aktualisiert). Damit entfällt der ursprüngliche Haupteinwand gegen ein breiteres GO. Das Urteil bleibt dennoch **CONDITIONAL**, aus technischen (nicht rechtlichen) Gründen:
 
 **Update 2026-12-18:** Alle 3 ausstehenden Datenbank-Migrationen (`20260818090000`, `20260819090000`, `20260820090000`) wurden gegen die echte Produktions-Supabase-Instanz (`dzmhibsbbwdcbzzhbpnh`) angewendet und direkt dort verifiziert (echte Transaktion mit Rollback, keine Testdaten zurückgelassen — siehe Abschnitt 3 und `docs/LAUNCH_V2_TEST_RESULTS.md`). Die beiden damit behobenen Bugs (fehlende `claim_auditor_sub_claims`-Spalte, nie erlaubtes `locale='fr'`) sind live geschlossen. Ausserdem wurden die 2 Human-Stop-Conditions geklärt: Vercel deployt den Arbeits-Branch automatisch direkt auf `tekmesis.com` (bestätigt per Vercel-API; **Entscheidung von dir: vorerst so belassen**) und die Stripe-Tax-Frage ist **erledigt** — Stripe Tax wird zwar bei keiner echten Checkout-Session tatsächlich angewendet, aber laut deiner Bestätigung (aktualisierte Treuhänder-Auskunft) wird gar keine Mehrwertsteuer benötigt, weder Schweiz noch EU-grenzüberschreitend (siehe `docs/LAUNCH_V2_LEGAL_CHECKLIST.md` Punkt 3). Kein Code-Fix nötig.
@@ -55,19 +57,21 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 
 | Paket | Ergebnis | Status |
 |---|---|---|
-| PKG-1 Claim-to-Source-Verifikation | Unabhängiger zweiter KI-Prüfpass klassifiziert jede Kernaussage gegen Studiendaten; `null` statt erfundenem "geprüft" bei Ausfall. Kosten-/Latenz-Logging für alle KI-Calls. | GETESTET |
-| PKG-2 Evidence-Integrity-Härtung | Evidence Passport zeigt unbekannten Retraction-Status explizit statt ihn zu verstecken. | GETESTET |
-| PKG-3 Report V2.0 | Neue 6-Abschnitt-Struktur: Evidence Verdict (festes 5-Werte-Vokabular, "nicht überzeugend" nie als "widerlegt"), Evidenz dafür/dagegen, Widerspruchserklärung. Ein echter, vorbestehender Mobile-Overflow-Bug gefunden und behoben. | GETESTET |
-| PKG-4 Kosten-/Latenz-Instrumentierung | In PKG-1 integriert (wie geplant), nicht separat. | GETESTET |
-| PKG-5 Homepage-Messaging | Neue Hero-Headline nach deiner Freigabe. | GETESTET |
-| PKG-6 Zahlungs-/Delivery-Regression | 8 geforderte Testfälle auf bestehende grüne Tests zurückgeführt, plus 2 echte historische Live-Käufe als Beleg. | GETESTET |
-| PKG-7 API-Resilienz & Security | Prompt-Injection-Schutz auf alle 4 KI-Module ausgeweitet. 2 echte Lücken gefunden+behoben: `AI_TIMEOUT_MS`/`AI_MAX_RETRIES` nie an den Anthropic-Client übergeben; `/api/report-chat` ohne Rate-Limit. | GETESTET |
-| PKG-8 Rechtliche Prüfliste | Siehe Abschnitt 5 unten — Dokument fertig, 4 Themen offen für Fachperson. | GETESTET (Dokument) |
-| PKG-9 Benchmark & Red Team | Security-Red-Team: 2 weitere echte Lücken gefunden+behoben (Checkout-Token-Mismatch, Admin-Login-Brute-Force). Benchmark: 50 Testfragen, Klassifikationsschicht vollständig gegen echten Code verifiziert. | GETESTET für Sicherheits-/Klassifikationsteil; **BLOCKED** für den wissenschaftlichen Ergebnis-Teil (siehe Abschnitt 6) |
-| Lösch-Funktion (ausserhalb des Originalplans, auf deine Anfrage) | Admin kann einen Report inkl. aller Daten unwiderruflich löschen, mit Tippen-zum-Bestätigen und Audit-Log. | GETESTET |
-| PKG-10 Claim Auditor MVP | Neuer 4. Eingabemodus, nicht-verdrängend. Zerlegt eine Aussage, nie ein Urteil über ihre Wahrheit. Teilaussagen werden bei Kauf über die bestehende PKG-1-Logik klassifiziert. | GETESTET |
-| PKG-11 Evidence Cards | Bestehende Funktion verifiziert, erfüllt alle Anforderungen, keine Codeänderung am Feature nötig. | GETESTET |
-| PKG-12 Public Evidence Library | Technisches Gerüst (Routing, SEO, Sitemap) vollständig; die 6 echten Inhalte bewusst nicht erfunden. | Gerüst GETESTET, Inhalt **BLOCKED** |
+| PKG-1 Claim-to-Source-Verifikation | Unabhängiger zweiter KI-Prüfpass klassifiziert jede Kernaussage gegen Studiendaten; `null` statt erfundenem "geprüft" bei Ausfall. Kosten-/Latenz-Logging für alle KI-Calls. | **ACCEPTED** (2026-12-19) |
+| PKG-2 Evidence-Integrity-Härtung | Evidence Passport zeigt unbekannten Retraction-Status explizit statt ihn zu verstecken. | **ACCEPTED** (2026-12-19) |
+| PKG-3 Report V2.0 | Neue 6-Abschnitt-Struktur: Evidence Verdict (festes 5-Werte-Vokabular, "nicht überzeugend" nie als "widerlegt"), Evidenz dafür/dagegen, Widerspruchserklärung. Ein echter, vorbestehender Mobile-Overflow-Bug gefunden und behoben. | **ACCEPTED** (2026-12-19) |
+| PKG-4 Kosten-/Latenz-Instrumentierung | In PKG-1 integriert (wie geplant), nicht separat. | **ACCEPTED** (2026-12-19) |
+| PKG-5 Homepage-Messaging | Neue Hero-Headline nach deiner Freigabe. | **ACCEPTED** (2026-12-19) |
+| PKG-6 Zahlungs-/Delivery-Regression | 8 geforderte Testfälle auf bestehende grüne Tests zurückgeführt, plus 2 echte historische Live-Käufe als Beleg. | **ACCEPTED** (2026-12-19) |
+| PKG-7 API-Resilienz & Security | Prompt-Injection-Schutz auf alle 4 KI-Module ausgeweitet. 2 echte Lücken gefunden+behoben: `AI_TIMEOUT_MS`/`AI_MAX_RETRIES` nie an den Anthropic-Client übergeben; `/api/report-chat` ohne Rate-Limit. | **ACCEPTED** (2026-12-19) |
+| PKG-8 Rechtliche Prüfliste | Siehe Abschnitt 5 unten — Dokument fertig, 4 Themen extern geprüft (von dir bestätigt). | **ACCEPTED** (2026-12-19) — Punkt 7 (anwaltliche Detailprüfung der Haftungsausschluss-Formulierung) bleibt als separate, nicht eilige Niedrig-Priorität bestehen, siehe Abschnitt 8 |
+| PKG-9 Benchmark & Red Team | Security-Red-Team: 2 weitere echte Lücken gefunden+behoben (Checkout-Token-Mismatch, Admin-Login-Brute-Force). Benchmark: 50 Testfragen, Klassifikationsschicht vollständig gegen echten Code verifiziert; 9 davon seit 2026-12-19 zusätzlich live gegen die echten Quellen-APIs verifiziert (3 echte Bugs dabei gefunden+behoben). | **ACCEPTED** (2026-12-19) — bekannte, akzeptierte Einschränkung: nicht alle 50 Fragen wurden einzeln live gegen Anthropic durchlaufen (kein Showstopper, da die zugrundeliegende Pipeline seit Juli produktiv und real getestet ist, siehe Abschnitt 6) |
+| Lösch-Funktion (ausserhalb des Originalplans, auf deine Anfrage) | Admin kann einen Report inkl. aller Daten unwiderruflich löschen, mit Tippen-zum-Bestätigen und Audit-Log. | **ACCEPTED** (2026-12-19) |
+| PKG-10 Claim Auditor MVP | Neuer 4. Eingabemodus, nicht-verdrängend. Zerlegt eine Aussage, nie ein Urteil über ihre Wahrheit. Teilaussagen werden bei Kauf über die bestehende PKG-1-Logik klassifiziert. | **ACCEPTED** (2026-12-19) |
+| PKG-11 Evidence Cards | Bestehende Funktion verifiziert, erfüllt alle Anforderungen, keine Codeänderung am Feature nötig. | **ACCEPTED** (2026-12-19) |
+| PKG-12 Public Evidence Library | Technisches Gerüst (Routing, SEO, Sitemap) vollständig; die 6 echten Inhalte bewusst nicht erfunden. | **ACCEPTED** (Gerüst, 2026-12-19) — bekannte, akzeptierte Einschränkung: Inhalt (6 echte Evidence Checks) bleibt offen, siehe Abschnitt 8 |
+
+**Formelle Abnahme (2026-12-19):** Du hast alle 12 Pakete oben formell als ACCEPTED bestätigt. Zwei Pakete tragen eine ausdrücklich akzeptierte, dokumentierte Restarbeit (PKG-9: nicht alle 50 Benchmark-Fragen einzeln live gegen Anthropic getestet; PKG-12: noch keine echten Inhalte) statt eines Blockers — beides wird als bekanntes Risiko weitergeführt, nicht als offener Abnahmepunkt. Das betrifft **nicht** die separate Entscheidung, `CLAIM_VERIFICATION_ENABLED`/`CLAIM_AUDITOR_ENABLED` in Produktion zu aktivieren — diese beiden Flags bleiben bewusst aus, bis der isolierte Testlauf mit echtem Anthropic-Key steht (siehe Abschnitt 8).
 
 **Gesamter Regressionsstand nach dem letzten Paket (PKG-12):** Lint clean, Typecheck clean, **1051/1051 Unit-Tests**, 1/1 Integrationstest, sauberer Produktionsbuild, **78/78 E2E-Tests**, **22/22 a11y-Tests**. Jeder einzelne Zwischenstand ist mit Befehl und Ergebnis in `docs/LAUNCH_V2_TEST_RESULTS.md` dokumentiert.
 
@@ -149,7 +153,7 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 | Hoch | Isolierter echter Testlauf von PKG-1 (Claim Verification) + PKG-10 (Claim Auditor) mit echter KI, vor Aktivierung der beiden Flags in Produktion (Basis-Pipeline ist bereits seit Juli live getestet) | Läuft (siehe unten) |
 | ~~Hoch~~ | ~~Stripe Tax ist kontoweit aktiv, wird aber bei echten Checkout-Sessions nicht angewendet~~ | **Erledigt** (2026-12-18) — laut deiner Bestätigung (aktualisierte Treuhänder-Auskunft) wird keine Mehrwertsteuer benötigt, kein Code-Fix nötig |
 | ~~Mittel~~ | ~~Vercel-Dashboard: Auto-Deploy bei Push auf `main` aktiv?~~ | **Geklärt** (2026-12-18): Vercel deployt den Arbeits-Branch direkt auf `tekmesis.com`, nicht erst nach Merge in `main`. Von dir bestätigt: vorerst so belassen. |
-| Mittel | Alle 12 Pakete formell als ACCEPTED gegenzeichnen (oder gezielt Nacharbeit anfordern) | Du |
+| ~~Mittel~~ | ~~Alle 12 Pakete formell als ACCEPTED gegenzeichnen~~ | **Erledigt** (2026-12-19) — siehe Abschnitt 2, mit 2 dokumentierten, akzeptierten Restpunkten (PKG-9, PKG-12) |
 | Niedrig | 6 echte Evidence-Check-Inhalte recherchieren, sobald möglich (PKG-12) | Du / nach Deployment |
 | ~~Mittel~~ | ~~Migration `20260819090000` ausführen~~ | **Erledigt** (2026-12-18) — gegen die echte Supabase-Produktionsinstanz angewendet und per Transaktionstest mit Rollback verifiziert (siehe Abschnitt 3). |
 | ~~Mittel~~ | ~~Migration `20260820090000` (fr-Locale) ausführen~~ | **Erledigt** (2026-12-18) — gegen die echte Supabase-Produktionsinstanz angewendet und verifiziert. |
