@@ -15,7 +15,8 @@
         "type": "journal-article",
         "abstract": "<jats:p>This meta-analysis examines distributed practice effects on verbal recall.</jats:p>",
         "subject": ["Psychology"],
-        "URL": "https://doi.org/10.1000/fixture.crossref.001"
+        "URL": "https://doi.org/10.1000/fixture.crossref.001",
+        "is-referenced-by-count": 1200
       },
       {
         "DOI": "10.1000/fixture.crossref.002",

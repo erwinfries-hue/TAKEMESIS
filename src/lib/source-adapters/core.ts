@@ -40,6 +40,7 @@ interface CoreWork {
   // No single "work_url"/"display_url" field exists at the top level — the
   // human-facing landing page is one entry in this array instead.
   links?: { type?: string; url?: string }[];
+  citationCount?: number;
 }
 
 interface CoreSearchResponse {
@@ -82,6 +83,7 @@ function toNormalizedRecord(work: CoreWork, fetchedAt: string): NormalizedRecord
     // had ever actually set it until now.
     dataCompleteness: hasFullText ? "full_text" : abstract ? "abstract" : "metadata_only",
     fetchedAt,
+    citationCount: work.citationCount,
   };
 }
 

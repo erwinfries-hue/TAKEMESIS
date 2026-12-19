@@ -28,6 +28,7 @@ interface CrossrefItem {
   subject?: string[];
   URL?: string;
   "update-to"?: Array<{ type?: string }>;
+  "is-referenced-by-count"?: number;
 }
 
 interface CrossrefResponse {
@@ -118,6 +119,7 @@ function toNormalizedRecord(item: CrossrefItem, fetchedAt: string): NormalizedRe
     sourceUrl: item.URL ?? (item.DOI ? `https://doi.org/${item.DOI}` : null),
     dataCompleteness: abstract ? "abstract" : "metadata_only",
     fetchedAt,
+    citationCount: item["is-referenced-by-count"],
   };
 }
 

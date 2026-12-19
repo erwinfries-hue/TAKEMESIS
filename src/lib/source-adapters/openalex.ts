@@ -31,6 +31,7 @@ interface OpenAlexWork {
   abstract_inverted_index?: Record<string, number[]> | null;
   concepts?: Array<{ display_name?: string | null }>;
   is_retracted?: boolean | null;
+  cited_by_count?: number;
 }
 
 interface OpenAlexResponse {
@@ -82,6 +83,7 @@ function toNormalizedRecord(work: OpenAlexWork, fetchedAt: string): NormalizedRe
     sourceUrl: work.id ?? work.primary_location?.landing_page_url ?? null,
     dataCompleteness: abstract ? "abstract" : "metadata_only",
     fetchedAt,
+    citationCount: work.cited_by_count,
   };
 }
 

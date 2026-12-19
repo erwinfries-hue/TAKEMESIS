@@ -51,11 +51,13 @@ describe("europePmcAdapter.search", () => {
     expect(first.abstract).toContain("randomized controlled trial");
     expect(first.dataCompleteness).toBe("abstract");
     expect(first.sourceUrl).toBe("https://europepmc.org/article/MED/31234567");
+    expect(first.citationCount).toBe(87);
 
     expect(second.abstract).toBeNull();
     expect(second.dataCompleteness).toBe("metadata_only");
     expect(second.isOpenAccess).toBe(false);
     expect(second.doi).toBeNull();
+    expect(second.citationCount).toBeUndefined();
 
     vi.unstubAllGlobals();
   });

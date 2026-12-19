@@ -5,7 +5,7 @@ import { adaptersForTopic } from "@/lib/source-adapters/registry";
 import type { NormalizedRecord, SourceAdapter, SourceId } from "@/lib/source-adapters/types";
 import { dedupeRecords, normalizeDoi } from "./dedupe";
 import { screenRecords, SCREENING_VERSION, type ExclusionReason } from "./screening";
-import { rankRecords, type ScoredRecord } from "./ranking";
+import { DEFAULT_WEIGHTS, rankRecords, type ScoredRecord } from "./ranking";
 import { applyFilters, NO_FILTERS, type SearchFilters } from "./filters";
 import { buildAiWidenedSearchQuery, buildSearchQueryConcepts } from "./query-translation";
 
@@ -148,7 +148,13 @@ export async function runSearchWithAdapters(
 
   const { records: filteredIncluded, excludedByFilterCount } = applyFilters(included, filters);
 
-  const rankedIncluded = rankRecords(filteredIncluded, sourceQuery);
+  // Only the `citation` weight ever differs from DEFAULT_WEIGHTS here — see
+  // ranking.ts's own doc comment for why citation count is a flagged,
+  // additive signal rather than always-on.
+  const rankingWeights = serverEnv.RANKING_CITATION_COUNT_ENABLED
+    ? { ...DEFAULT_WEIGHTS, citation: 1 }
+    : DEFAULT_WEIGHTS;
+  const rankedIncluded = rankRecords(filteredIncluded, sourceQuery, { weights: rankingWeights });
   const detailed = rankedIncluded.slice(0, DETAILED_RESULTS_CAP);
 
   return {

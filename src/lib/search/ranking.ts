@@ -56,6 +56,7 @@ export interface RankingWeights {
   recency: number;
   correctionPenalty: number;
   providerRank: number;
+  citation: number;
 }
 
 /**
@@ -76,10 +77,39 @@ export function computeProviderRankScore(providerRank: number | undefined): numb
 }
 
 /**
+ * Log-scale citation-count signal (2026-12-19, research-quality analysis —
+ * Erwin: "wie löst man das Ranking-Problem am besten?", a real live finding
+ * that routing fixes alone restored *recall* for an ambiguous query but not
+ * ranking precision — topically-ambiguous but keyword-matching papers from
+ * lower-tier venues still out-ranked genuinely relevant, well-cited
+ * research). Citation count is a genuine, unfabricated signal (never
+ * guessed — undefined when the source doesn't report one, see
+ * NormalizedRecord.citationCount), and favoring a more-cited paper is
+ * standard, defensible academic-search practice, unlike a curated
+ * block-list of "suspicious" venues/keywords would be.
+ *
+ * Log10, not linear: citation counts are extremely right-skewed (a handful
+ * of landmark papers can have 10,000+ citations while most have single
+ * digits) — a linear scale would let one outlier swamp every other signal.
+ * ~10 citations → ~0.26, ~100 → ~0.5, ~1,000 → ~0.75, ~10,000+ → capped at
+ * 1.0, the same [0,1] range as every other soft ranking signal here.
+ */
+export function computeCitationScore(citationCount: number | undefined): number {
+  if (citationCount === undefined || citationCount <= 0) {
+    return 0;
+  }
+  return Math.min(1, Math.log10(1 + citationCount) / 4);
+}
+
+/**
  * Relevance and study design dominate the score (max ~10 and 5); data
- * completeness, recency, and provider-rank are minor tie-breakers (max ~1
- * each) — the weight spread itself is what keeps this from ranking "solely
- * by recency" (or now, solely by provider rank).
+ * completeness, recency, provider-rank, and citation are minor tie-breakers
+ * (max ~1 each) — the weight spread itself is what keeps this from ranking
+ * "solely by recency" (or now, solely by provider rank or citation count).
+ * `citation` defaults to 0 (no effect) — see run-search.ts's
+ * RANKING_CITATION_COUNT_ENABLED gate, same staged-rollout pattern as
+ * RELEVANCE_COOCCURRENCE_ENABLED: only a non-default weights override (not
+ * this constant) turns it on, so existing rankings never shift by default.
  */
 export const DEFAULT_WEIGHTS: RankingWeights = {
   relevance: 10,
@@ -88,6 +118,7 @@ export const DEFAULT_WEIGHTS: RankingWeights = {
   recency: 1,
   correctionPenalty: 0.5,
   providerRank: 1,
+  citation: 0,
 };
 
 export function scoreRecord(
@@ -109,8 +140,11 @@ export function scoreRecord(
   const recency = computeRecencyScore(record.year, options.referenceYear) * weights.recency;
   const correctionPenalty = record.retractionStatus === "corrected" ? weights.correctionPenalty : 0;
   const providerRank = computeProviderRankScore(record.providerRank) * weights.providerRank;
+  const citation = computeCitationScore(record.citationCount) * weights.citation;
 
-  return relevance + typeWeight + completenessBonus + recency - correctionPenalty + providerRank;
+  return (
+    relevance + typeWeight + completenessBonus + recency - correctionPenalty + providerRank + citation
+  );
 }
 
 /** Ranks records highest-score-first. Does not truncate — callers apply the detailed-results cap (decision #8: 15) separately, since the full ranked list still belongs in the source appendix. */

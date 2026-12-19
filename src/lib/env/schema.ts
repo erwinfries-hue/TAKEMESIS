@@ -87,6 +87,13 @@ export const serverEnvSchema = z.object({
   // German-safe screening gate to reject, never relax that gate itself.
   // Defaults to false like every other cost-relevant AI kill-switch here.
   QUESTION_TRANSLATION_AI_ENABLED: booleanFromString.default(false),
+  // Staged-rollout flag for the citation-count ranking signal (research-
+  // quality analysis 2026-12-19, ranking.ts's computeCitationScore) —
+  // changes ranking ORDER only, never inclusion/exclusion, but defaults to
+  // false like every other evidence-ranking kill-switch here until a full
+  // benchmark regression across multiple questions (not just the one that
+  // motivated it) has been run and reviewed.
+  RANKING_CITATION_COUNT_ENABLED: booleanFromString.default(false),
   // Cheapest current Claude model by Erwin's explicit choice (2026-07-26) —
   // per-report AI cost matters far more than model capability at this
   // extraction/synthesis task and beta scale (15 users). See

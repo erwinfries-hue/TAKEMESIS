@@ -29,7 +29,8 @@
         "techniques.": [9]
       },
       "concepts": [{ "display_name": "Retrieval practice" }, { "display_name": "Learning" }],
-      "is_retracted": false
+      "is_retracted": false,
+      "cited_by_count": 342
     },
     {
       "id": "https://openalex.org/W2143735587",

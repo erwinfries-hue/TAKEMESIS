@@ -22,6 +22,8 @@ interface EuropePmcResult {
   pubTypeList?: { pubType?: string[] };
   abstractText?: string;
   isOpenAccess?: string;
+  /** Live-verified 2026-12-19 present even in resultType=lite (see buildSearchUrl) — unlike meshHeadingList below, no enrichment fetch needed for this field. */
+  citedByCount?: number;
   /** Only present with resultType=core (see buildSearchUrl) — geographic terms among these feed mesh-geography.ts's study-region filter. */
   meshHeadingList?: { meshHeading?: Array<{ descriptorName?: string }> };
 }
@@ -84,6 +86,7 @@ function toNormalizedRecord(result: EuropePmcResult, fetchedAt: string): Normali
     dataCompleteness: abstract ? "abstract" : "metadata_only",
     fetchedAt,
     meshHeadings: extractMeshHeadings(result),
+    citationCount: result.citedByCount,
   };
 }
 

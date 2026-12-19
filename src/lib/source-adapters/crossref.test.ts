@@ -41,10 +41,12 @@ describe("crossrefAdapter.search", () => {
     expect(first.dataCompleteness).toBe("abstract");
     expect(first.isOpenAccess).toBeNull();
     expect(first.retractionStatus).toBe("unknown");
+    expect(first.citationCount).toBe(1200);
 
     expect(second.authors).toEqual(["Fixture Research Group"]);
     expect(second.year).toBe(2011);
     expect(second.abstract).toBeNull();
+    expect(second.citationCount).toBeUndefined();
     expect(second.dataCompleteness).toBe("metadata_only");
     expect(second.retractionStatus).toBe("corrected");
 

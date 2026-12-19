@@ -42,11 +42,13 @@ describe("openAlexAdapter.search", () => {
     expect(first.dataCompleteness).toBe("abstract");
     expect(first.isOpenAccess).toBe(true);
     expect(first.retractionStatus).toBe("none");
+    expect(first.citationCount).toBe(342);
 
     expect(second.publicationType).toBe("systematic_review");
     expect(second.abstract).toBeNull();
     expect(second.dataCompleteness).toBe("metadata_only");
     expect(second.doi).toBeNull();
+    expect(second.citationCount).toBeUndefined();
 
     vi.unstubAllGlobals();
   });

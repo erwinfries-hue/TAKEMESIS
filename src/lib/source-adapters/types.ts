@@ -111,6 +111,20 @@ export interface NormalizedRecord {
    * rank) scoring signal. Research-quality analysis, 2026-12-19.
    */
   providerRank?: number;
+  /**
+   * Times this record has been cited by other works, when the source
+   * reports one: OpenAlex (`cited_by_count`), Crossref
+   * (`is-referenced-by-count`), Europe PMC (`citedByCount`), CORE
+   * (`citationCount`) — all live-verified real field names, 2026-12-19.
+   * Undefined (never 0-guessed) for NCBI/PubMed (no citation data in
+   * esearch/esummary), arXiv, and ERIC, none of which expose this. Used as
+   * a weak, optional ranking tie-breaker (ranking.ts's
+   * computeCitationScore) — a well-cited paper having survived more
+   * scrutiny is a genuine, unfabricated signal, not a guess, but it must
+   * stay a minor signal: citation count favors older, established work
+   * over newer good studies, and is never used for inclusion/exclusion.
+   */
+  citationCount?: number;
 }
 
 export interface SourceSearchParams {

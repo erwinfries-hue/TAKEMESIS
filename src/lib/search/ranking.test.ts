@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  computeCitationScore,
   computeProviderRankScore,
   computeRecencyScore,
+  DEFAULT_WEIGHTS,
   publicationTypeWeight,
   rankRecords,
   scoreRecord,
@@ -46,7 +48,55 @@ describe("computeProviderRankScore", () => {
   });
 });
 
+describe("computeCitationScore", () => {
+  it("scores 0 for zero, negative, or unknown citation counts", () => {
+    expect(computeCitationScore(0)).toBe(0);
+    expect(computeCitationScore(-1)).toBe(0);
+    expect(computeCitationScore(undefined)).toBe(0);
+  });
+
+  it("scores on a log10 scale, capped at 1.0", () => {
+    expect(computeCitationScore(10)).toBeCloseTo(Math.log10(11) / 4, 5);
+    expect(computeCitationScore(100)).toBeCloseTo(0.5, 2);
+    expect(computeCitationScore(1000)).toBeCloseTo(0.75, 2);
+    expect(computeCitationScore(10_000)).toBeCloseTo(1, 5);
+    // A landmark paper with 100,000+ citations still caps at 1.0 — never
+    // lets one outlier swamp every other ranking signal.
+    expect(computeCitationScore(1_000_000)).toBe(1);
+  });
+});
+
 describe("scoreRecord / rankRecords", () => {
+  it("DEFAULT_WEIGHTS.citation is 0 — citation count has no effect unless explicitly enabled", () => {
+    const uncited = wrap(makeRecord({ title: "Same Title", citationCount: 0 }));
+    const highlyCited = wrap(makeRecord({ title: "Same Title", citationCount: 50_000 }));
+    expect(scoreRecord(uncited, "same title")).toBe(scoreRecord(highlyCited, "same title"));
+  });
+
+  it("research-quality analysis 2026-12-19 (RANKING_CITATION_COUNT_ENABLED): a well-cited record outranks an equally-relevant uncited one once the weight is turned on, without overriding a genuinely better study design", () => {
+    const weights = { ...DEFAULT_WEIGHTS, citation: 1 };
+    const uncited = wrap(makeRecord({ title: "Same Title", citationCount: 0 }));
+    const highlyCited = wrap(makeRecord({ title: "Same Title", citationCount: 5000 }));
+
+    const ranked = rankRecords([uncited, highlyCited], "same title", { weights });
+    expect(ranked[0].deduped).toBe(highlyCited);
+
+    // Still just a minor tie-breaker — a genuinely better study design wins
+    // regardless of citation count, same spirit as the provider-rank test
+    // above.
+    const highlyCitedCaseReport = wrap(
+      makeRecord({ title: "Same Title", publicationType: "case_report", citationCount: 50_000 }),
+    );
+    const uncitedMeta = wrap(
+      makeRecord({ title: "Same Title", publicationType: "meta_analysis", citationCount: 0 }),
+    );
+    const rankedByDesign = rankRecords([highlyCitedCaseReport, uncitedMeta], "same title", {
+      weights,
+    });
+    expect(rankedByDesign[0].deduped).toBe(uncitedMeta);
+  });
+
+
   it("research-quality analysis 2026-12-19: breaks a tie in favor of the record a source itself ranked higher, without overriding relevance/study design", () => {
     const rankedFirstBySource = wrap(
       makeRecord({ title: "Same Title", publicationType: "rct", providerRank: 0 }),

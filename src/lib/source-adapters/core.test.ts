@@ -37,8 +37,10 @@ describe("coreAdapter.search", () => {
     // CORE is the first adapter in this codebase that can set "full_text" —
     // a real downloadable PDF link exists for this fixture record.
     expect(first.dataCompleteness).toBe("full_text");
+    expect(first.citationCount).toBe(215);
 
     expect(second.authors).toEqual([]);
+    expect(second.citationCount).toBeUndefined();
     expect(second.abstract).toBeNull();
     expect(second.venue).toBeNull();
     expect(second.subjectConcepts).toEqual([]);
