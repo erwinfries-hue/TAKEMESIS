@@ -219,7 +219,7 @@ export const topics: Topic[] = [
   {
     slug: "lernen-bildung",
     riskProfile: "standard",
-    sourceRoute: "OpenAlex (primär) · Crossref (ergänzend), ERIC optional (P1)",
+    sourceRoute: "OpenAlex (primär) · Europe PMC (lernpsychologisch angrenzend), Crossref (ergänzend), ERIC optional (P1)",
     de: {
       name: "Lernen & Bildung",
       description: "Fragen zu Lernmethoden, Gedächtnis und Lernerfolg.",
@@ -263,7 +263,7 @@ export const topics: Topic[] = [
   {
     slug: "arbeit-produktivitaet",
     riskProfile: "standard",
-    sourceRoute: "OpenAlex (primär) · Crossref (ergänzend)",
+    sourceRoute: "OpenAlex (primär) · Europe PMC (arbeits-/kognitionspsychologisch angrenzend), Crossref (ergänzend)",
     de: {
       name: "Arbeit, Produktivität & Organisation",
       description:

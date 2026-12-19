@@ -40,8 +40,17 @@ const TOPIC_ROUTES: Record<string, SourceAdapter[]> = {
   "ernaehrung-supplements": BIOMEDICAL_ROUTE,
   "schlaf-regeneration": BIOMEDICAL_ROUTE,
   "fitness-leistungsfaehigkeit": BIOMEDICAL_ROUTE,
-  "lernen-bildung": BROAD_ROUTE,
-  "arbeit-produktivitaet": BROAD_ROUTE,
+  // Upgraded from BROAD_ROUTE 2026-12-19 (research-quality analysis, same
+  // night as the NCBI 0-results fix): Erwin's own example question for this
+  // topic ("Welchen Einfluss hat Multitasking auf die Arbeitsleistung?")
+  // returned unrelated Indonesian HR/compensation papers live-tested
+  // against real OpenAlex/Crossref results — cognitive-psychology research
+  // on multitasking/attention/task-switching is heavily indexed in
+  // PubMed-adjacent literature (Europe PMC), which this route never
+  // queried. Same real topical-fit rationale as psychologie-wohlbefinden's
+  // 2026-12-18 upgrade below, not a guess.
+  "lernen-bildung": BROAD_WITH_BIOMEDICAL_ENRICHMENT,
+  "arbeit-produktivitaet": BROAD_WITH_BIOMEDICAL_ENRICHMENT,
   "psychologie-wohlbefinden": BROAD_WITH_BIOMEDICAL_ENRICHMENT,
   // Upgraded from BROAD_ROUTE 2026-12-18 (LAUNCH_V2_QUALITY_AUDIT.md §1.4):
   // Europe PMC also indexes psychological/social-science public-health

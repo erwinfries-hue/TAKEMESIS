@@ -87,6 +87,87 @@ function toNormalizedRecord(result: EuropePmcResult, fetchedAt: string): Normali
   };
 }
 
+interface EuropePmcEnrichment {
+  abstract: string | null;
+  meshHeadings: string[] | undefined;
+}
+
+/**
+ * Live-verified 2026-12-19 (same night as the lite/core timeout finding
+ * above, docs/LAUNCH_V2_READINESS.md): switching the main search to
+ * resultType=lite fixed the timeout, but "lite" never returns abstractText
+ * at all — a real regression this introduced, caught via a full-pipeline
+ * live test (Erwin's own "Multitasking und Arbeitsleistung" showcase
+ * question): with no abstract text, Europe PMC's genuinely on-topic,
+ * title-only results (e.g. "Associations Between Individual Differences in
+ * Cognitive Control Capacity and Multitasking Performance") failed
+ * relevance screening, while generic OpenAlex/Crossref HR papers with full
+ * abstracts passed on incidental keyword overlap instead.
+ *
+ * The fix is the same enrichment-call pattern ncbi.ts already uses
+ * (cheap/fast search, then a second, separate, best-effort call for the
+ * expensive fields) — but Europe PMC's own bulk core lookup for N ids in
+ * one boolean OR query is NOT fast (measured live: 15 ids batched in one
+ * `(EXT_ID:1 OR EXT_ID:2 OR ...) AND SRC:...` query took 24s, since core's
+ * per-record cost scales with how many records it renders, not how the
+ * query was expressed). N parallel single-ID core lookups measured live
+ * at ~2-4s each, ~4.3s wall-clock for all 15 together — well under budget.
+ * Each lookup is scoped to EXT_ID+its own SRC (not hardcoded to "MED") so
+ * this also works for Europe PMC's non-Medline sources (preprints, PMC-only
+ * records, etc).
+ *
+ * Best-effort only, same resilience contract as ncbi.ts's efetch
+ * enrichment: any single lookup failing just leaves that one record at its
+ * lite-search metadata (dataCompleteness stays "metadata_only"), never
+ * fails the whole search over one slow/erroring id.
+ */
+function buildEnrichmentLookupUrl(id: string, source: string): string {
+  const url = new URL(`${BASE_URL()}/search`);
+  url.searchParams.set("query", `EXT_ID:${id} AND SRC:${source}`);
+  url.searchParams.set("format", "json");
+  url.searchParams.set("resultType", "core");
+  url.searchParams.set("pageSize", "1");
+  return url.toString();
+}
+
+const ENRICHMENT_TIMEOUT_MS = 8000;
+const ENRICHMENT_MAX_RETRIES = 1;
+
+async function fetchCoreEnrichment(
+  results: EuropePmcResult[],
+): Promise<Map<string, EuropePmcEnrichment>> {
+  const lookups = results.filter(
+    (result): result is EuropePmcResult & { id: string; source: string } =>
+      Boolean(result.id && result.source),
+  );
+
+  const settled = await Promise.allSettled(
+    lookups.map(async (result) => {
+      const data = (await fetchJson(buildEnrichmentLookupUrl(result.id, result.source), {
+        source: "europe_pmc",
+        timeoutMs: ENRICHMENT_TIMEOUT_MS,
+        maxRetries: ENRICHMENT_MAX_RETRIES,
+      })) as EuropePmcResponse;
+      const core = data.resultList?.result?.[0];
+      return { id: result.id, core };
+    }),
+  );
+
+  const enrichment = new Map<string, EuropePmcEnrichment>();
+  for (const outcome of settled) {
+    if (outcome.status !== "fulfilled" || !outcome.value.core) {
+      continue;
+    }
+    const { id, core } = outcome.value;
+    const abstract = core.abstractText?.trim() || null;
+    const meshHeadings = extractMeshHeadings(core);
+    if (abstract || meshHeadings) {
+      enrichment.set(id, { abstract, meshHeadings });
+    }
+  }
+  return enrichment;
+}
+
 const BASE_URL = () => serverEnv.EUROPE_PMC_BASE_URL;
 
 function buildSearchUrl(params: SourceSearchParams): string {
@@ -96,20 +177,18 @@ function buildSearchUrl(params: SourceSearchParams): string {
   url.searchParams.set("pageSize", String(params.limit ?? 15));
   // "lite", not "core". Live-verified 2026-12-19 (first time this sandbox
   // had outbound network access to check): "core" — which this used to
-  // request, to get meshHeadingList for the study-region filter
-  // (mesh-geography.ts, decision #6) — routinely took >20s per request
-  // against the real Europe PMC API, well past this app's 10s per-attempt
-  // timeout (http.ts), so EVERY real search request to this adapter failed
-  // on all 3 attempts, 100% of the time, with no error ever surfacing to a
-  // user (fails open, same as any unavailable source). Europe PMC has
-  // likely never returned a single real result in production. "lite"
-  // answers in well under a second for the same query. The cost is losing
-  // Europe PMC's own MeSH geographic tags specifically — NCBI/PubMed's
-  // adapter (ncbi.ts) independently supplies the same meshHeadings field
-  // via its own efetch call, so the region filter still has real MeSH data
-  // from that source; a record with none from either still safely degrades
-  // to "not_reported" (mesh-geography.ts's documented, already-handled
-  // default), never silently excluded.
+  // request directly, to get abstractText and meshHeadingList for the
+  // study-region filter (mesh-geography.ts, decision #6) — routinely took
+  // >20s per request against the real Europe PMC API for a broad term
+  // search, well past this app's 10s per-attempt timeout (http.ts), so
+  // EVERY real search request to this adapter failed on all 3 attempts,
+  // 100% of the time, with no error ever surfacing to a user (fails open,
+  // same as any unavailable source). "lite" answers in well under a second
+  // for the same query, but never includes abstractText or meshHeadingList
+  // at all — fetchCoreEnrichment below restores both via a second,
+  // separate, best-effort step (same pattern ncbi.ts uses), since a
+  // targeted single-id core lookup is fast even though a broad bulk core
+  // search isn't.
   url.searchParams.set("resultType", "lite");
   return url.toString();
 }
@@ -127,7 +206,19 @@ export const europePmcAdapter: SourceAdapter = {
     const data = (await fetchJson(buildSearchUrl(params), {
       source: "europe_pmc",
     })) as EuropePmcResponse;
-    return (data.resultList?.result ?? []).map((result) => toNormalizedRecord(result, fetchedAt));
+    const results = data.resultList?.result ?? [];
+    const records = results.map((result) => toNormalizedRecord(result, fetchedAt));
+
+    const enrichment = await fetchCoreEnrichment(results);
+    return records.map((record) => {
+      const found = enrichment.get(record.sourceId);
+      if (!found) return record;
+      return {
+        ...record,
+        ...(found.abstract ? { abstract: found.abstract, dataCompleteness: "abstract" as const } : {}),
+        ...(found.meshHeadings ? { meshHeadings: found.meshHeadings } : {}),
+      };
+    });
   },
 
   async checkStatus(): Promise<SourceStatus> {

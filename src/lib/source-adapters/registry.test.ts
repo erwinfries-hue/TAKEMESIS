@@ -17,13 +17,20 @@ describe("adaptersForTopic", () => {
   });
 
   it("routes non-biomedical topics through OpenAlex first", () => {
-    const route = adaptersForTopic("lernen-bildung");
+    const route = adaptersForTopic("umwelt-nachhaltigkeit");
     expect(route[0].capabilities.id).toBe("openalex");
   });
 
   it("routes beziehungen-kommunikation through Europe PMC too (LAUNCH_V2_QUALITY_AUDIT.md §1.4 — real topical fit, unlike the other broad-route topics)", () => {
     const route = adaptersForTopic("beziehungen-kommunikation");
     expect(route.map((a) => a.capabilities.id)).toEqual(["openalex", "europe_pmc", "crossref"]);
+  });
+
+  it("routes lernen-bildung and arbeit-produktivitaet through Europe PMC too (research-quality analysis 2026-12-19: Erwin's own 'Multitasking und Arbeitsleistung' showcase question live-tested poorly on the narrower OpenAlex+Crossref-only route — cognitive-/work-psychology literature is heavily Europe-PMC-indexed, the same real topical-fit rationale as psychologie-wohlbefinden/beziehungen-kommunikation)", () => {
+    for (const slug of ["lernen-bildung", "arbeit-produktivitaet"]) {
+      const route = adaptersForTopic(slug);
+      expect(route.map((a) => a.capabilities.id)).toEqual(["openalex", "europe_pmc", "crossref"]);
+    }
   });
 
   it("leaves konsum-kaufentscheidungen and umwelt-nachhaltigkeit on the narrower broad route (deliberate, documented tradeoff, not an oversight)", () => {

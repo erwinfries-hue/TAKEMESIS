@@ -11,16 +11,13 @@
         "authorString": "Fixture A, Fixture B, Fixture C.",
         "journalTitle": "Sleep Medicine Reviews",
         "pubYear": "2019",
-        "pubTypeList": { "pubType": ["Journal Article", "Randomized Controlled Trial"] },
-        "abstractText": "This randomized controlled trial evaluated melatonin's effect on sleep onset latency.",
-        "isOpenAccess": "Y",
-        "meshHeadingList": {
-          "meshHeading": [
-            { "descriptorName": "Humans" },
-            { "descriptorName": "Germany" },
-            { "descriptorName": "Sleep" }
+        "pubTypeList": {
+          "pubType": [
+            "Journal Article",
+            "Randomized Controlled Trial"
           ]
-        }
+        },
+        "isOpenAccess": "Y"
       },
       {
         "id": "28765432",
@@ -31,7 +28,11 @@
         "authorString": "Fixture D.",
         "journalTitle": "Journal of Adolescent Health",
         "pubYear": "2017",
-        "pubTypeList": { "pubType": ["Journal Article"] },
+        "pubTypeList": {
+          "pubType": [
+            "Journal Article"
+          ]
+        },
         "isOpenAccess": "N"
       }
     ]
