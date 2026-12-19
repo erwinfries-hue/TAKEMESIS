@@ -263,7 +263,7 @@ export const topics: Topic[] = [
   {
     slug: "arbeit-produktivitaet",
     riskProfile: "standard",
-    sourceRoute: "OpenAlex (primär) · Europe PMC (arbeits-/kognitionspsychologisch angrenzend), Crossref (ergänzend)",
+    sourceRoute: "OpenAlex (primär) · Europe PMC (arbeits-/kognitionspsychologisch angrenzend), Crossref, CORE (ergänzend)",
     de: {
       name: "Arbeit, Produktivität & Organisation",
       description:
@@ -313,7 +313,7 @@ export const topics: Topic[] = [
   {
     slug: "psychologie-wohlbefinden",
     riskProfile: "standard",
-    sourceRoute: "OpenAlex (primär) · Europe PMC (klinisch angrenzend), Crossref (ergänzend)",
+    sourceRoute: "OpenAlex (primär) · Europe PMC (klinisch angrenzend), Crossref, CORE (ergänzend)",
     de: {
       name: "Psychologie, Wohlbefinden & Gewohnheiten",
       description: "Fragen zu Gewohnheitsbildung, Stressregulation und alltäglichem Wohlbefinden.",
@@ -357,7 +357,7 @@ export const topics: Topic[] = [
   {
     slug: "beziehungen-kommunikation",
     riskProfile: "standard",
-    sourceRoute: "OpenAlex (primär) · Europe PMC, Crossref (ergänzend)",
+    sourceRoute: "OpenAlex (primär) · Europe PMC, Crossref, CORE (ergänzend)",
     de: {
       name: "Beziehungen & Kommunikation",
       description: "Fragen zu Kommunikation, Konfliktlösung und Beziehungszufriedenheit.",
@@ -401,7 +401,7 @@ export const topics: Topic[] = [
   {
     slug: "kinder-erziehung",
     riskProfile: "elevated",
-    sourceRoute: "OpenAlex (primär) · Europe PMC/NCBI (entwicklungsmedizinisch angrenzend), Crossref (ergänzend)",
+    sourceRoute: "OpenAlex (primär) · Europe PMC/NCBI (entwicklungsmedizinisch angrenzend), Crossref, CORE (ergänzend)",
     de: {
       name: "Kinder, Erziehung & Entwicklung",
       description:
@@ -448,7 +448,7 @@ export const topics: Topic[] = [
   {
     slug: "konsum-kaufentscheidungen",
     riskProfile: "standard",
-    sourceRoute: "OpenAlex (primär) · Crossref (ergänzend) — erwartungsgemäss schwächere Abdeckung",
+    sourceRoute: "OpenAlex (primär) · Crossref, CORE (ergänzend) — erwartungsgemäss schwächere Abdeckung",
     de: {
       name: "Konsum & Kaufentscheidungen",
       description: "Fragen zu Kaufverhalten, Produktentscheidungen und Konsumpsychologie.",
@@ -492,7 +492,7 @@ export const topics: Topic[] = [
   {
     slug: "umwelt-nachhaltigkeit",
     riskProfile: "standard",
-    sourceRoute: "OpenAlex (primär) · Crossref (ergänzend) — erwartungsgemäss schwächere Abdeckung",
+    sourceRoute: "OpenAlex (primär) · Crossref, CORE (ergänzend) — erwartungsgemäss schwächere Abdeckung",
     de: {
       name: "Umwelt, Nachhaltigkeit & Alltag",
       description:

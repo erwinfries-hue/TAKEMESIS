@@ -41,6 +41,14 @@ export const CORPUS_SIZES: Partial<Record<SourceId, CorpusSize>> = {
     asOf: "2026-07",
     sourceUrl: "https://blog.arxiv.org/2026/07/09/arxiv-now-hosts-over-3-million-articles/",
   },
+  core: {
+    // CORE's own stated figure (core.ac.uk/services/api, "more than 519M
+    // searchable research papers" — not this adapter's own live totalHits
+    // for any one query, which varies per search term).
+    approxCount: 519_000_000,
+    asOf: "2026-12",
+    sourceUrl: "https://core.ac.uk/services/api",
+  },
   eric: {
     approxCount: 1_600_000,
     asOf: "2026-12",

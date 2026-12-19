@@ -16,24 +16,24 @@ function mockFetchReturning(body: unknown, ok = true, status = 200) {
 }
 
 describe("coreAdapter.search", () => {
-  it("normalizes CORE works into NormalizedRecord shape (real response shape live-verified 2026-12-19, research-quality analysis — NOT a live-authenticated test, no key exists yet)", async () => {
+  it("normalizes CORE works into NormalizedRecord shape (real response shape live-verified 2026-12-19 against the real, authenticated v3 API, after a non-academic key was provided)", async () => {
     vi.stubGlobal("fetch", mockFetchReturning(fixture));
 
-    const records = await coreAdapter.search({ query: "machine learning", limit: 15 });
+    const records = await coreAdapter.search({ query: "creatine muscle growth", limit: 15 });
     expect(records).toHaveLength(2);
 
     const [first, second] = records;
     expect(first.source).toBe("core");
-    expect(first.sourceId).toBe("171513974");
-    expect(first.title).toContain("Learning Curves for Decision Making");
-    expect(first.authors).toEqual(["van Rijn J.N.", "Mohr F."]);
-    expect(first.doi).toBe("10.1007/s10994-024-06619-7");
-    expect(first.year).toBe(2024);
-    expect(first.venue).toBe("Machine Learning");
-    expect(first.abstract).toContain("Learning curves are a concept");
+    expect(first.sourceId).toBe("3962371");
+    expect(first.title).toContain("Interactions of Aging, Overload, and Creatine Supplementation");
+    expect(first.authors).toEqual(["Brooks, Naomi", "Hikida, Robert S."]);
+    expect(first.doi).toBe("10.4061/2011/393416");
+    expect(first.year).toBe(2011);
+    expect(first.venue).toBe("Journal of Aging Research");
+    expect(first.abstract).toContain("Attenuation of age-related sarcopenia");
     expect(first.isOpenAccess).toBe(true);
-    expect(first.subjectConcepts).toEqual(["Computer Science"]);
-    expect(first.sourceUrl).toBe("https://core.ac.uk/works/171513974");
+    expect(first.subjectConcepts).toEqual([]);
+    expect(first.sourceUrl).toBe("https://core.ac.uk/works/3962371");
     // CORE is the first adapter in this codebase that can set "full_text" —
     // a real downloadable PDF link exists for this fixture record.
     expect(first.dataCompleteness).toBe("full_text");
@@ -42,8 +42,42 @@ describe("coreAdapter.search", () => {
     expect(second.abstract).toBeNull();
     expect(second.venue).toBeNull();
     expect(second.subjectConcepts).toEqual([]);
+    expect(second.sourceUrl).toBe("https://core.ac.uk/works/222222222");
     expect(second.dataCompleteness).toBe("metadata_only");
 
+    vi.unstubAllGlobals();
+  });
+
+  it("falls back to venue: null when neither journals[].title nor publisher is present", async () => {
+    vi.stubGlobal(
+      "fetch",
+      mockFetchReturning({ totalHits: 1, results: [{ id: 1, title: "No venue info" }] }),
+    );
+    const [record] = await coreAdapter.search({ query: "x" });
+    expect(record.venue).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("falls back to the publisher when no journal title is present", async () => {
+    vi.stubGlobal(
+      "fetch",
+      mockFetchReturning({
+        totalHits: 1,
+        results: [{ id: 1, title: "Publisher fallback", publisher: "Wiley", journals: [{ title: null }] }],
+      }),
+    );
+    const [record] = await coreAdapter.search({ query: "x" });
+    expect(record.venue).toBe("Wiley");
+    vi.unstubAllGlobals();
+  });
+
+  it("falls back to the core.ac.uk/works/<id> URL pattern when no 'display' link is present", async () => {
+    vi.stubGlobal(
+      "fetch",
+      mockFetchReturning({ totalHits: 1, results: [{ id: 42, title: "No display link" }] }),
+    );
+    const [record] = await coreAdapter.search({ query: "x" });
+    expect(record.sourceUrl).toBe("https://core.ac.uk/works/42");
     vi.unstubAllGlobals();
   });
 
@@ -51,9 +85,9 @@ describe("coreAdapter.search", () => {
     const fetchImpl = mockFetchReturning(fixture);
     vi.stubGlobal("fetch", fetchImpl);
 
-    await coreAdapter.search({ query: "machine learning", limit: 10 });
+    await coreAdapter.search({ query: "creatine muscle growth", limit: 10 });
     const [url, options] = fetchImpl.mock.calls[0];
-    expect(new URL(url as string).searchParams.get("q")).toBe("machine learning");
+    expect(new URL(url as string).searchParams.get("q")).toBe("creatine muscle growth");
     expect(new URL(url as string).searchParams.get("limit")).toBe("10");
     expect((options as RequestInit).headers).toMatchObject({
       Authorization: "Bearer test-core-key",

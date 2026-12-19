@@ -11,63 +11,71 @@ import {
 import { serverEnv } from "@/lib/env/server";
 
 /**
- * NOT YET WIRED INTO registry.ts/allAdapters — code + tests only, pending a
- * CORE API key (self-service registration, core.ac.uk/services/api#form;
- * requested from Erwin 2026-12-19, request_credential, not yet provided).
- * Shape below is live-verified against CORE's real v3 /search/works
- * endpoint and its own published field-reference docs (api.core.ac.uk/docs/v3,
- * research-quality analysis 2026-12-19) — not guessed — but the adapter has
- * never actually been run against a real authenticated response, since no
- * key exists yet. Once a key is configured, re-verify once for real before
- * adding `core` to registry.ts's routing, the same discipline every other
- * adapter in this codebase got.
+ * Live-verified 2026-12-19 against CORE's real, authenticated v3
+ * /search/works endpoint (Erwin provided a non-academic API key) — not the
+ * earlier, pre-key "verification" via a third-party structured-data layer,
+ * which turned out to present different (snake_case) field names than
+ * CORE's actual raw API (camelCase). That mismatch meant the first version
+ * of this adapter silently returned 0 records for every real query despite
+ * a 200 OK response (`items`/`total_hits`/`abstract_text`/etc. don't exist
+ * on the real payload — it's `results`/`totalHits`/`abstract`/etc.).
+ * Corrected against the actual live response body, field by field.
  */
 interface CoreWork {
   id?: number;
   title?: string | null;
-  authors?: string[];
-  abstract_text?: string | null;
+  authors?: { name?: string }[];
+  abstract?: string | null;
   doi?: string | null;
-  year_published?: number | null;
-  document_type?: string | null;
-  download_url?: string | null;
-  source_fulltext_urls?: string[];
-  work_url?: string | null;
-  // Confusingly named by CORE itself, but live-verified to actually hold
-  // the journal/venue name (e.g. "Machine Learning" for a paper in
-  // Springer's "Machine Learning" journal), not a publishing company.
+  yearPublished?: number | null;
+  documentType?: string | null;
+  downloadUrl?: string | null;
+  sourceFulltextUrls?: string[];
+  // The publisher COMPANY (e.g. "Wiley") — confirmed by a real example,
+  // unlike an earlier, pre-key guess that this field held the journal name.
+  // The actual journal/venue title, when present, lives in journals[].title.
   publisher?: string | null;
-  field_of_study?: string | null;
+  fieldOfStudy?: string | null;
+  journals?: { title?: string | null }[];
+  // No single "work_url"/"display_url" field exists at the top level — the
+  // human-facing landing page is one entry in this array instead.
+  links?: { type?: string; url?: string }[];
 }
 
 interface CoreSearchResponse {
-  items?: CoreWork[];
-  total_hits?: number;
+  results?: CoreWork[];
+  totalHits?: number;
 }
 
 function toNormalizedRecord(work: CoreWork, fetchedAt: string): NormalizedRecord {
-  const abstract = work.abstract_text?.trim() || null;
+  const abstract = work.abstract?.trim() || null;
   const hasFullText = Boolean(
-    work.download_url || (work.source_fulltext_urls && work.source_fulltext_urls.length > 0),
+    work.downloadUrl || (work.sourceFulltextUrls && work.sourceFulltextUrls.length > 0),
   );
+  const displayLink = work.links?.find((link) => link.type === "display")?.url ?? null;
+  const journalTitle = work.journals?.find((journal) => journal.title)?.title ?? null;
 
   return {
     source: "core",
     sourceId: work.id !== undefined ? String(work.id) : "",
     doi: work.doi ?? null,
     title: work.title ?? null,
-    authors: work.authors ?? [],
-    venue: work.publisher ?? null,
-    year: work.year_published ?? null,
-    publicationType: inferPublicationType(work.title, work.document_type ?? undefined),
+    authors: (work.authors ?? [])
+      .map((author) => author.name)
+      .filter((name): name is string => Boolean(name)),
+    venue: journalTitle ?? work.publisher ?? null,
+    year: work.yearPublished ?? null,
+    publicationType: inferPublicationType(work.title, work.documentType ?? undefined),
     abstract,
     // CORE only indexes open-access repositories by design (core.ac.uk's
     // own stated scope) — a true fact about the source itself, not a
     // per-record guess.
     isOpenAccess: true,
     retractionStatus: "unknown",
-    subjectConcepts: work.field_of_study ? [work.field_of_study] : [],
-    sourceUrl: work.work_url ?? null,
+    subjectConcepts: work.fieldOfStudy ? [work.fieldOfStudy] : [],
+    // Falls back to the same URL pattern CORE's own "display" link uses, for
+    // the rare record missing that link entry — never guessed otherwise.
+    sourceUrl: displayLink ?? (work.id !== undefined ? `https://core.ac.uk/works/${work.id}` : null),
     // CORE is the one adapter in this codebase that can genuinely offer a
     // direct full-text PDF — DATA_COMPLETENESS_RANK's "full_text" tier
     // (ranking.ts) has existed since the type was defined but no adapter
@@ -108,7 +116,7 @@ export const coreAdapter: SourceAdapter = {
       source: "core",
       headers: authHeaders(),
     })) as CoreSearchResponse;
-    return (data.items ?? []).map((work) => toNormalizedRecord(work, fetchedAt));
+    return (data.results ?? []).map((work) => toNormalizedRecord(work, fetchedAt));
   },
 
   async checkStatus(): Promise<SourceStatus> {

@@ -1,5 +1,6 @@
 import "server-only";
 import { arxivAdapter } from "./arxiv";
+import { coreAdapter } from "./core";
 import { crossrefAdapter } from "./crossref";
 import { ericAdapter } from "./eric";
 import { europePmcAdapter } from "./europe-pmc";
@@ -21,6 +22,7 @@ export const allAdapters: SourceAdapter[] = [
   ncbiAdapter,
   arxivAdapter,
   ericAdapter,
+  coreAdapter,
 ];
 
 const BIOMEDICAL_ROUTE: SourceAdapter[] = [
@@ -29,11 +31,28 @@ const BIOMEDICAL_ROUTE: SourceAdapter[] = [
   openAlexAdapter,
   crossrefAdapter,
 ];
-const BROAD_ROUTE: SourceAdapter[] = [openAlexAdapter, crossrefAdapter];
+// CORE added 2026-12-19 (research-quality analysis — key provided, live-
+// verified against the real, authenticated API) to the two broad,
+// non-biomedical routes only, not BIOMEDICAL_ROUTE (already well covered by
+// Europe PMC/NCBI) or TECHNOLOGY_ROUTE (arXiv already strong for CS/physics
+// preprints). CORE's own distinguishing value — the widest cross-domain
+// institutional/subject-repository coverage and genuine full-text PDF
+// access (the only adapter in this codebase that can set
+// dataCompleteness: "full_text") — matters most exactly where coverage was
+// previously weakest (arbeit-produktivitaet, psychologie-wohlbefinden,
+// beziehungen-kommunikation, kinder-erziehung, konsum-kaufentscheidungen,
+// umwelt-nachhaltigkeit). Deliberately not added everywhere: the API key is
+// a 30-day non-academic trial (expires 2027-01-18, docs/LAUNCH_V2_READINESS.md),
+// after which it may fall back to the free "Personal" tier's much lower
+// daily quota — keeping CORE's usage to where it adds the most value, not
+// every single search, is a deliberate cost/quota safeguard, not an
+// oversight.
+const BROAD_ROUTE: SourceAdapter[] = [openAlexAdapter, crossrefAdapter, coreAdapter];
 const BROAD_WITH_BIOMEDICAL_ENRICHMENT: SourceAdapter[] = [
   openAlexAdapter,
   europePmcAdapter,
   crossrefAdapter,
+  coreAdapter,
 ];
 const TECHNOLOGY_ROUTE: SourceAdapter[] = [openAlexAdapter, arxivAdapter, crossrefAdapter];
 
