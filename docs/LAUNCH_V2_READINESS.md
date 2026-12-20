@@ -194,13 +194,14 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 | ~~Hoch~~ | ~~Stripe Tax ist kontoweit aktiv, wird aber bei echten Checkout-Sessions nicht angewendet~~ | **Erledigt** (2026-12-18) — laut deiner Bestätigung (aktualisierte Treuhänder-Auskunft) wird keine Mehrwertsteuer benötigt, kein Code-Fix nötig |
 | ~~Mittel~~ | ~~Vercel-Dashboard: Auto-Deploy bei Push auf `main` aktiv?~~ | **Geklärt** (2026-12-18): Vercel deployt den Arbeits-Branch direkt auf `tekmesis.com`, nicht erst nach Merge in `main`. Von dir bestätigt: vorerst so belassen. |
 | ~~Mittel~~ | ~~Alle 12 Pakete formell als ACCEPTED gegenzeichnen~~ | **Erledigt** (2026-12-19) — siehe Abschnitt 2, mit 2 dokumentierten, akzeptierten Restpunkten (PKG-9, PKG-12) |
-| Niedrig | 6 echte Evidence-Check-Inhalte recherchieren, sobald möglich (PKG-12) | Du / nach Deployment |
+| ~~Niedrig~~ | ~~6 echte Evidence-Check-Inhalte recherchieren, sobald möglich (PKG-12)~~ | **Erledigt** (2026-12-19) — alle 6 live, siehe Abschnitt 2 |
 | ~~Mittel~~ | ~~Migration `20260819090000` ausführen~~ | **Erledigt** (2026-12-18) — gegen die echte Supabase-Produktionsinstanz angewendet und per Transaktionstest mit Rollback verifiziert (siehe Abschnitt 3). |
 | ~~Mittel~~ | ~~Migration `20260820090000` (fr-Locale) ausführen~~ | **Erledigt** (2026-12-18) — gegen die echte Supabase-Produktionsinstanz angewendet und verifiziert. |
 | ~~Mittel~~ | ~~Migration `20260818090000` (`claim_auditor_sub_claims`) ausführen~~ | **Erledigt** (2026-12-18) — gegen die echte Supabase-Produktionsinstanz angewendet und verifiziert. |
 | ~~Niedrig~~ | ~~Ursache für wiederkehrende Resend-Cron-Fehler klären~~ | **Erledigt** (2026-12-18) — Ursache gefunden (4 Zeilen mit Test-Mode-Session-IDs aus den Vorab-Testkäufen) und Logging korrigiert. |
 | ~~Hoch~~ | ~~`reports.locale` liess `'fr'` nie zu, Report-Erstellung für französischsprachige Besucher lautlos fehlgeschlagen~~ | **Erledigt**, siehe Zeile zu Migration `20260820090000` oben |
 | ~~Niedrig~~ | ~~Anthropic als Auftragsverarbeiter auf der Datenschutzseite ergänzen~~ | **Erledigt** (Commit nach diesem Bericht) |
+| ~~Niedrig~~ | ~~Quellenangaben auf Evidence-Check-Seiten visuell aufwerten (Titel fett, Autoren/Jahr/Journal gedimmt statt ein einziger Fliesstext-Link)~~ | **Erledigt** (2026-12-19/20) — `EvidenceCheckSource` von einem `citation`-String auf strukturierte Felder (`authors`, `year`, `title`, `venue`, `sourceUrl`) umgestellt, alle 6 Einträge konvertiert, `src/app/[locale]/evidence/[slug]/page.tsx` entsprechend angepasst. Visuell per Screenshot verifiziert. Regression danach: Lint clean, Typecheck clean, **1270/1270 Unit-Tests**, sauberer Build, **41/41 E2E-Tests**. |
 
 ---
 

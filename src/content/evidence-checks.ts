@@ -4,7 +4,10 @@ import type { EvidenceVerdict } from "@/lib/reports/evidence-verdict";
 export type { Locale } from "@/lib/i18n/config";
 
 export interface EvidenceCheckSource {
-  citation: string;
+  authors: string;
+  year: number | null;
+  title: string;
+  venue: string | null;
   sourceUrl: string | null;
 }
 
@@ -56,18 +59,25 @@ export const evidenceChecks: EvidenceCheck[] = [
     lastUpdated: "2026-12-19",
     sources: [
       {
-        citation:
-          "Shih-Hao Wu, Kuan-Lin Chen, Chin Hsu, Hang-Cheng Chen, Jianyu Chen, Sheng-Yan Yu, Yi-Jie Shiu (2022). Creatine Supplementation for Muscle Growth: A Scoping Review of Randomized Clinical Trials from 2012 to 2021. Nutrients.",
+        authors: "Shih-Hao Wu, Kuan-Lin Chen, Chin Hsu, Hang-Cheng Chen, Jianyu Chen, Sheng-Yan Yu, Yi-Jie Shiu",
+        year: 2022,
+        title: "Creatine Supplementation for Muscle Growth: A Scoping Review of Randomized Clinical Trials from 2012 to 2021",
+        venue: "Nutrients",
         sourceUrl: "https://doi.org/10.3390/nu14061255",
       },
       {
-        citation:
-          "Huang H, Zhang H, Fan M, Wang L, Li Y (2027). Exercise combined with creatine supplementation for skeletal muscle hypertrophy: mechanistic basis, nutritional context, and applications. Critical Reviews in Food Science and Nutrition.",
+        authors: "Huang H, Zhang H, Fan M, Wang L, Li Y",
+        year: 2027,
+        title: "Exercise combined with creatine supplementation for skeletal muscle hypertrophy: mechanistic basis, nutritional context, and applications",
+        venue: "Critical Reviews in Food Science and Nutrition",
         sourceUrl: "https://doi.org/10.1080/10408398.2026.2742761",
       },
       {
-        citation:
-          "D. G. Burke, Darren Glenn Candow, Philip David Chilibeck, Lauren MacNeil, Brian D. Roy, Mark Andrew Tarnopolsky, Tim N. Ziegenfuss (2008). Effect of Creatine Supplementation and Resistance-Exercise Training on Muscle Insulin-Like Growth Factor in Young Adults. International Journal of Sport Nutrition and Exercise Metabolism.",
+        authors:
+          "D. G. Burke, Darren Glenn Candow, Philip David Chilibeck, Lauren MacNeil, Brian D. Roy, Mark Andrew Tarnopolsky, Tim N. Ziegenfuss",
+        year: 2008,
+        title: "Effect of Creatine Supplementation and Resistance-Exercise Training on Muscle Insulin-Like Growth Factor in Young Adults",
+        venue: "International Journal of Sport Nutrition and Exercise Metabolism",
         sourceUrl: "https://doi.org/10.1123/ijsnem.18.4.389",
       },
     ],
@@ -114,18 +124,26 @@ export const evidenceChecks: EvidenceCheck[] = [
     lastUpdated: "2026-12-19",
     sources: [
       {
-        citation:
-          "Seung-Kwon Myung (2012). Efficacy of Omega-3 Fatty Acid Supplements (Eicosapentaenoic Acid and Docosahexaenoic Acid) in the Secondary Prevention of Cardiovascular Disease: A Meta-analysis of Randomized, Double-blind, Placebo-Controlled Trials. Archives of Internal Medicine.",
+        authors: "Seung-Kwon Myung",
+        year: 2012,
+        title:
+          "Efficacy of Omega-3 Fatty Acid Supplements (Eicosapentaenoic Acid and Docosahexaenoic Acid) in the Secondary Prevention of Cardiovascular Disease: A Meta-analysis of Randomized, Double-blind, Placebo-Controlled Trials",
+        venue: "Archives of Internal Medicine",
         sourceUrl: "https://doi.org/10.1001/archinternmed.2012.262",
       },
       {
-        citation:
-          "Safi Ullah Khan, Ahmad Naeem Lone, Muhammad Shahzeb Khan, Salim S. Virani, Roger Scott Blumenthal, Khurram Nasir, Michael J. Miller Jr., Erin D. Michos, Christie Mitchell Ballantyne, William E. Boden, Deepak L. Bhatt (2021). Effect of omega-3 fatty acids on cardiovascular outcomes: A systematic review and meta-analysis. EClinicalMedicine.",
+        authors:
+          "Safi Ullah Khan, Ahmad Naeem Lone, Muhammad Shahzeb Khan, Salim S. Virani, Roger Scott Blumenthal, Khurram Nasir, Michael J. Miller Jr., Erin D. Michos, Christie Mitchell Ballantyne, William E. Boden, Deepak L. Bhatt",
+        year: 2021,
+        title: "Effect of omega-3 fatty acids on cardiovascular outcomes: A systematic review and meta-analysis",
+        venue: "EClinicalMedicine",
         sourceUrl: "https://doi.org/10.1016/j.eclinm.2021.100997",
       },
       {
-        citation:
-          "ASCEND Study Collaborative Group (Bowman L, Mafham M, Wallendszus K, et al.) (2018). Effects of n-3 Fatty Acid Supplements in Diabetes Mellitus. New England Journal of Medicine.",
+        authors: "ASCEND Study Collaborative Group (Bowman L, Mafham M, Wallendszus K, et al.)",
+        year: 2018,
+        title: "Effects of n-3 Fatty Acid Supplements in Diabetes Mellitus",
+        venue: "New England Journal of Medicine",
         sourceUrl: "https://doi.org/10.1056/NEJMoa1804989",
       },
     ],
@@ -157,18 +175,24 @@ export const evidenceChecks: EvidenceCheck[] = [
     lastUpdated: "2026-12-19",
     sources: [
       {
-        citation:
-          "Benno Brinkhaus, Miriam Ortiz, Joanna Dietzel, Stefan N. Willich (2020). Akupunktur bei Schmerzerkrankungen und Allergien – von der klinischen Erfahrung zur Evidenz. Bundesgesundheitsblatt - Gesundheitsforschung - Gesundheitsschutz.",
+        authors: "Benno Brinkhaus, Miriam Ortiz, Joanna Dietzel, Stefan N. Willich",
+        year: 2020,
+        title: "Akupunktur bei Schmerzerkrankungen und Allergien – von der klinischen Erfahrung zur Evidenz",
+        venue: "Bundesgesundheitsblatt - Gesundheitsforschung - Gesundheitsschutz",
         sourceUrl: "https://doi.org/10.1007/s00103-020-03127-6",
       },
       {
-        citation:
-          "Frauke Musial, I. Tao, G. J. Dobos (2009). Ist die analgetische Wirkung der Akupunktur ein Placeboeffekt? Der Schmerz.",
+        authors: "Frauke Musial, I. Tao, G. J. Dobos",
+        year: 2009,
+        title: "Ist die analgetische Wirkung der Akupunktur ein Placeboeffekt?",
+        venue: "Der Schmerz",
         sourceUrl: "https://doi.org/10.1007/s00482-009-0810-9",
       },
       {
-        citation:
-          "Mike Cummings (2009). Modellvorhaben Akupunktur – a Summary of the Art, Arc and Gerac Trials. Acupuncture in Medicine.",
+        authors: "Mike Cummings",
+        year: 2009,
+        title: "Modellvorhaben Akupunktur – a Summary of the Art, Arc and Gerac Trials",
+        venue: "Acupuncture in Medicine",
         sourceUrl: "https://doi.org/10.1136/aim.2008.000281",
       },
     ],
@@ -200,18 +224,26 @@ export const evidenceChecks: EvidenceCheck[] = [
     lastUpdated: "2026-12-19",
     sources: [
       {
-        citation:
-          "Christoph Bachmann (2017). Wirksamkeit eines hochdosierten Johanniskraut-Extraktes bei mittelschweren Depressionen: Studien bestätigen gleiche Wirksamkeit wie und bessere Sicherheit als Citalopram. Schweizerische Zeitschrift für Ganzheitsmedizin / Swiss Journal of Integrative Medicine.",
+        authors: "Christoph Bachmann",
+        year: 2017,
+        title:
+          "Wirksamkeit eines hochdosierten Johanniskraut-Extraktes bei mittelschweren Depressionen: Studien bestätigen gleiche Wirksamkeit wie und bessere Sicherheit als Citalopram",
+        venue: "Schweizerische Zeitschrift für Ganzheitsmedizin / Swiss Journal of Integrative Medicine",
         sourceUrl: "https://doi.org/10.1159/000481964",
       },
       {
-        citation:
-          "Ulrich E. Honegger, Ulrich N. Wiesmann (2017). Johanniskraut, eine Alternative zu klassischen Antidepressiva. Primary and Hospital Care: Allgemeine Innere Medizin.",
+        authors: "Ulrich E. Honegger, Ulrich N. Wiesmann",
+        year: 2017,
+        title: "Johanniskraut, eine Alternative zu klassischen Antidepressiva",
+        venue: "Primary and Hospital Care: Allgemeine Innere Medizin",
         sourceUrl: "https://doi.org/10.4414/phc-d.2017.01549",
       },
       {
-        citation:
-          "V. Schulz (2002). Klinische Studien mit Hypericum-Extrakten bei Patienten mit Depressionen — Ergebnisse, Vergleiche, Schlussfolgerungen für die antidepressive Pharmakotherapie. Steinkopff eBooks.",
+        authors: "V. Schulz",
+        year: 2002,
+        title:
+          "Klinische Studien mit Hypericum-Extrakten bei Patienten mit Depressionen — Ergebnisse, Vergleiche, Schlussfolgerungen für die antidepressive Pharmakotherapie",
+        venue: "Steinkopff eBooks",
         sourceUrl: "https://doi.org/10.1007/978-3-642-57528-0_16",
       },
     ],
@@ -243,18 +275,27 @@ export const evidenceChecks: EvidenceCheck[] = [
     lastUpdated: "2026-12-19",
     sources: [
       {
-        citation:
-          "Heiner Krammer, C Weiss (2008). Effekt eines probiotischen Milchprodukts mit Bifidobacterium animalis DN-173 010 auf Symptome eines Reizdarmsyndrom vom Obstipationstyp: Eine Untersuchung mit 5.359 Patienten. Zeitschrift für Gastroenterologie.",
+        authors: "Heiner Krammer, C Weiss",
+        year: 2008,
+        title:
+          "Effekt eines probiotischen Milchprodukts mit Bifidobacterium animalis DN-173 010 auf Symptome eines Reizdarmsyndrom vom Obstipationstyp: Eine Untersuchung mit 5.359 Patienten",
+        venue: "Zeitschrift für Gastroenterologie",
         sourceUrl: "https://doi.org/10.1055/s-0028-1089753",
       },
       {
-        citation:
-          "Paul Enck, Kurt Zimmermann, G. Menke, Sibylle Klosterhalfen (2009). Randomized Controlled Treatment Trial of Irritable Bowel Syndrome with a Probiotic E.-coli Preparation (DSM17252) Compared to Placebo. Zeitschrift für Gastroenterologie.",
+        authors: "Paul Enck, Kurt Zimmermann, G. Menke, Sibylle Klosterhalfen",
+        year: 2009,
+        title:
+          "Randomized Controlled Treatment Trial of Irritable Bowel Syndrome with a Probiotic E.-coli Preparation (DSM17252) Compared to Placebo",
+        venue: "Zeitschrift für Gastroenterologie",
         sourceUrl: "https://doi.org/10.1055/s-2008-1027702",
       },
       {
-        citation:
-          "S. Kampshoff (2024). Therapeutisches Potenzial und Evidenz von Probiotika beim Reizdarmsyndrom – Ableitung von Handlungsempfehlungen für Betroffene. Aktuelle Ernährungsmedizin.",
+        authors: "S. Kampshoff",
+        year: 2024,
+        title:
+          "Therapeutisches Potenzial und Evidenz von Probiotika beim Reizdarmsyndrom – Ableitung von Handlungsempfehlungen für Betroffene",
+        venue: "Aktuelle Ernährungsmedizin",
         sourceUrl: "https://doi.org/10.1055/s-0044-1785778",
       },
     ],
@@ -286,13 +327,19 @@ export const evidenceChecks: EvidenceCheck[] = [
     lastUpdated: "2026-12-19",
     sources: [
       {
-        citation:
-          "Guangcan Yan, Xiaoqi Dai, Yun Yan, Jie Yan, Wei Tian, Rui Jiang (2025). Association between coffee consumption and life expectancy: a prospective cohort study from NHANES 2001–2018. Public Health Nutrition.",
+        authors: "Guangcan Yan, Xiaoqi Dai, Yun Yan, Jie Yan, Wei Tian, Rui Jiang",
+        year: 2025,
+        title:
+          "Association between coffee consumption and life expectancy: a prospective cohort study from NHANES 2001–2018",
+        venue: "Public Health Nutrition",
         sourceUrl: "https://doi.org/10.1017/s1368980025100888",
       },
       {
-        citation:
-          "Aleksander Sławiński, Patrycja Klein, Zofia Małgorzata Górecka (2024). Can drinking coffee extend life? – what do we know about the impact of coffee consumption on cardiovascular health. Environmental Medicine.",
+        authors: "Aleksander Sławiński, Patrycja Klein, Zofia Małgorzata Górecka",
+        year: 2024,
+        title:
+          "Can drinking coffee extend life? – what do we know about the impact of coffee consumption on cardiovascular health",
+        venue: "Environmental Medicine",
         sourceUrl: "https://doi.org/10.26444/ms/193946",
       },
     ],

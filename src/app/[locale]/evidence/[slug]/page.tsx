@@ -75,21 +75,26 @@ export default async function EvidenceCheckPage({
 
         <section>
           <h2 className="mb-2 font-semibold text-brand-navy-900">{v.sourcesHeading}</h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-3">
             {check.sources.map((source) => (
-              <li key={source.citation} className="text-sm text-brand-neutral-950">
+              <li key={source.sourceUrl ?? source.title} className="text-sm">
                 {source.sourceUrl ? (
                   <a
                     href={source.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-medium text-brand-teal-700 hover:underline"
+                    className="font-medium text-brand-navy-900 hover:text-brand-teal-700 hover:underline"
                   >
-                    {source.citation}
+                    {source.title}
                   </a>
                 ) : (
-                  source.citation
+                  <span className="font-medium text-brand-navy-900">{source.title}</span>
                 )}
+                <p className="mt-0.5 text-xs text-brand-neutral-600">
+                  {source.authors}
+                  {source.year ? ` (${source.year})` : ""}
+                  {source.venue ? ` · ${source.venue}` : ""}
+                </p>
               </li>
             ))}
           </ul>
