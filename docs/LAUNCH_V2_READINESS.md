@@ -226,3 +226,41 @@ Visuelle Prüfung per Playwright-Screenshots (Desktop 1280px@2x, Mobile 390px@2x
 - Budget: CHF 50/Monat freigegeben, bisher CHF 0 ausgegeben.
 - Entscheidpunkt 12.02.2027 (Ende 8-wöchige Lernphase): Erwin entscheidet über Phase 2 oder Verlängerung, Erfolgsmass ist mindestens 1 bezahlter Kauf einer fremden Person.
 - **Wichtig:** Das Vermarktungskonzept-Dokument im Agenten-Ökosystem ist die laufend aktualisierte Quelle der Wahrheit, nicht dieser Abschnitt.
+
+---
+
+## 10. Evidence-Ready Question Engine (neues Teilprojekt, 20.12.2026)
+
+Erwins Master-Auftrag für ein proaktives Fragenkatalog-/Marktsignal-/
+Qualitätsverbesserungs-System. Eigene, vollständige Dokumentation in
+`docs/EVIDENCE_QUESTION_ENGINE_CONCEPT.md` (D1), `_ARCHITECTURE.md` (D2),
+`_PLAN.md` (D3) und `_BENCHMARK.md` (D4, Pilotresultat) — hier nur die
+Kurzfassung, Details bitte dort nachlesen.
+
+- **GATE 0 (Konzept) freigegeben** von Erwin ("Ja, bitte so freigeben.").
+- **P0.1–P0.6 vollständig umgesetzt und getestet:** neue
+  `canonical_questions`-Tabelle (live auf Supabase angewendet), KI-Modul
+  zur Fragestrukturierung (`QUESTION_ENGINEERING_AI_ENABLED`, Default
+  `false`), mechanische Dublettenprüfung, Evidence-Preflight Stufe 1+2
+  (reuse der bestehenden Such-/Eligibility-Pipeline, mit einem
+  Regressionstest, der für alle 50 Benchmark-Fragen exakte Parität zum
+  bestehenden `/search`-Pfad erzwingt), eine erzwungene Statusmaschine
+  (Cron-sichere vs. admin-only Übergänge, u. a. Modell-B-Veröffentlichung
+  und Reaktivierung gesperrter Fragen immer admin-only), und eine neue
+  öffentliche Katalog-Seite (`/[locale]/questions`, ehrlicher Leerstand
+  bis echte Fragen freigegeben sind).
+- **P0.7 (Pilotbenchmark) teilweise durchgeführt:** ein echter, kleiner
+  Live-Pilotlauf (3 Markt-/strukturiert-Fragenpaare, echte
+  OpenAlex/Crossref/NCBI-Aufrufe) zeigt eine reale, aber themenabhängige
+  Verbesserung durch Fragestrukturierung (sehr stark bei Kreatin/
+  Kreatin-Kinase-Mehrdeutigkeit, nur teilweise bei Melatonin, gering bei
+  bereits eindeutigem "Homeoffice") — Details in `_BENCHMARK.md`.
+- **Zwei offene Blocker** vor einem uneingeschränkten GATE-2/3-Entscheid:
+  (1) ein Anthropic-Key für automatisierte Fragestrukturierung in
+  Produktion/Testumgebung (Human Stop Condition "secret" — **derselbe
+  Blocker wie der seit Längerem offene PKG-1/PKG-10-Testlauf**), (2) eine
+  manuelle wissenschaftliche Tiefenprüfung (≥15 Treffer) durch Erwin oder
+  eine Fachperson.
+- Vollständig regressionsgetestet nach jedem Teilschritt: zuletzt
+  **156/156 Testdateien, 1398/1398 Unit-Tests**, sauberer Build, **84/84
+  E2E-Tests** (inkl. neuer `/de/questions`-Seite), Lint/Typecheck clean.

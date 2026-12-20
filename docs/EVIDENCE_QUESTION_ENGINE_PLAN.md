@@ -1,7 +1,10 @@
 # Priorisierter Implementation Plan: Evidence-Ready Question Engine
 
-Status: **GATE 0 freigegeben (Erwin, 2026-12-20).** P0-Umsetzung läuft,
-Paket für Paket, siehe Fortschrittsvermerke unten.
+Status: **GATE 0 freigegeben (Erwin, 2026-12-20).** P0.1-P0.6
+vollständig umgesetzt, getestet (production-ready). P0.7 (Pilotbenchmark)
+teilweise durchgeführt — siehe dessen Fortschrittsvermerk unten und
+`docs/EVIDENCE_QUESTION_ENGINE_BENCHMARK.md`. Empfehlung: CONDITIONAL GO
+für GATE 2, zwei offene Blocker (Anthropic-Key, manuelle Fachprüfung).
 Begleitdokument zu D1 (`EVIDENCE_QUESTION_ENGINE_CONCEPT.md`) und D2
 (`EVIDENCE_QUESTION_ENGINE_ARCHITECTURE.md`). Nach Erwins Freigabe dieses
 Plans darf der genehmigte P0-Umfang selbstständig umgesetzt werden (GATE 1),
@@ -169,6 +172,26 @@ Human-Stop-Conditions.
   (Precision/Recall gegen Referenzmenge, Anteil korrekt formulierter
   Fragen, Kosten pro Kandidat) — **kein** GO für GATE 3, solange dieser
   Bericht keine echte Verbesserung zeigt oder nicht zeigt, warum nicht.
+
+**Status (20.12.2026):** `pilot-benchmark.ts` (KPI-Berechnung,
+getestet) gebaut. Zusätzlich ein erster, echter, aber bewusst kleiner
+Live-Pilotlauf durchgeführt (3 Markt-/strukturiert-Fragenpaare, echte
+Netzwerkaufrufe an OpenAlex/Crossref/NCBI) — siehe
+`docs/EVIDENCE_QUESTION_ENGINE_BENCHMARK.md` für die vollständigen,
+unverfälschten Ergebnisse. Kernbefund: Fragestrukturierung hilft stark
+bei lexikalisch mehrdeutigen Begriffen (Kreatin/Kreatin-Kinase:
+offTopicShare 93,9 % → 4,4 %), nur teilweise bei populärwissenschaftlich
+verrauschten Themen (Melatonin: 75,8 % → 50,0 %) und kaum bei bereits
+eindeutigen Begriffen (Homeoffice: 6,7 % → 0 %) — **keine pauschale
+Verbesserung, ehrlich differenziert berichtet.** Nicht abgeschlossen:
+die volle Auftrags-11.1-Skala (4 Themen, 60-100 Kandidaten) und eine
+echte Precision/Recall-Messung gegen eine von Erwin/einer Fachperson
+manuell geprüfte Referenzmenge — beides blockiert auf (a) einen
+Anthropic-Key für `QUESTION_ENGINEERING_AI_ENABLED` (Human Stop
+Condition "secret", derselbe Blocker wie beim offenen
+PKG-1/PKG-10-Testlauf) und (b) Erwins/einer Fachperson manuelle
+Tiefenprüfung. Empfehlung bis dahin: **CONDITIONAL GO für GATE 2**,
+kein uneingeschränktes GO für GATE 3.
 
 ---
 
