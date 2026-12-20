@@ -207,9 +207,10 @@ Alle 9 P0-Pakete und alle 3 P1-Pakete aus `docs/LAUNCH_V2_PLAN.md` wurden bearbe
 
 ## 9. Konkreter Vermarktungsstart
 
-**HYPOTHESE / Vorschlag, nicht umgesetzt** — kein eigenes GTM-Playbook wurde in diesem Zyklus erstellt (nicht angefordert). Kurzskizze, abgeleitet aus dem bereits Gebauten:
+**UMGESETZT (teilweise), siehe `docs/GTM_V2_PLAYBOOK.md`.** Ersetzt die frühere Hypothese dieses Abschnitts. Kurzfassung:
 
-- **Kanäle:** Organisch zuerst (SEO über `/topics`, `/methodology`, später `/evidence`), passend zur Auftragspriorität "organisches Wachstum vor bezahlter Reichweite". Kein bezahltes Marketing ohne deine ausdrückliche Freigabe (No-Go-Liste, Abschnitt 11.3 des Originalauftrags).
-- **Inhalte:** Sobald rechtlich geklärt, die neue Hero-Headline ("Ist das wirklich wissenschaftlich belegt?") als zentrale Botschaft; 2–3 echte, verifizierte Beispiel-Fragen als erste Public-Evidence-Library-Einträge, die auch als Social-Share-Material taugen (Evidence Cards, PKG-11, bereits fertig).
-- **Messgrössen:** Bereits vorhandene PostHog-Analytics weiterverwenden (keine neue Instrumentierung nötig); Kosten-/Latenz-Daten aus PKG-1/PKG-4 als Frühindikator für Skalierbarkeit beobachten, sobald die KI-Flags aktiv sind.
-- **Nächste konkrete Aktion:** Beta im jetzigen 15-Personen-Rahmen fortsetzen, parallel rechtliche Klärung einleiten — erst danach den Rahmen erweitern.
+- Ein separates Agenten-Ökosystem (`erwinfries-hue/tekmesis-agenten` + `erwinfries-hue/agenten-kern`) hat ab 18.12.2026 ein reales Vermarktungskonzept erarbeitet und teilweise ausgeführt: 4 Kanäle bewertet, persönliches Netzwerk bereits ausgeschöpft (kein validierender Fremdkauf), ein LinkedIn-Transparenz-Post veröffentlicht (19.12.2026), bezahlte Google-Suchanzeigen bewusst zurückgestellt (CPC-Rechnung zeigt bei CHF 50/Monat Budget zu wenig Klicks für eine aussagekräftige Messung).
+- Dieses Repo liefert den Content-Kanal: alle 6 geplanten Public-Evidence-Library-Einträge sind live (siehe Abschnitt 2, PKG-12).
+- Budget: CHF 50/Monat freigegeben, bisher CHF 0 ausgegeben.
+- Entscheidpunkt 12.02.2027 (Ende 8-wöchige Lernphase): Erwin entscheidet über Phase 2 oder Verlängerung, Erfolgsmass ist mindestens 1 bezahlter Kauf einer fremden Person.
+- **Wichtig:** Das Vermarktungskonzept-Dokument im Agenten-Ökosystem ist die laufend aktualisierte Quelle der Wahrheit, nicht dieser Abschnitt.
