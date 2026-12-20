@@ -249,12 +249,17 @@ Kurzfassung, Details bitte dort nachlesen.
   und Reaktivierung gesperrter Fragen immer admin-only), und eine neue
   öffentliche Katalog-Seite (`/[locale]/questions`, ehrlicher Leerstand
   bis echte Fragen freigegeben sind).
-- **P0.7 (Pilotbenchmark) teilweise durchgeführt:** ein echter, kleiner
-  Live-Pilotlauf (3 Markt-/strukturiert-Fragenpaare, echte
-  OpenAlex/Crossref/NCBI-Aufrufe) zeigt eine reale, aber themenabhängige
-  Verbesserung durch Fragestrukturierung (sehr stark bei Kreatin/
-  Kreatin-Kinase-Mehrdeutigkeit, nur teilweise bei Melatonin, gering bei
-  bereits eindeutigem "Homeoffice") — Details in `_BENCHMARK.md`.
+- **P0.7 (Pilotbenchmark) erweitert durchgeführt:** ein echter
+  Live-Pilotlauf über 6 Themen (statt 4 im Auftrag gefordert),
+  Markt-/strukturiert-Fragenpaare, echte OpenAlex/Crossref/NCBI/arXiv-
+  Aufrufe, zeigt eine reale, aber themenabhängige Verbesserung durch
+  Fragestrukturierung (sehr stark bei Kreatin/Kreatin-Kinase,
+  Ausdauersport/Psyche und Social-Media/Wohlbefinden, nur teilweise bei
+  Melatonin, gering bei bereits eindeutigen Begriffen wie "Homeoffice"
+  und "Smartphone/Schlaf") — Details in `_BENCHMARK.md`. Für die
+  verlangte manuelle Tiefenprüfung (≥15 Treffer) liegt jetzt eine
+  ausfüllbare Arbeitsvorlage mit 48 echten Treffern bereit:
+  `_REVIEW_WORKSHEET.md`.
 - **Zwei offene Blocker** vor einem uneingeschränkten GATE-2/3-Entscheid:
   (1) ein Anthropic-Key für automatisierte Fragestrukturierung in
   Produktion/Testumgebung (Human Stop Condition "secret" — **derselbe

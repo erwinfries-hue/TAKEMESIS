@@ -174,24 +174,34 @@ Human-Stop-Conditions.
   Bericht keine echte Verbesserung zeigt oder nicht zeigt, warum nicht.
 
 **Status (20.12.2026):** `pilot-benchmark.ts` (KPI-Berechnung,
-getestet) gebaut. Zusätzlich ein erster, echter, aber bewusst kleiner
-Live-Pilotlauf durchgeführt (3 Markt-/strukturiert-Fragenpaare, echte
-Netzwerkaufrufe an OpenAlex/Crossref/NCBI) — siehe
+getestet) gebaut. Zusätzlich ein echter, erweiterter Live-Pilotlauf
+durchgeführt (6 statt 3 Markt-/strukturiert-Fragenpaare über 6
+verschiedene Themen, echte Netzwerkaufrufe an OpenAlex/Crossref/NCBI/
+arXiv, zwei Durchgänge) — siehe
 `docs/EVIDENCE_QUESTION_ENGINE_BENCHMARK.md` für die vollständigen,
-unverfälschten Ergebnisse. Kernbefund: Fragestrukturierung hilft stark
-bei lexikalisch mehrdeutigen Begriffen (Kreatin/Kreatin-Kinase:
-offTopicShare 93,9 % → 4,4 %), nur teilweise bei populärwissenschaftlich
-verrauschten Themen (Melatonin: 75,8 % → 50,0 %) und kaum bei bereits
-eindeutigen Begriffen (Homeoffice: 6,7 % → 0 %) — **keine pauschale
-Verbesserung, ehrlich differenziert berichtet.** Nicht abgeschlossen:
-die volle Auftrags-11.1-Skala (4 Themen, 60-100 Kandidaten) und eine
-echte Precision/Recall-Messung gegen eine von Erwin/einer Fachperson
-manuell geprüfte Referenzmenge — beides blockiert auf (a) einen
+unverfälschten Ergebnisse und `docs/EVIDENCE_QUESTION_ENGINE_REVIEW_WORKSHEET.md`
+für 48 echte Treffer als ausfüllbare Arbeitsvorlage für Erwins/einer
+Fachperson manuelle Tiefenprüfung. Kernbefund (bestätigt über 6 Themen):
+Fragestrukturierung hilft stark bei lexikalisch mehrdeutigen oder zu
+generischen Begriffen (Kreatin/Kreatin-Kinase: offTopicShare 89,6 % →
+16,7 %; Ausdauersport/Psyche: 86,7 % → 15,6 %; Social Media/Wohlbefinden:
+74,3 % → 0 %), nur teilweise bei populärwissenschaftlich verrauschten
+Themen (Melatonin: 75,0 % → 57,8 %) und kaum bei bereits eindeutigen
+Begriffen (Homeoffice: 4,4 % → 2,2 %; Smartphone/Schlaf: 26,7 % →
+17,8 %) — **keine pauschale Verbesserung, ehrlich differenziert
+berichtet; keines der 6 Themen verschlechterte sich.** Zusätzlicher,
+unabhängiger Befund (nicht Teil der Question Engine, sondern der
+bestehenden Screening-Pipeline): mehrfache "Peer Review Report For:"-
+Einträge von F1000Research zur selben Studie werden als eigene Treffer
+gezählt — dokumentiert, bewusst nicht in diesem Paket behoben. Nicht
+abgeschlossen: die volle Auftrags-11.1-Skala (60-100 Kandidaten) und
+eine echte, protokollierte Precision/Recall-Messung gegen die jetzt
+bereitgestellte Referenzmenge — beides blockiert auf (a) einen
 Anthropic-Key für `QUESTION_ENGINEERING_AI_ENABLED` (Human Stop
 Condition "secret", derselbe Blocker wie beim offenen
-PKG-1/PKG-10-Testlauf) und (b) Erwins/einer Fachperson manuelle
-Tiefenprüfung. Empfehlung bis dahin: **CONDITIONAL GO für GATE 2**,
-kein uneingeschränktes GO für GATE 3.
+PKG-1/PKG-10-Testlauf) und (b) Erwins/einer Fachperson tatsächliche
+Tiefenprüfung anhand der Arbeitsvorlage. Empfehlung bis dahin:
+**CONDITIONAL GO für GATE 2**, kein uneingeschränktes GO für GATE 3.
 
 ---
 
