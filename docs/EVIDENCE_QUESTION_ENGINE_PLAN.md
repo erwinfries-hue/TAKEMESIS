@@ -1,6 +1,7 @@
 # Priorisierter Implementation Plan: Evidence-Ready Question Engine
 
-Status: **Konzeptentwurf zur Freigabe (GATE 0), noch keine Codeänderung.**
+Status: **GATE 0 freigegeben (Erwin, 2026-12-20).** P0-Umsetzung läuft,
+Paket für Paket, siehe Fortschrittsvermerke unten.
 Begleitdokument zu D1 (`EVIDENCE_QUESTION_ENGINE_CONCEPT.md`) und D2
 (`EVIDENCE_QUESTION_ENGINE_ARCHITECTURE.md`). Nach Erwins Freigabe dieses
 Plans darf der genehmigte P0-Umfang selbstständig umgesetzt werden (GATE 1),

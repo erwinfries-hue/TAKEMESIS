@@ -1,6 +1,6 @@
 # Technische Architektur: Evidence-Ready Question Engine
 
-Status: **Konzeptentwurf zur Freigabe (GATE 0), noch keine Codeänderung.**
+Status: **GATE 0 freigegeben (Erwin, 2026-12-20).** GATE 1 läuft.
 Begleitdokument zu `docs/EVIDENCE_QUESTION_ENGINE_CONCEPT.md` (D1). Dieses
 Dokument (D2) beschreibt, *wie* die in D1 beschriebenen Komponenten gebaut
 würden, falls Erwin freigibt — keine Implementierung vor GATE 0.

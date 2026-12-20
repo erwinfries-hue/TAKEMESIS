@@ -1,6 +1,7 @@
 # Konzept: Evidence-Ready Question Engine
 
-Status: **Konzeptentwurf zur Freigabe (GATE 0), noch keine Codeänderung.**
+Status: **GATE 0 freigegeben (Erwin, 2026-12-20): "Ja, bitte so freigeben."**
+GATE 1 (P0-Pilot-Entwicklung im bestehenden Arbeitsbranch) läuft.
 Auftraggeber: Erwin (AXIA4/TEKMESIS), 2026-12-20. Diese drei Dokumente (D1
 Concept, D2 Architecture, D3 Plan) sind die in Auftrag genannten
 "prüffähigen Konzepte" vor Implementierungsfreigabe. D4–D6 (Benchmark, GTM,
