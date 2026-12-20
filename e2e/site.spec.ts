@@ -153,21 +153,57 @@ test("clicking an example-question chip prefills the own-question form", async (
   );
 });
 
-test("clicking an example-question chip switches back to the own-question tab even if the templated-form tab was active (regression, reported 2026-12-20)", async ({
-  page,
-}) => {
-  await page.goto("/topics");
-  await page.getByRole("tab", { name: "Frage per Formular bauen" }).click();
-  await expect(page.getByLabel("Massnahme oder Mittel")).toBeVisible();
+// Regression coverage (reported 2026-12-20) across all three locales — the
+// fix itself (QuestionModeSelector resetting on a new ?q=) is locale-
+// agnostic, but this also confirms the localized tab labels and example
+// question text actually render and wire up correctly on each of
+// /de/topics, /en/topics, /fr/topics, not just the default locale.
+const chipTabSwitchCases = [
+  {
+    path: "/de/topics",
+    templateTab: "Frage per Formular bauen",
+    measureLabel: "Massnahme oder Mittel",
+    ownQuestionTab: "Eigene Frage stellen",
+    ownQuestionLabel: "Deine Frage",
+    exampleQuestion: "Welche Effekte hat Intervallfasten?",
+  },
+  {
+    path: "/en/topics",
+    templateTab: "Build a question from a form",
+    measureLabel: "Measure or intervention",
+    ownQuestionTab: "Ask your own question",
+    ownQuestionLabel: "Your question",
+    exampleQuestion: "What effects does intermittent fasting have?",
+  },
+  {
+    path: "/fr/topics",
+    templateTab: "Construire une question via un formulaire",
+    measureLabel: "Mesure ou intervention",
+    ownQuestionTab: "Poser sa propre question",
+    ownQuestionLabel: "Ta question",
+    exampleQuestion: "Quels sont les effets du jeûne intermittent ?",
+  },
+];
 
-  const chip = page
-    .locator("#ernaehrung-supplements")
-    .getByRole("link", { name: "Welche Effekte hat Intervallfasten?" });
-  await chip.click();
+for (const { path, templateTab, measureLabel, ownQuestionTab, ownQuestionLabel, exampleQuestion } of chipTabSwitchCases) {
+  test(`${path}: clicking an example-question chip switches back to the own-question tab even if the templated-form tab was active`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await page.getByRole("tab", { name: templateTab }).click();
+    await expect(page.getByLabel(measureLabel)).toBeVisible();
 
-  await expect(page.getByRole("tab", { name: "Eigene Frage stellen" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByLabel("Deine Frage")).toHaveValue("Welche Effekte hat Intervallfasten?");
-});
+    const chip = page.locator("#ernaehrung-supplements").getByRole("link", { name: exampleQuestion });
+    await chip.click();
+
+    await expect(page.getByRole("tab", { name: ownQuestionTab })).toHaveAttribute("aria-selected", "true");
+    // getByRole("textbox", ...) rather than getByLabel: in English, "Your
+    // question" is also a substring of the voice-dictation button's own
+    // accessible name ("Dictate your question by voice"), so getByLabel's
+    // substring matching resolves to both and fails strict mode.
+    await expect(page.getByRole("textbox", { name: ownQuestionLabel })).toHaveValue(exampleQuestion);
+  });
+}
 
 test("templated question form assembles a question from two keyword fields and submits it to /search", async ({
   page,
