@@ -153,6 +153,22 @@ test("clicking an example-question chip prefills the own-question form", async (
   );
 });
 
+test("clicking an example-question chip switches back to the own-question tab even if the templated-form tab was active (regression, reported 2026-12-20)", async ({
+  page,
+}) => {
+  await page.goto("/topics");
+  await page.getByRole("tab", { name: "Frage per Formular bauen" }).click();
+  await expect(page.getByLabel("Massnahme oder Mittel")).toBeVisible();
+
+  const chip = page
+    .locator("#ernaehrung-supplements")
+    .getByRole("link", { name: "Welche Effekte hat Intervallfasten?" });
+  await chip.click();
+
+  await expect(page.getByRole("tab", { name: "Eigene Frage stellen" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByLabel("Deine Frage")).toHaveValue("Welche Effekte hat Intervallfasten?");
+});
+
 test("templated question form assembles a question from two keyword fields and submits it to /search", async ({
   page,
 }) => {

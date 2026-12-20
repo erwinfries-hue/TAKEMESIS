@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useId, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/config";
 import { OwnQuestionForm } from "@/components/own-question-form";
@@ -27,6 +28,35 @@ type Mode = "question" | "template" | "doi" | "claim";
  * accepted simplification for a first version, not a bug.
  */
 export function QuestionModeSelector({ dict, locale }: { dict: Dictionary; locale: Locale }) {
+  return (
+    <Suspense>
+      <QuestionModeSelectorWithPrefillReset dict={dict} locale={locale} />
+    </Suspense>
+  );
+}
+
+/**
+ * Reads only the `q` query param, purely to force QuestionModeSelectorTabs
+ * to remount (via `key`) whenever a new example question arrives — e.g. a
+ * chip click from /topics (ExampleQuestionChip navigates to
+ * `?q=...#eigene-frage`). A prefilled question is only ever consumable by
+ * the "Eigene Frage stellen" tab (OwnQuestionForm is the only form that
+ * reads `q`); if a different tab (Formular/DOI/Claim Auditor) happened to
+ * be active already, the click previously did nothing visible — reported
+ * 2026-12-20: selecting "Frage per Formular bauen" and then tapping an
+ * example question chip silently failed to take it over, since
+ * TemplatedQuestionForm has no way to consume a single free-text question
+ * anyway, and `mode` never reset back to the one tab that could.
+ * Remounting on every new `q` value resets `mode` to its default
+ * ("question"), landing the user exactly where the prefilled text appears.
+ */
+function QuestionModeSelectorWithPrefillReset({ dict, locale }: { dict: Dictionary; locale: Locale }) {
+  const searchParams = useSearchParams();
+  const prefilledQuestion = searchParams.get("q") ?? "";
+  return <QuestionModeSelectorTabs key={prefilledQuestion} dict={dict} locale={locale} />;
+}
+
+function QuestionModeSelectorTabs({ dict, locale }: { dict: Dictionary; locale: Locale }) {
   const [mode, setMode] = useState<Mode>("question");
   const tabListId = useId();
 
