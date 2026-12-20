@@ -63,11 +63,20 @@ export default async function ExampleReportPage() {
         <h1 className="text-3xl font-semibold text-brand-navy-900">
           {dict.exampleReportPage.heading}
         </h1>
-        <span className="rounded-full bg-brand-warning-100 px-3 py-1 text-xs font-medium text-brand-warning-600">
+      </div>
+
+      {/* Red-team visual review, 2026-12-20: three stacked full-width centered
+          paragraphs (status pill, explanation, red warning) made up nearly two
+          mobile screens of plain text before the actual premium-styled report
+          appeared — a weak first impression for exactly the visitors this page
+          exists to convince. Same wording, consolidated into one compact,
+          left-aligned note card so the branded report starts sooner. */}
+      <div className="w-full max-w-2xl rounded-xl border border-dashed border-brand-neutral-200 bg-brand-neutral-50 p-4 text-left sm:p-5">
+        <span className="inline-block rounded-full bg-brand-warning-100 px-3 py-1 text-xs font-medium text-brand-warning-600">
           {dict.exampleReportPage.status}
         </span>
-        <p className="max-w-xl text-brand-neutral-600">{dict.exampleReportPage.body}</p>
-        <p className="max-w-xl text-xs font-medium text-brand-warning-600">
+        <p className="mt-2 text-sm text-brand-neutral-600">{dict.exampleReportPage.body}</p>
+        <p className="mt-2 text-xs font-medium text-brand-warning-600">
           {dict.exampleReportPage.previewNote}
         </p>
       </div>
