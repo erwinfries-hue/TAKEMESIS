@@ -113,6 +113,14 @@ export const serverEnvSchema = z.object({
   // just reordering), so it defaults to false like every other evidence-
   // screening kill-switch here until benchmark re-validation.
   RELEVANCE_ANIMAL_PRODUCTION_FILTER_ENABLED: booleanFromString.default(false),
+  // Evidence-Ready Question Engine, P0.2 (docs/EVIDENCE_QUESTION_ENGINE_PLAN.md,
+  // GATE 0 approved by Erwin 2026-12-20) — gates engineerScientificQuestions,
+  // which turns an unstructured market-style candidate phrasing into one or
+  // more typed, researchable canonical_questions. Runs from a catalogue-
+  // maintenance job, never on the live /search path, but is still a real,
+  // cost-relevant AI call, so it defaults to false like every other
+  // kill-switch here until Erwin reviews the P0 pilot's first results.
+  QUESTION_ENGINEERING_AI_ENABLED: booleanFromString.default(false),
   // Cheapest current Claude model by Erwin's explicit choice (2026-07-26) —
   // per-report AI cost matters far more than model capability at this
   // extraction/synthesis task and beta scale (15 users). See

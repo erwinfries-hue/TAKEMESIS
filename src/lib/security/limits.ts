@@ -61,3 +61,13 @@ export const RESEARCHABILITY_AI_DAILY_LIMIT = 50;
  * limit rather than none at all.
  */
 export const SINGLE_QUESTION_CHECK_AI_DAILY_LIMIT = 50;
+
+/**
+ * Per UTC day, shared across the whole question-engineering catalogue job
+ * (docs/EVIDENCE_QUESTION_ENGINE_ARCHITECTURE.md §6) — NOT per IP like the
+ * limits above, since this runs from a background job, never on the live
+ * /search path. Caps the real, billed Anthropic spend of turning candidate
+ * market phrasings into structured questions at a fixed daily ceiling,
+ * independent of how many candidates happen to be queued.
+ */
+export const QUESTION_ENGINEERING_AI_DAILY_LIMIT = 50;
