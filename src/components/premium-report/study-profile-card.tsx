@@ -63,7 +63,7 @@ export function StudyProfileCard({
             href={profile.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-brand-teal-700 hover:underline"
+            className="font-medium text-brand-teal-700 underline underline-offset-2"
           >
             {SOURCE_DISPLAY_NAMES[profile.source]}
           </a>

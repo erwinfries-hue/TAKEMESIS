@@ -22,7 +22,7 @@ export function SourceAppendix({
                 href={source.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-brand-teal-700 hover:underline"
+                className="font-medium text-brand-teal-700 underline underline-offset-2"
               >
                 {source.citation}
               </a>

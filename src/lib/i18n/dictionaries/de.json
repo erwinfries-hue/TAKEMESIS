@@ -218,10 +218,10 @@
   "exampleReportPage": {
     "heading": "Beispiel-Report",
     "topicLabel": "Beispielfrage",
-    "topicQuestion": "Welche Lernmethode verbessert den Lernerfolg?",
-    "body": "Unten siehst du eine Strukturvorschau des vollständigen Evidence Reports — mit deutlich gekennzeichneten Platzhalterdaten, nicht mit echten Studien. Der echte, vollständig verifizierte Beispiel-Report zu dieser Frage wird erst mit echten, live recherchierten Quellen befüllt (siehe docs/IMPLEMENTATION_PLAN.md, Phase 8). Es werden nie erfundene oder aus Design-Referenzen übernommene Daten als Evidenz dargestellt.",
-    "status": "Strukturvorschau — Platzhalterdaten",
-    "previewNote": "Alle Studientitel, Autor:innen und Zeitschriften unten sind erfundene Platzhalter zur Demonstration des Report-Layouts. Sie stellen keine echte wissenschaftliche Evidenz dar."
+    "topicQuestion": "Hilft Kreatin beim Muskelaufbau?",
+    "body": "Unten siehst du einen echten Evidence Report zu dieser Frage — die Studientitel, Autor:innen, Zeitschriften und Zusammenfassungen sind reale, live recherchierte Quellen (Stand 20.12.2026), keine erfundenen Platzhalter. Abschnitte, die eine KI-gestützte Synthese erfordern, zeigen ehrlich „Noch nicht verfügbar\", solange diese für diesen Beispiel-Report noch nicht erzeugt wurde.",
+    "status": "Echter Beispiel-Report",
+    "previewNote": "Aus Platzgründen zeigt dieser Beispiel-Report eine kuratierte Auswahl von 3 eindeutig passenden, realen Studien statt aller bei der Recherche gefundenen Treffer."
   },
   "methodologyPage": {
     "heading": "Methodik",

@@ -218,10 +218,10 @@
   "exampleReportPage": {
     "heading": "Rapport d'exemple",
     "topicLabel": "Question d'exemple",
-    "topicQuestion": "Quelle méthode d'apprentissage améliore la réussite scolaire ?",
-    "body": "Ci-dessous, tu vois un aperçu structurel de l'Evidence Report complet — avec des données fictives clairement identifiées, pas des études réelles. Le véritable rapport d'exemple, entièrement vérifié pour cette question, ne sera rempli qu'avec de vraies sources recherchées en direct (voir docs/IMPLEMENTATION_PLAN.md, Phase 8). Aucune donnée inventée ou reprise de références de conception n'est jamais présentée comme évidence.",
-    "status": "Aperçu structurel — données fictives",
-    "previewNote": "Tous les titres d'études, auteur·es et revues ci-dessous sont des données fictives destinées à illustrer la mise en page du rapport. Ils ne représentent aucune évidence scientifique réelle."
+    "topicQuestion": "La créatine aide-t-elle à la prise de masse musculaire ?",
+    "body": "Ci-dessous, tu vois un véritable Evidence Report pour cette question — les titres d'études, auteur·es, revues et résumés sont de vraies sources recherchées en direct (au 20.12.2026), pas des données fictives. Les sections nécessitant une synthèse assistée par IA affichent honnêtement « Pas encore disponible » tant que cette synthèse n'a pas encore été générée pour ce rapport d'exemple.",
+    "status": "Véritable rapport d'exemple",
+    "previewNote": "Pour des raisons de place, ce rapport d'exemple montre une sélection de 3 études réelles clairement pertinentes plutôt que tous les résultats trouvés par la recherche."
   },
   "methodologyPage": {
     "heading": "Méthodologie",

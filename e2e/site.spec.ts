@@ -164,16 +164,24 @@ test("templated question form assembles a question from two keyword fields and s
   );
 });
 
-test("example-report preview renders all 9 premium report sections with a clear placeholder-data warning", async ({
+test("example-report preview renders all 9 premium report sections with real, DOI-backed sources", async ({
   page,
 }) => {
   await page.goto("/example-report");
 
+  // Real-data switch, 2026-12-20: the demo used to show fictional
+  // "Platzhalter Autor:in" studies; it now shows the same curated, real
+  // sources as the "kreatin-muskelaufbau" Evidence Library entry. The same
+  // citation legitimately appears in several sections (comparison, profiles,
+  // sources), so .first() rather than asserting a single match.
   await expect(
-    page.getByText(
-      "Alle Studientitel, Autor:innen und Zeitschriften unten sind erfundene Platzhalter",
-    ),
+    page
+      .getByText(
+        "Creatine Supplementation for Muscle Growth: A Scoping Review of Randomized Clinical Trials from 2012 to 2021",
+      )
+      .first(),
   ).toBeVisible();
+  await expect(page.getByText("Nutrients").first()).toBeVisible();
 
   for (const heading of [
     "Ergebnis auf einen Blick",

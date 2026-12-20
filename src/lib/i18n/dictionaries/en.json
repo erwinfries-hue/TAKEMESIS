@@ -218,10 +218,10 @@
   "exampleReportPage": {
     "heading": "Example Report",
     "topicLabel": "Example question",
-    "topicQuestion": "Which learning method improves learning outcomes?",
-    "body": "Below is a structural preview of the full evidence report — with clearly labeled placeholder data, not real studies. The real, fully verified example report for this question will only be filled in with genuinely, live-researched sources (see docs/IMPLEMENTATION_PLAN.md, Phase 8). Invented data or facts copied from design references are never shown as evidence.",
-    "status": "Structural preview — placeholder data",
-    "previewNote": "All study titles, authors, and journals below are invented placeholders to demonstrate the report layout. They do not represent real scientific evidence."
+    "topicQuestion": "Does creatine help with muscle growth?",
+    "body": "Below is a real evidence report for this question — the study titles, authors, journals, and abstracts are real, live-researched sources (as of 2026-12-20), not invented placeholders. Sections that require AI-assisted synthesis honestly show \"Not yet available\" where that synthesis hasn't been generated for this example report yet.",
+    "status": "Real example report",
+    "previewNote": "For space, this example report shows a curated selection of 3 clearly relevant, real studies rather than every hit the underlying search found."
   },
   "methodologyPage": {
     "heading": "Methodology",

@@ -42,7 +42,7 @@ const getCachedExampleReportData = unstable_cache(
       searchResult,
       eligibility,
       locale,
-      reportDate: "2026-07-25T00:00:00.000Z",
+      reportDate: "2026-12-20T00:00:00.000Z",
     });
     const detailedRecords = searchResult.detailed.map((scored) => scored.deduped.record);
     return enrichPremiumReportWithAi({ report: reportData, detailedRecords });
@@ -69,16 +69,17 @@ export default async function ExampleReportPage() {
           paragraphs (status pill, explanation, red warning) made up nearly two
           mobile screens of plain text before the actual premium-styled report
           appeared — a weak first impression for exactly the visitors this page
-          exists to convince. Same wording, consolidated into one compact,
-          left-aligned note card so the branded report starts sooner. */}
+          exists to convince. Same information, consolidated into one compact,
+          left-aligned note card so the branded report starts sooner.
+          Colors switched from alarm-orange/red to the calmer teal info style
+          the same day the underlying data stopped being fictional placeholders
+          — this is now a transparency note about curation, not a warning. */}
       <div className="w-full max-w-2xl rounded-xl border border-dashed border-brand-neutral-200 bg-brand-neutral-50 p-4 text-left sm:p-5">
-        <span className="inline-block rounded-full bg-brand-warning-100 px-3 py-1 text-xs font-medium text-brand-warning-600">
+        <span className="inline-block rounded-full bg-brand-teal-100 px-3 py-1 text-xs font-medium text-brand-teal-700">
           {dict.exampleReportPage.status}
         </span>
         <p className="mt-2 text-sm text-brand-neutral-600">{dict.exampleReportPage.body}</p>
-        <p className="mt-2 text-xs font-medium text-brand-warning-600">
-          {dict.exampleReportPage.previewNote}
-        </p>
+        <p className="mt-2 text-xs text-brand-neutral-600">{dict.exampleReportPage.previewNote}</p>
       </div>
 
       <PremiumReportView dict={dict} report={reportData} />
