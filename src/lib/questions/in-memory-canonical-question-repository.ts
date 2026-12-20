@@ -120,4 +120,8 @@ export class InMemoryCanonicalQuestionRepository implements CanonicalQuestionRep
       .filter((q) => q.topicSlug === topicSlug && q.scientificApproved)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
+
+  async listByTopic(topicSlug: string): Promise<CanonicalQuestion[]> {
+    return Array.from(this.questions.values()).filter((q) => q.topicSlug === topicSlug);
+  }
 }

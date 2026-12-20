@@ -21,6 +21,8 @@ export interface CanonicalQuestionRepository {
   listByStatus(status: CanonicalQuestionStatus, limit?: number): Promise<CanonicalQuestion[]>;
   /** Approved-for-catalogue questions for a topic, newest first — the public catalogue's only read path. */
   listApprovedByTopic(topicSlug: string): Promise<CanonicalQuestion[]>;
+  /** Every question in a topic regardless of status — the duplicate check's comparison set (P0.3): a near-duplicate can exist at any status, not only among already-approved ones. */
+  listByTopic(topicSlug: string): Promise<CanonicalQuestion[]>;
 }
 
 export function appendHistory(history: StatusHistoryEntry[], entry: StatusHistoryEntry): StatusHistoryEntry[] {

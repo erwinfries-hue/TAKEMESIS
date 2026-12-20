@@ -101,4 +101,15 @@ describe("InMemoryCanonicalQuestionRepository", () => {
     const result = await repo.listApprovedByTopic("ernaehrung-supplements");
     expect(result.map((q) => q.id)).toEqual([approved.id]);
   });
+
+  it("listByTopic returns every question in a topic regardless of status or approval", async () => {
+    const repo = new InMemoryCanonicalQuestionRepository();
+    const candidate = await repo.create(CREATINE_QUESTION);
+    const structured = await repo.create({ ...CREATINE_QUESTION, questionEn: "Does creatine affect cognition?" });
+    await repo.transitionStatus(structured.id, "QUESTION_STRUCTURED", "x");
+    await repo.create({ ...CREATINE_QUESTION, topicSlug: "fitness-leistungsfaehigkeit" });
+
+    const result = await repo.listByTopic("ernaehrung-supplements");
+    expect(result.map((q) => q.id).sort()).toEqual([candidate.id, structured.id].sort());
+  });
 });

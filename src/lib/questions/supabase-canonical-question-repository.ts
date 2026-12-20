@@ -273,4 +273,10 @@ export class SupabaseCanonicalQuestionRepository implements CanonicalQuestionRep
     if (error) throw error;
     return (data as CanonicalQuestionRow[]).map(toDomain);
   }
+
+  async listByTopic(topicSlug: string): Promise<CanonicalQuestion[]> {
+    const { data, error } = await getSupabaseClient().from("canonical_questions").select().eq("topic_slug", topicSlug);
+    if (error) throw error;
+    return (data as CanonicalQuestionRow[]).map(toDomain);
+  }
 }
