@@ -12,6 +12,7 @@ export function SiteHeader({ dict, locale }: { dict: Dictionary; locale: Locale 
     { href: `/${locale}/sources`, label: dict.nav.sources },
     { href: `/${locale}/example-report`, label: dict.nav.exampleReport },
     { href: `/${locale}/evidence`, label: dict.nav.evidence },
+    { href: `/${locale}/questions`, label: dict.nav.questions },
     { href: `/${locale}/about`, label: dict.nav.about },
   ];
 

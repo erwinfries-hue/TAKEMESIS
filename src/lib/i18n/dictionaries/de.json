@@ -13,6 +13,7 @@
     "sources": "Quellen",
     "exampleReport": "Beispiel-Report",
     "evidence": "Evidence Library",
+    "questions": "Fragenkatalog",
     "about": "Über TEKMESIS",
     "privacy": "Datenschutz",
     "legal": "Impressum & AGB"
@@ -306,6 +307,18 @@
     "intro": "Öffentlich einsehbare, kurze Evidenz-Checks zu konkreten Fragen — nach denselben Regeln geprüft wie jeder Premium-Report.",
     "emptyHeading": "Noch keine Evidence Checks veröffentlicht",
     "emptyBody": "Hier erscheinen in Kürze die ersten öffentlichen Evidenz-Checks."
+  },
+  "questionCataloguePage": {
+    "heading": "Fragenkatalog",
+    "intro": "Wissenschaftlich vorgeprüfte Fragen zum direkten Einstieg — ergänzt die freie Fragestellung, ersetzt sie nicht.",
+    "emptyHeading": "Noch keine Fragen im Katalog",
+    "emptyBody": "Der Fragenkatalog wird gerade aufgebaut. Du kannst jederzeit deine eigene Frage stellen.",
+    "selectCta": "Diese Frage recherchieren",
+    "statusLabelQuestionStructured": "Wissenschaftlich präzisierte Fragestellung",
+    "statusLabelPreflighted": "Vorab auf wissenschaftliche Bearbeitbarkeit geprüft",
+    "statusLabelEvidenceReady": "Relevante Studien identifiziert",
+    "statusLabelReportVerified": "Report auf Quellenbasis geprüft und aktualisiert am {date}",
+    "statusLabelFallback": "Wird derzeit geprüft"
   },
   "evidenceCheckPage": {
     "shortAnswerHeading": "Kurzantwort",

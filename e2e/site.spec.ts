@@ -28,6 +28,12 @@ const contentPages = [
   // heading render + a11y; the others get their own content assertions
   // below rather than duplicating this loop for all six.
   { path: "/de/evidence/omega3-herzinfarkt", heading: "Senkt Omega-3 das Risiko für Herzinfarkt?" },
+  // docs/EVIDENCE_QUESTION_ENGINE_PLAN.md P0.6. No SUPABASE_URL/
+  // SUPABASE_SERVICE_ROLE_KEY in the e2e webServer env, same as the
+  // report-token case above — exercises the fail-soft "no approved
+  // questions" empty state, which is also the real, honest state until
+  // the P0 pilot approves its first candidates.
+  { path: "/de/questions", heading: "Fragenkatalog" },
 ];
 
 for (const { path, heading } of contentPages) {

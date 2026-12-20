@@ -13,6 +13,7 @@
     "sources": "Sources",
     "exampleReport": "Rapport d'exemple",
     "evidence": "Evidence Library",
+    "questions": "Catalogue de questions",
     "about": "À propos de TEKMESIS",
     "privacy": "Protection des données",
     "legal": "Mentions légales & CGV"
@@ -306,6 +307,18 @@
     "intro": "Vérifications d'évidence courtes et publiques sur des questions précises — contrôlées selon les mêmes règles que chaque rapport premium.",
     "emptyHeading": "Aucune vérification d'évidence publiée pour l'instant",
     "emptyBody": "Les premières vérifications d'évidence publiques apparaîtront ici bientôt."
+  },
+  "questionCataloguePage": {
+    "heading": "Catalogue de questions",
+    "intro": "Des questions scientifiquement pré-vérifiées pour démarrer directement — un raccourci à côté de la saisie libre, jamais un remplacement.",
+    "emptyHeading": "Aucune question dans le catalogue pour l'instant",
+    "emptyBody": "Le catalogue de questions est en cours de constitution. Vous pouvez poser votre propre question à tout moment.",
+    "selectCta": "Examiner cette question",
+    "statusLabelQuestionStructured": "Question scientifiquement précisée",
+    "statusLabelPreflighted": "Vérifiée au préalable quant à sa faisabilité scientifique",
+    "statusLabelEvidenceReady": "Études pertinentes identifiées",
+    "statusLabelReportVerified": "Rapport vérifié par rapport aux sources et mis à jour le {date}",
+    "statusLabelFallback": "Actuellement en cours de vérification"
   },
   "evidenceCheckPage": {
     "shortAnswerHeading": "Réponse courte",

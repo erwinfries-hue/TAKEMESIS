@@ -13,6 +13,7 @@
     "sources": "Sources",
     "exampleReport": "Example Report",
     "evidence": "Evidence Library",
+    "questions": "Question catalogue",
     "about": "About TEKMESIS",
     "privacy": "Privacy",
     "legal": "Legal & Terms"
@@ -303,6 +304,18 @@
     "intro": "Publicly viewable, short evidence checks on specific questions — checked against the same rules as every premium report.",
     "emptyHeading": "No evidence checks published yet",
     "emptyBody": "The first public evidence checks will appear here soon."
+  },
+  "questionCataloguePage": {
+    "heading": "Question catalogue",
+    "intro": "Scientifically pre-checked questions you can start from right away — a shortcut alongside free-text questions, never a replacement for them.",
+    "emptyHeading": "No questions in the catalogue yet",
+    "emptyBody": "The question catalogue is being built up. You can ask your own question at any time.",
+    "selectCta": "Research this question",
+    "statusLabelQuestionStructured": "Scientifically precisely structured question",
+    "statusLabelPreflighted": "Pre-checked for scientific researchability",
+    "statusLabelEvidenceReady": "Relevant studies identified",
+    "statusLabelReportVerified": "Report checked against sources and updated on {date}",
+    "statusLabelFallback": "Currently under review"
   },
   "evidenceCheckPage": {
     "shortAnswerHeading": "Short answer",
