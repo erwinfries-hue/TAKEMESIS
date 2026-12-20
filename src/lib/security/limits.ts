@@ -52,3 +52,12 @@ export const CLAIM_AUDITOR_DAILY_LIMIT = 20;
  * a day must not be blocked by it.
  */
 export const RESEARCHABILITY_AI_DAILY_LIMIT = 50;
+
+/**
+ * Per IP per UTC day, on the single-question AI check inside the free
+ * search flow — same reasoning as RESEARCHABILITY_AI_DAILY_LIMIT: it runs
+ * before checkFreeSearchLimit (so a bundled-questions submission doesn't
+ * burn the user's free-search quota), so it needs its own independent
+ * limit rather than none at all.
+ */
+export const SINGLE_QUESTION_CHECK_AI_DAILY_LIMIT = 50;

@@ -35,6 +35,8 @@ import { MAX_QUESTION_LENGTH } from "@/lib/security/limits";
 import { MAX_SUB_CLAIMS, MAX_SUB_CLAIM_CHARS } from "@/lib/ai/claim-decomposition";
 import { checkFreeSearchLimit } from "@/lib/security/check-free-search-limit";
 import { checkResearchability } from "@/lib/classification/researchability";
+import { checkSingleQuestion } from "@/lib/classification/single-question-check";
+import { MultipleQuestionsNotice } from "@/components/multiple-questions-notice";
 import { track } from "@/lib/analytics/track";
 import { RecordSearchHistory } from "@/components/record-search-history";
 
@@ -178,6 +180,31 @@ export default async function SearchPage({
     );
   }
 
+  // Computed early (not just before checkResearchability/checkFreeSearchLimit
+  // below) because the single-question check right below also needs it.
+  const headerStore = await headers();
+  const clientIdentifier =
+    headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    headerStore.get("x-real-ip") ??
+    "unknown";
+
+  // Single-question gate (Erwin, 2026-12-20): runs before domain
+  // classification, since a bundle of independent questions would confuse
+  // topDomainCandidates() too, not just the eventual search. Skipped for
+  // the DOI-lookup flow (comparing a known study, not a freeform question)
+  // and the Claim Auditor flow (claimOriginal is already one decomposed
+  // sub-claim per request — see claim-decomposition.ts).
+  if (!seedDoi && !claimOriginal) {
+    const singleQuestionResult = await checkSingleQuestion(question, locale, clientIdentifier);
+    if (!singleQuestionResult.isSingleQuestion && singleQuestionResult.bundledQuestions) {
+      return (
+        <main className="flex flex-1 flex-col items-center gap-6 px-6 py-16 sm:px-10">
+          <MultipleQuestionsNotice dict={dict} bundledQuestions={singleQuestionResult.bundledQuestions} />
+        </main>
+      );
+    }
+  }
+
   // Deduplicated, capped at MAX_SELECTED_DOMAINS, invalid slugs dropped —
   // a user who (or a form that) checks more than the cap just has the
   // extras silently ignored rather than erroring; this is a search-quality
@@ -249,12 +276,6 @@ export default async function SearchPage({
       track({ eventName: "domain_classified", metadata: { domainSlug: topic.slug } }),
     ),
   );
-
-  const headerStore = await headers();
-  const clientIdentifier =
-    headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    headerStore.get("x-real-ip") ??
-    "unknown";
 
   // Researchability gate (docs/OPEN_RISKS.md #34/#35 — decided 2026-08-05):
   // catches a question type no rephrasing or better source coverage could

@@ -87,6 +87,16 @@ export const serverEnvSchema = z.object({
   // German-safe screening gate to reject, never relax that gate itself.
   // Defaults to false like every other cost-relevant AI kill-switch here.
   QUESTION_TRANSLATION_AI_ENABLED: booleanFromString.default(false),
+  // Independent kill-switch for the single-question AI check (Erwin,
+  // 2026-12-20: "bei der eingabe prüfen, dass nur eine frage gestellt
+  // wird") — distinguishes one coherent evidence question (one
+  // intervention/topic with several related outcomes, e.g. "Hilft Vitamin
+  // D gegen Erkältungen und Grippe?") from several independent questions
+  // bundled into one submission (e.g. "Hilft Kreatin beim Muskelaufbau und
+  // schadet Alkohol der Leber?"), which would otherwise confuse the
+  // single-topic search/eligibility/verdict pipeline. A new, cost-relevant
+  // AI call, so it defaults to false like every other kill-switch here.
+  SINGLE_QUESTION_CHECK_ENABLED: booleanFromString.default(false),
   // Staged-rollout flag for the citation-count ranking signal (research-
   // quality analysis 2026-12-19, ranking.ts's computeCitationScore) —
   // changes ranking ORDER only, never inclusion/exclusion, but defaults to

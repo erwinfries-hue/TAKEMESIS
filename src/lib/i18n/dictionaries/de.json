@@ -548,6 +548,10 @@
     "exampleQuestionsHeading": "Diese Fragen zu {topic} sind bereits geprüft und funktionieren zuverlässig:",
     "refineCta": "Neue Frage stellen"
   },
+  "multipleQuestionsPage": {
+    "heading": "Das sind mehrere Fragen auf einmal",
+    "body": "TEKMESIS beantwortet jeweils eine zusammenhängende Frage pro Report. Deine Eingabe enthält mehrere unabhängige Fragen — wähle unten, welche du zuerst stellen möchtest."
+  },
   "notResearchablePage": {
     "heading": "Diese Frage lässt sich nicht durch eine wissenschaftliche Literatursuche beantworten",
     "body": "TEKMESIS wertet wissenschaftliche Studien zu allgemeinen Wirkungen, Zusammenhängen und Massnahmen aus. Eine konkrete Tatsachenfrage zu einem einzelnen Gegenstand, einer Person oder einem Ereignis — mit genau einer richtigen Antwort — lässt sich damit nicht sinnvoll beantworten.",

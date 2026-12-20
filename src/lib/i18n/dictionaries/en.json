@@ -545,6 +545,10 @@
     "exampleQuestionsHeading": "These questions about {topic} are already checked and work reliably:",
     "refineCta": "Ask a new question"
   },
+  "multipleQuestionsPage": {
+    "heading": "That's several questions at once",
+    "body": "TEKMESIS answers one coherent question per report. Your submission contains several independent questions — pick below which one to ask first."
+  },
   "notResearchablePage": {
     "heading": "This question can't be answered through a scientific literature search",
     "body": "TEKMESIS evaluates scientific studies on general effects, relationships, and measures. A specific factual question about a single object, person, or event — with exactly one correct answer — can't be meaningfully answered this way.",

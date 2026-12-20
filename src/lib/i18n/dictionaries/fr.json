@@ -548,6 +548,10 @@
     "exampleQuestionsHeading": "Ces questions sur {topic} sont déjà vérifiées et fonctionnent de façon fiable :",
     "refineCta": "Poser une nouvelle question"
   },
+  "multipleQuestionsPage": {
+    "heading": "Ce sont plusieurs questions à la fois",
+    "body": "TEKMESIS répond à une question cohérente par rapport. Ta saisie contient plusieurs questions indépendantes — choisis ci-dessous laquelle poser en premier."
+  },
   "notResearchablePage": {
     "heading": "Cette question ne peut pas trouver de réponse via une recherche scientifique",
     "body": "TEKMESIS analyse des études scientifiques sur des effets, des liens et des mesures d'ordre général. Une question factuelle précise sur un objet, une personne ou un événement unique — avec exactement une bonne réponse — ne peut pas trouver de réponse pertinente de cette façon.",
