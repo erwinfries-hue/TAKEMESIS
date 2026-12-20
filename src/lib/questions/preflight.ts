@@ -15,6 +15,7 @@ import {
   type ResearchabilityResult,
 } from "@/lib/classification/researchability";
 import type { CanonicalQuestionRepository } from "./canonical-question-repository";
+import { applyCronTransition } from "./status-transitions";
 import type { CanonicalQuestion, EvidenceReadinessStatus } from "./types";
 
 /**
@@ -119,9 +120,12 @@ export interface PreflightCandidateDeps {
  * persists the result — the function the preflight queue cron (P1) will
  * call per candidate. Stufe 1 failing (not researchable) short-circuits
  * before any network call to the 4 sources, same cost-saving order as
- * /search/page.tsx. Every outcome is a `transitionStatus` call, so it is
- * always traceable in `statusHistory` (docs/EVIDENCE_QUESTION_ENGINE_ARCHITECTURE.md §4) —
- * never a silent field update.
+ * /search/page.tsx. Every outcome goes through `applyCronTransition`
+ * (status-transitions.ts), so it is always traceable in `statusHistory`
+ * (docs/EVIDENCE_QUESTION_ENGINE_ARCHITECTURE.md §4) and can never land on
+ * a status this job isn't allowed to set on its own (e.g. REPORT_VERIFIED,
+ * which is admin-only — Model B is never an automatic side effect of a
+ * passing preflight).
  */
 export async function preflightCandidate(
   repository: CanonicalQuestionRepository,
@@ -142,7 +146,7 @@ export async function preflightCandidate(
       evidenceReadinessNotes: "Stufe 1 (Researchability): nicht recherchierbar.",
       lastEvidenceCheckAt: new Date().toISOString(),
     });
-    return repository.transitionStatus(id, "SUSPENDED", `Stufe-1-Preflight: nicht recherchierbar (${stage1.source})`);
+    return applyCronTransition(repository, id, "SUSPENDED", `Stufe-1-Preflight: nicht recherchierbar (${stage1.source})`);
   }
 
   const stageTwo = deps.runDeepQualification ?? runDeepQualification;
@@ -159,5 +163,5 @@ export async function preflightCandidate(
     lastEvidenceCheckAt: new Date().toISOString(),
   });
 
-  return repository.transitionStatus(id, status, `Stufe-2-Preflight: ${stage2.eligibility}`);
+  return applyCronTransition(repository, id, status, `Stufe-2-Preflight: ${stage2.eligibility}`);
 }

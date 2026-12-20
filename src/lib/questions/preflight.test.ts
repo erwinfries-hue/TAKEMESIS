@@ -118,6 +118,10 @@ describe("preflightCandidate", () => {
       questionFr: "x",
       questionType: "intervention",
     });
+    // Preflight runs after question-engineering in the real pipeline
+    // (docs/EVIDENCE_QUESTION_ENGINE_ARCHITECTURE.md §4) — QUESTION_STRUCTURED
+    // -> EVIDENCE_READY is cron-safe, CANDIDATE -> EVIDENCE_READY is not.
+    await repo.transitionStatus(question.id, "QUESTION_STRUCTURED", "test setup");
 
     const stage2Result: DeepQualificationResult = {
       eligibility: "eligible",
