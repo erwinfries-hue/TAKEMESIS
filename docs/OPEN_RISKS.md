@@ -1993,6 +1993,50 @@ checkpoint (decision #15) and before each production-readiness gate.
       route-groups gap is independently confirmed fixed in a later Next.js
       release (or reproduced against a webpack, non-Turbopack build, to
       isolate whether it's genuinely Turbopack-specific).
+39. **Investigated a `tekmesis-agenten` Qualität-role finding (2026-12 report):
+    23.5% of the 17 historical test reports pulled in a source published
+    before 1990, one from 1849 — flagged as "check whether thematically
+    justified or a search-relevance problem." Pulled the actual citations
+    for the most extreme case (report `b550a960…`, "Welche Methoden helfen
+    beim Aufbau stabiler Gewohnheiten?") directly from Supabase: the 1849
+    "source" was `"The horse: its habits, diseases and management, in the
+    stable and on the road…"` — a 19th-century veterinary book, matched
+    purely on the lexical overlap of "habits"/"stable" with the translated
+    query. The same included set also contained an 1883 and an 1890 paper on
+    spider anatomy ("The structure and habits of spiders"), a 1993 soil-
+    science paper on water-stable aggregates, and a 2019 paper on stable-
+    isotope probing of plant-root microbiota — none thematically
+    justified; this was a real, confirmed relevance bug, not a defensible
+    historical citation. **Already substantially improved**, not a live
+    bug: re-ran the identical question live against the current pipeline
+    (today's `runSearch`, not a cached/historical result) — includedCount
+    dropped from 20 to 5, and every one of those zoology/soil-
+    science/mineralogy false matches is gone. **One residual, narrower
+    edge case remains**, confirmed live: two OpenAlex records for the same
+    underlying work (`conexus 7/2 (2026): Krieg und Frieden. Zweiter
+    Teil"` — a German philosophy/history journal issue on war and peace,
+    different DOIs, one the primary location and one a University-of-
+    Zurich repository mirror) both rank 2nd/3rd (scores 6.5/6.0, behind the
+    one genuinely on-topic match at 8.11) for a habit-formation question,
+    most likely because its abstract mentions "aus philosophischer,
+    psychoanalytischer, sporthistorischer… Perspektive" and the
+    relevance/domain-routing signal is scoring on topical/conceptual
+    overlap with the classified "psychologie-wohlbefinden" domain, not
+    purely on-keyword text overlap. Doesn't currently dominate the result
+    (ranks behind the correct top match), and showing up twice for the same
+    underlying work inflates the apparent included-study count by one.
+    **Not fixed tonight** — the root cause (topical/domain-level matching
+    vs. keyword matching) needs the same full 50-question benchmark rerun
+    every prior relevance change in this file required before a targeted
+    fix, not a one-off patch for this single observed case. Logged here as
+    a candidate for the next "Recherchequalität" pass. Separately, added a
+    doc comment to `deriveConfidenceLabel()` (`teaser.ts`) addressing the
+    Qualität role's other finding from the same report (mixed "limited"/
+    "moderate" labels at similar source counts) — confirmed this is
+    expected: the label depends on `reviewOrMetaCount`/`resultBearingCount`
+    thresholds from `eligibility.ts`, not on raw included-study count, so
+    two reports with the same count can legitimately land on different
+    labels.**
 
 ## Not risks, but explicit go/no-go gates already defined
 

@@ -39,6 +39,16 @@ export interface TeaserData {
   excludedByFilterCount: number;
 }
 
+/**
+ * Not driven by raw included-study count. "higher" needs at least one
+ * review/meta-analysis AND at least 8 result-bearing studies
+ * (`eligibility.ts`'s `reviewOrMetaCount`/`resultBearingCount` —
+ * non-result-bearing or non-eligible studies don't count toward either).
+ * Two reports with the same `includedCount` can therefore land on
+ * different labels; that's expected, not an inconsistency (flagged by the
+ * tekmesis-agenten Qualität role, 2026-12 report: mixed "limited"/
+ * "moderate" labels observed across reports with similar source counts).
+ */
 export function deriveConfidenceLabel(assessment: EligibilityAssessment): ConfidenceLabel {
   if (assessment.status === "not_eligible") {
     return "not_assessed";
