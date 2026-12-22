@@ -4,6 +4,7 @@ import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { buildLocaleAlternates } from "@/lib/i18n/metadata";
 import { evidenceChecks, evidenceCheckCopy } from "@/content/evidence-checks";
+import { EvidenceVerdictBadge } from "@/components/evidence-verdict-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -43,9 +44,9 @@ export default async function EvidenceLibraryPage() {
                   className="block rounded-xl border border-brand-neutral-200 bg-white p-4 text-left transition-colors hover:border-brand-teal-500"
                 >
                   <p className="font-medium text-brand-navy-900">{copy.question}</p>
-                  <p className="mt-1 text-sm text-brand-neutral-600">
-                    {dict.premiumReportPage.evidenceVerdictLabels[check.verdict]}
-                  </p>
+                  <div className="mt-2">
+                    <EvidenceVerdictBadge label={dict.premiumReportPage.evidenceVerdictLabels[check.verdict]} />
+                  </div>
                 </Link>
               </li>
             );

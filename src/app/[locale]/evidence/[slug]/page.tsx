@@ -5,6 +5,7 @@ import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { buildLocaleAlternates } from "@/lib/i18n/metadata";
 import { getEvidenceCheck, evidenceCheckCopy } from "@/content/evidence-checks";
+import { EvidenceVerdictBadge } from "@/components/evidence-verdict-badge";
 
 // Rendered per-request rather than via generateStaticParams (LAUNCH_V2_PLAN.md
 // PKG-12): the content is fixed, editorially reviewed data, not per-visitor
@@ -59,8 +60,8 @@ export default async function EvidenceCheckPage({
         <h1 className="text-2xl font-semibold text-brand-navy-900 sm:text-3xl">{copy.question}</h1>
 
         <div className="rounded-xl border border-brand-neutral-200 bg-white p-5">
-          <p className="text-sm font-medium text-brand-teal-700">{verdictLabel}</p>
-          <p className="mt-1 text-sm text-brand-neutral-600">{verdictDescription}</p>
+          <EvidenceVerdictBadge label={verdictLabel} />
+          <p className="mt-2 text-sm text-brand-neutral-600">{verdictDescription}</p>
         </div>
 
         <section>
