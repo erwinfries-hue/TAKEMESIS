@@ -140,10 +140,13 @@ describe("buildEvidenceForAgainst", () => {
     const report = buildReport(records);
     const [a, b, c] = report.profiles;
 
+    // IDs are the "S1"/"S2"/"S3" positional tokens report-enrichment.ts
+    // assigns for the AI round-trip (see evidence-verdict.ts's
+    // buildEvidenceForAgainst doc comment) — never the citation text.
     const withVerifications = withClaims(report, [
-      claim("supported", [a.citation]),
-      claim("contradicted", [b.citation]),
-      claim("inconclusive", [c.citation]),
+      claim("supported", ["S1"]),
+      claim("contradicted", ["S2"]),
+      claim("inconclusive", ["S3"]),
     ]);
 
     const result = buildEvidenceForAgainst(withVerifications);
@@ -154,11 +157,28 @@ describe("buildEvidenceForAgainst", () => {
     expect(result!.neutralOrUnclassified.map((p) => p.citation)).toEqual([c.citation]);
   });
 
+  it("still matches a study with a long, punctuation-heavy citation (regression: join must use the positional token, never the citation text, since an LLM cannot be relied on to echo a long citation back byte-for-byte)", () => {
+    const records = [
+      makeRecord({
+        title:
+          "Exercise combined with creatine supplementation for skeletal muscle hypertrophy: mechanistic basis, nutritional context, and applications.",
+        authors: ["Huang H", "Zhang H", "Fan M", "Wang L", "Li Y"],
+        year: 2027,
+      }),
+    ];
+    const report = buildReport(records);
+    const [a] = report.profiles;
+    const withVerifications = withClaims(report, [claim("supported", ["S1"])]);
+    const result = buildEvidenceForAgainst(withVerifications);
+    expect(result!.supporting.map((p) => p.citation)).toEqual([a.citation]);
+    expect(result!.neutralOrUnclassified).toEqual([]);
+  });
+
   it("treats partially_supported the same as supported for grouping purposes", () => {
     const records = [makeRecord({ title: "Study A", authors: ["A"], year: 2020 })];
     const report = buildReport(records);
     const [a] = report.profiles;
-    const withVerifications = withClaims(report, [claim("partially_supported", [a.citation])]);
+    const withVerifications = withClaims(report, [claim("partially_supported", ["S1"])]);
     const result = buildEvidenceForAgainst(withVerifications);
     expect(result!.supporting.map((p) => p.citation)).toEqual([a.citation]);
   });

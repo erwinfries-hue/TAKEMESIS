@@ -107,7 +107,13 @@ export function buildEvidenceForAgainst(report: PremiumReportData): EvidenceForA
     }
   }
 
-  const profilesById = new Map(report.profiles.map((profile) => [profile.citation, profile]));
+  // Keyed by the same "S1", "S2", … positional token report-enrichment.ts
+  // assigns as studyId when calling verifyClaims() — never by citation text,
+  // which an LLM tool-use response cannot be relied on to reproduce
+  // byte-for-byte (see claim-verification.ts's ClaimVerificationStudyInput
+  // doc comment). report.profiles' order is never changed between that call
+  // and this one, so positional indexing here stays in sync with it.
+  const profilesById = new Map(report.profiles.map((profile, index) => [`S${index + 1}`, profile]));
   const toProfiles = (ids: Set<string>) =>
     Array.from(ids)
       .map((id) => profilesById.get(id))
@@ -117,7 +123,7 @@ export function buildEvidenceForAgainst(report: PremiumReportData): EvidenceForA
   const contradicting = toProfiles(contradictingIds);
   const classified = new Set([...supportingIds, ...contradictingIds]);
   const neutralOrUnclassified = report.profiles.filter(
-    (profile) => !classified.has(profile.citation),
+    (_profile, index) => !classified.has(`S${index + 1}`),
   );
 
   return { supporting, contradicting, neutralOrUnclassified };

@@ -137,7 +137,7 @@ export async function enrichPremiumReportWithAi(
             question: report.originalQuestion,
             claims: claimsToVerify,
             studies: report.profiles.map((profile, index) => ({
-              studyId: profile.citation,
+              studyId: `S${index + 1}`,
               citation: profile.citation,
               design: profile.design,
               fields: extractedPerStudy[index],

@@ -18,7 +18,14 @@ import type { AiMessagesClient, ExtractedStudyFields } from "./study-extraction"
  * integrity rule — unknown stays null, never guessed).
  */
 export interface ClaimVerificationStudyInput {
-  /** Stable identifier within one report — the citation string, since doi/sourceUrl can be null but citation is always present. */
+  /**
+   * Short positional token (e.g. "S1", "S2", …), assigned by the caller for
+   * this call only — deliberately never the long citation string. An LLM
+   * tool-use response is not guaranteed to reproduce a long, punctuation-
+   * heavy citation byte-for-byte when echoing it back into
+   * supportingStudyIds; a short token round-trips reliably, so the join in
+   * buildEvidenceForAgainst() doesn't silently fail on near-misses.
+   */
   studyId: string;
   citation: string;
   design: string;
@@ -72,7 +79,7 @@ const VERIFICATION_TOOL: Anthropic.Tool = {
               type: "array",
               items: { type: "string" },
               description:
-                "IDs (from the given study list) of studies that support this classification. Empty array if none apply.",
+                "Exactly the short 'Study ID:' tokens (e.g. 'S1', 'S2') from the given study list, copied verbatim — never the citation text — for studies that support this classification. Empty array if none apply.",
             },
             classification: {
               type: "string",
