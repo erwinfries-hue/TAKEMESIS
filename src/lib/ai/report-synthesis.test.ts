@@ -97,6 +97,23 @@ describe("synthesizeReport", () => {
     );
     expect(result).toBeNull();
   });
+
+  it("returns null instead of rendering leaked tool-call syntax in a free-text field (regression: 2026-12-22 live PKG-1 test)", async () => {
+    const client = fakeClient({
+      ...SAMPLE_RESULT,
+      practicalInterpretation:
+        "This is general orientation, not individualized advice.</practicalInterpretation> </invoke>",
+    });
+    const result = await synthesizeReport(
+      {
+        question: "Does creatine help with muscle mass?",
+        confidenceLabel: "moderate",
+        studies: [{ citation: "A (2022).", design: "rct", fields: null }],
+      },
+      client,
+    );
+    expect(result).toBeNull();
+  });
 });
 
 describe("synthesizeReport — prompt-injection hardening (LAUNCH_V2_PLAN.md PKG-7)", () => {

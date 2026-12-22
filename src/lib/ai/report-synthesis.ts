@@ -4,7 +4,7 @@ import { z } from "zod";
 import { serverEnv } from "@/lib/env/server";
 import { getAnthropicClient } from "./anthropic-client";
 import { recordAiCallMetric, timeAiCall } from "./ai-call-metrics";
-import { ANTI_PROMPT_INJECTION_CLAUSE, wrapUntrustedText } from "./untrusted-content";
+import { ANTI_PROMPT_INJECTION_CLAUSE, containsLeakedToolSyntax, wrapUntrustedText } from "./untrusted-content";
 import type { AiMessagesClient, ExtractedStudyFields } from "./study-extraction";
 
 export interface ReportSynthesisStudyInput {
@@ -121,6 +121,15 @@ export async function synthesizeReport(
   const parsed = REPORT_SYNTHESIS_RESULT_SCHEMA.safeParse(toolUse.input);
   if (!parsed.success) {
     console.error("AI report synthesis returned an unexpected shape:", parsed.error);
+    recordAiCallMetric({ call: "report_synthesis", durationMs, outcome: "malformed" });
+    return null;
+  }
+  if (
+    containsLeakedToolSyntax(parsed.data.synthesis) ||
+    containsLeakedToolSyntax(parsed.data.practicalInterpretation) ||
+    parsed.data.keyFindings.some(containsLeakedToolSyntax)
+  ) {
+    console.error("AI report synthesis leaked tool-call syntax into a free-text field");
     recordAiCallMetric({ call: "report_synthesis", durationMs, outcome: "malformed" });
     return null;
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ANTI_PROMPT_INJECTION_CLAUSE, wrapUntrustedText } from "./untrusted-content";
+import { ANTI_PROMPT_INJECTION_CLAUSE, containsLeakedToolSyntax, wrapUntrustedText } from "./untrusted-content";
 
 describe("wrapUntrustedText", () => {
   it("wraps the given text in an explicit untrusted-content tag", () => {
@@ -25,5 +25,25 @@ describe("ANTI_PROMPT_INJECTION_CLAUSE", () => {
     const lower = ANTI_PROMPT_INJECTION_CLAUSE.toLowerCase();
     expect(lower).toContain("never");
     expect(lower).toContain("instruction");
+  });
+});
+
+describe("containsLeakedToolSyntax", () => {
+  it("detects the exact artifact observed in production (2026-12-22 live PKG-1 test)", () => {
+    const leaked =
+      "Kreatin scheint ein vielversprechendes Ergänzungsmittel zu sein.</practicalInterpretation> </invoke>";
+    expect(containsLeakedToolSyntax(leaked)).toBe(true);
+  });
+
+  it("detects a leaked opening tag anywhere in the text", () => {
+    expect(containsLeakedToolSyntax('before <invoke name="x"> after')).toBe(true);
+  });
+
+  it("returns false for ordinary clean prose", () => {
+    expect(containsLeakedToolSyntax("Die Studienlage ist uneinheitlich, aber vielversprechend.")).toBe(false);
+  });
+
+  it("does not misclassify scientific notation containing '<' as markup", () => {
+    expect(containsLeakedToolSyntax("Signifikant bei p < 0.05 und IGF-1 < 10 ng/ml.")).toBe(false);
   });
 });

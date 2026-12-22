@@ -4,7 +4,7 @@ import { z } from "zod";
 import { serverEnv } from "@/lib/env/server";
 import { getAnthropicClient } from "./anthropic-client";
 import { recordAiCallMetric, timeAiCall } from "./ai-call-metrics";
-import { ANTI_PROMPT_INJECTION_CLAUSE, wrapUntrustedText } from "./untrusted-content";
+import { ANTI_PROMPT_INJECTION_CLAUSE, containsLeakedToolSyntax, wrapUntrustedText } from "./untrusted-content";
 import type { AiMessagesClient, ExtractedStudyFields } from "./study-extraction";
 
 /**
@@ -175,6 +175,15 @@ export async function verifyClaims(
   const parsed = CLAIM_VERIFICATION_RESULT_SCHEMA.safeParse(toolUse.input);
   if (!parsed.success) {
     console.error("AI claim verification returned an unexpected shape:", parsed.error);
+    recordAiCallMetric({ call: "claim_verification", durationMs, outcome: "malformed" });
+    return null;
+  }
+  if (
+    parsed.data.claims.some(
+      (claim) => claim.limitationsNote !== null && containsLeakedToolSyntax(claim.limitationsNote),
+    )
+  ) {
+    console.error("AI claim verification leaked tool-call syntax into a free-text field");
     recordAiCallMetric({ call: "claim_verification", durationMs, outcome: "malformed" });
     return null;
   }

@@ -26,3 +26,27 @@ export const ANTI_PROMPT_INJECTION_CLAUSE =
 export function wrapUntrustedText(text: string): string {
   return `<untrusted_source_text>\n${text}\n</untrusted_source_text>`;
 }
+
+/**
+ * Observed in production (2026-12-22 live PKG-1 test): a free-text field
+ * from a forced tool-use AI response ("practicalInterpretation") once came
+ * back ending in literal tool-call scaffolding — `</practicalInterpretation>
+ * </invoke>` — leaked into the actual string value itself, not just the
+ * surrounding JSON. The tool-use/Zod validation around these calls bounds
+ * the *shape* of a response, but never checked that a free-text field is
+ * actually clean prose rather than stray tag markup. This is a last line
+ * of defense: any AI-generated free-text field that will be shown to a
+ * customer should be checked with this before use, and treated as a
+ * malformed response (fail to null, same as a schema mismatch) if it
+ * contains something tag-like, rather than ever rendering raw internal
+ * formatting artifacts in a report.
+ *
+ * Deliberately requires a letter immediately after "<" or "</" — this
+ * excludes ordinary scientific notation that happens to contain "<" (e.g.
+ * "p < 0.05", "IGF-1 < 10") from ever being misclassified as markup.
+ */
+const LEAKED_TAG_PATTERN = /<\/?[A-Za-z][\w:-]*(?:\s[^<>]*)?\/?>/;
+
+export function containsLeakedToolSyntax(text: string): boolean {
+  return LEAKED_TAG_PATTERN.test(text);
+}

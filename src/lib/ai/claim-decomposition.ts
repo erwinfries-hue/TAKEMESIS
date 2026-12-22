@@ -5,7 +5,7 @@ import { serverEnv } from "@/lib/env/server";
 import { MAX_QUESTION_LENGTH } from "@/lib/security/limits";
 import { getAnthropicClient } from "./anthropic-client";
 import { recordAiCallMetric, timeAiCall } from "./ai-call-metrics";
-import { ANTI_PROMPT_INJECTION_CLAUSE, wrapUntrustedText } from "./untrusted-content";
+import { ANTI_PROMPT_INJECTION_CLAUSE, containsLeakedToolSyntax, wrapUntrustedText } from "./untrusted-content";
 import type { AiMessagesClient } from "./study-extraction";
 
 /**
@@ -126,6 +126,15 @@ export async function decomposeClaim(
   const parsed = CLAIM_DECOMPOSITION_RESULT_SCHEMA.safeParse(toolUse.input);
   if (!parsed.success) {
     console.error("AI claim decomposition returned an unexpected shape:", parsed.error);
+    recordAiCallMetric({ call: "claim_decomposition", durationMs, outcome: "malformed" });
+    return null;
+  }
+  if (
+    containsLeakedToolSyntax(parsed.data.derivedQuestion) ||
+    parsed.data.subClaims.some(containsLeakedToolSyntax) ||
+    parsed.data.unclearTerms.some(containsLeakedToolSyntax)
+  ) {
+    console.error("AI claim decomposition leaked tool-call syntax into a free-text field");
     recordAiCallMetric({ call: "claim_decomposition", durationMs, outcome: "malformed" });
     return null;
   }

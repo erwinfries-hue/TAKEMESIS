@@ -82,6 +82,23 @@ describe("verifyClaims", () => {
     expect(result).toBeNull();
   });
 
+  it("returns null instead of rendering leaked tool-call syntax in a free-text field (regression: 2026-12-22 live PKG-1 test)", async () => {
+    const leaked: ClaimVerificationResult = {
+      claims: [
+        {
+          ...SAMPLE_RESULT.claims[0],
+          limitationsNote: "Only one small trial.</limitationsNote> </invoke>",
+        },
+      ],
+    };
+    const client = fakeClient(leaked);
+    const result = await verifyClaims(
+      { question: "Q", claims: ["Claim"], studies: [SAMPLE_STUDY] },
+      client,
+    );
+    expect(result).toBeNull();
+  });
+
   it("returns null instead of a malformed result when the model omits a required field", async () => {
     const client: AiMessagesClient = {
       create: vi.fn().mockResolvedValue({

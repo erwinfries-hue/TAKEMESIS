@@ -51,6 +51,16 @@ describe("decomposeClaim", () => {
     expect(result).toBeNull();
   });
 
+  it("returns null instead of rendering leaked tool-call syntax in a free-text field (regression: 2026-12-22 live PKG-1 test)", async () => {
+    const leaked: ClaimDecomposition = {
+      ...CHECKABLE,
+      derivedQuestion: "Verbessert Kreatin die Gedächtnisleistung?</derivedQuestion> </invoke>",
+    };
+    const client = fakeClient(leaked);
+    const result = await decomposeClaim("Kreatin verbessert das Gedächtnis.", client);
+    expect(result).toBeNull();
+  });
+
   it("returns null when the response doesn't match the expected shape", async () => {
     const client = {
       create: vi.fn().mockResolvedValue({
