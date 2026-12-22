@@ -225,3 +225,63 @@ export function explainContradiction(forAgainst: EvidenceForAgainst): Contradict
     interventionDiffers,
   };
 }
+
+export interface SynthesisConfidenceRadar {
+  /** Agreement rate among classifiable (supported/partially_supported/contradicted) claims — direction-agnostic: all-supporting and all-contradicting both score 1.0, since "consistency" means the claims agree with each other, not that they agree in a particular direction. */
+  consistency: number;
+  /** Share of included study profiles with a non-null extracted population. A real, honest 0 when AI extraction never ran (no population was ever extracted) — never "unavailable" in that case, since the measurement itself (did we extract one?) is always well-defined. */
+  populationCoverage: number;
+  /** includedCount relative to the same 8-study bar teaser.ts's deriveConfidenceLabel already uses for "higher" confidence — reused rather than inventing a new threshold. Uses includedCount, not resultBearingCount specifically, to avoid a new report field; the two rarely diverge among already-screened, included records. */
+  evidenceBreadth: number;
+}
+
+/** Same bar as teaser.ts's deriveConfidenceLabel "higher" threshold (>= 8 result-bearing studies) — reused here for evidenceBreadth's 0-1 normalization. */
+const EVIDENCE_BREADTH_FULL_SCORE_THRESHOLD = 8;
+
+/**
+ * "Evidenzsicherheit erklärt" radar chart (premium-report Phase 3,
+ * docs/assets/premium_report_visual_reference/07_SYNTHESIS_CONFIDENCE.png).
+ * Deliberately only 3 of the reference mockup's 4 axes: "Wirksamkeit"
+ * (effect size/magnitude) has no real signal anywhere in this pipeline —
+ * `effectEstimate` is declared in premium-report.ts's type but never
+ * populated, even with AI extraction — so it was dropped rather than
+ * fabricated (Erwin, 2026-12-22). "Übertragbarkeit" was renamed to
+ * "Populationsabdeckung" for the same reason: there is no extracted target
+ * population from the question itself (query interpretation doesn't exist
+ * yet) to compare included studies' populations against, so true
+ * transferability/external validity isn't assessable — only whether a
+ * population was extracted at all, a plain completeness metric.
+ *
+ * Returns null — never a chart with a fabricated or misleadingly-neutral
+ * axis — when claimVerifications never ran (no independent classification
+ * pass to derive consistency from) or produced nothing classifiable (every
+ * claim inconclusive), or when there are no included study profiles at
+ * all. The view layer renders an honest "not enough data" note instead of
+ * the chart in that case.
+ */
+export function buildSynthesisConfidenceRadar(report: PremiumReportData): SynthesisConfidenceRadar | null {
+  if (!report.claimVerifications || report.claimVerifications.length === 0) {
+    return null;
+  }
+  if (report.profiles.length === 0) {
+    return null;
+  }
+
+  const counts = { supported: 0, partially_supported: 0, contradicted: 0, inconclusive: 0 };
+  for (const claim of report.claimVerifications) {
+    counts[claim.classification] += 1;
+  }
+  const classifiable = counts.supported + counts.partially_supported + counts.contradicted;
+  if (classifiable === 0) {
+    return null;
+  }
+  const agreeing = Math.max(counts.supported + counts.partially_supported, counts.contradicted);
+  const consistency = agreeing / classifiable;
+
+  const withPopulation = report.profiles.filter((profile) => profile.population !== null).length;
+  const populationCoverage = withPopulation / report.profiles.length;
+
+  const evidenceBreadth = Math.min(report.includedCount / EVIDENCE_BREADTH_FULL_SCORE_THRESHOLD, 1);
+
+  return { consistency, populationCoverage, evidenceBreadth };
+}

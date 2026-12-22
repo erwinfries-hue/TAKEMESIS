@@ -22,10 +22,12 @@ import { EvidenceForAgainstSection } from "./evidence-for-against-section";
 import { ContradictionSection } from "./contradiction-section";
 import {
   buildEvidenceForAgainst,
+  buildSynthesisConfidenceRadar,
   classifyComparisonRows,
   deriveEvidenceVerdict,
   explainContradiction,
 } from "@/lib/reports/evidence-verdict";
+import { SynthesisConfidenceRadarChart } from "./synthesis-confidence-radar";
 import { MetricLabel } from "@/components/metric-label";
 import { ConfidenceIcon, RecencyIcon } from "@/components/icons/evidence-passport-icons";
 import { DuplicatesIcon, IncludedIcon, SearchHitsIcon, VersionTagIcon } from "@/components/icons/report-meta-icons";
@@ -70,6 +72,7 @@ export function PremiumReportView({
   const forAgainst = buildEvidenceForAgainst(report);
   const contradictionExplanation = forAgainst ? explainContradiction(forAgainst) : null;
   const comparisonClassifications = classifyComparisonRows(report);
+  const confidenceRadar = buildSynthesisConfidenceRadar(report);
 
   return (
     <article className="flex w-full max-w-4xl flex-col gap-10 text-left print:max-w-none">
@@ -258,6 +261,15 @@ export function PremiumReportView({
           </GlossaryTerm>
         </h3>
         <ConfidenceGauge label={report.confidenceLabel} dict={dict} />
+        <div className="mt-4">
+          {confidenceRadar ? (
+            <SynthesisConfidenceRadarChart dict={dict} data={confidenceRadar} />
+          ) : (
+            <p className="rounded-lg border border-dashed border-brand-neutral-200 bg-brand-neutral-50 px-4 py-2 text-sm text-brand-neutral-600 print:border-brand-neutral-400">
+              {p.confidenceRadarUnavailableNote}
+            </p>
+          )}
+        </div>
       </section>
 
       {/* Open Questions and Sources */}

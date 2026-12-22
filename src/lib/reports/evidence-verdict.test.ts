@@ -8,6 +8,7 @@ import { buildPremiumReportData, type PremiumReportData } from "./premium-report
 import type { ClaimVerificationItem } from "@/lib/ai/claim-verification";
 import {
   buildEvidenceForAgainst,
+  buildSynthesisConfidenceRadar,
   classifyComparisonRows,
   deriveEvidenceVerdict,
   explainContradiction,
@@ -220,6 +221,80 @@ describe("classifyComparisonRows", () => {
     const report = buildReport([makeRecord()]);
     const withVerifications = withClaims(report, [claim("partially_supported", ["S1"])]);
     expect(classifyComparisonRows(withVerifications)).toEqual(["supporting"]);
+  });
+});
+
+describe("buildSynthesisConfidenceRadar", () => {
+  it("returns null when claim verification never ran", () => {
+    const report = withClaims(buildReport([makeRecord()]), null);
+    expect(buildSynthesisConfidenceRadar(report)).toBeNull();
+  });
+
+  it("returns null when claimVerifications is an empty array", () => {
+    const report = withClaims(buildReport([makeRecord()]), []);
+    expect(buildSynthesisConfidenceRadar(report)).toBeNull();
+  });
+
+  it("returns null when every claim is inconclusive — nothing classifiable to measure agreement over", () => {
+    const report = withClaims(buildReport([makeRecord()]), [claim("inconclusive")]);
+    expect(buildSynthesisConfidenceRadar(report)).toBeNull();
+  });
+
+  it("returns null when there are no included study profiles", () => {
+    const report = withClaims(buildReport([]), [claim("supported")]);
+    expect(buildSynthesisConfidenceRadar(report)).toBeNull();
+  });
+
+  it("scores consistency as 1.0 when all classifiable claims agree in the same direction (all-supporting)", () => {
+    const report = withClaims(buildReport([makeRecord()]), [
+      claim("supported", ["S1"]),
+      claim("partially_supported", ["S1"]),
+    ]);
+    expect(buildSynthesisConfidenceRadar(report)?.consistency).toBe(1);
+  });
+
+  it("scores consistency as 1.0 when all classifiable claims agree in the same direction (all-contradicting — direction-agnostic)", () => {
+    const report = withClaims(buildReport([makeRecord()]), [claim("contradicted", ["S1"])]);
+    expect(buildSynthesisConfidenceRadar(report)?.consistency).toBe(1);
+  });
+
+  it("scores consistency as 0.5 for an even supported/contradicted split", () => {
+    const report = withClaims(buildReport([makeRecord()]), [
+      claim("supported", ["S1"]),
+      claim("contradicted", ["S1"]),
+    ]);
+    expect(buildSynthesisConfidenceRadar(report)?.consistency).toBe(0.5);
+  });
+
+  it("computes populationCoverage as the share of profiles with a non-null population — real 0 when AI extraction never ran", () => {
+    const report = withClaims(buildReport([makeRecord(), makeRecord()]), [claim("supported", ["S1"])]);
+    expect(buildSynthesisConfidenceRadar(report)?.populationCoverage).toBe(0);
+  });
+
+  it("computes populationCoverage from however many profiles actually have an extracted population", () => {
+    const report = buildReport([makeRecord(), makeRecord()]);
+    const withPopulation = {
+      ...report,
+      profiles: [
+        { ...report.profiles[0], population: "Adults 18-40" },
+        report.profiles[1],
+      ],
+      claimVerifications: [claim("supported", ["S1"])],
+    };
+    expect(buildSynthesisConfidenceRadar(withPopulation)?.populationCoverage).toBe(0.5);
+  });
+
+  it("caps evidenceBreadth at 1 and scales it against the same 8-study bar as the 'higher' confidence label", () => {
+    const fourStudies = withClaims(buildReport([makeRecord(), makeRecord(), makeRecord(), makeRecord()]), [
+      claim("supported", ["S1"]),
+    ]);
+    expect(buildSynthesisConfidenceRadar(fourStudies)?.evidenceBreadth).toBe(0.5);
+
+    const manyStudies = withClaims(
+      buildReport(Array.from({ length: 10 }, () => makeRecord())),
+      [claim("supported", ["S1"])],
+    );
+    expect(buildSynthesisConfidenceRadar(manyStudies)?.evidenceBreadth).toBe(1);
   });
 });
 
