@@ -25,9 +25,17 @@ export function PrintCoverPage({
       <p className="text-xs font-medium uppercase tracking-widest text-brand-teal-700">
         {dict.brand.claim}
       </p>
-      <h1 className="max-w-lg text-3xl font-semibold text-brand-navy-900">
+      {/*
+       * Not an <h1>: every page that renders PremiumReportView already has
+       * its own page-level <h1> (the example-report page, the evidence
+       * page, or report/[token]'s own content) — a second <h1> here, even
+       * though hidden on screen, still shows up twice in the raw markup
+       * that search-engine crawlers parse (red-team SEO finding,
+       * ablage/seo/befunde.md 2026-12-19, /example-report had two <h1>s).
+       */}
+      <p role="heading" aria-level={1} className="max-w-lg text-3xl font-semibold text-brand-navy-900">
         {report.originalQuestion}
-      </h1>
+      </p>
       <p className="text-sm text-brand-neutral-600">{p.coverHeading}</p>
       <dl className="flex flex-wrap justify-center gap-x-10 gap-y-3 text-sm">
         <div>
