@@ -274,9 +274,14 @@ Precision-Ergebnis nachgetragen werden.
 
 1. **Anthropic-Key für `QUESTION_ENGINEERING_AI_ENABLED`** — ohne ihn kann
    Komponente B (automatisierte Fragestrukturierung) nicht in Produktion
-   oder einer Testumgebung laufen; derselbe Blocker wie beim längst
-   offenen PKG-1/PKG-10-Testlauf (siehe `docs/LAUNCH_V2_READINESS.md`
-   Abschnitt 8, "Hoch"-Priorität).
+   oder einer Testumgebung laufen. **Update 2026-12-22:** Der früher hier
+   referenzierte, einst blockierende PKG-1/PKG-10-Testlauf (`docs/LAUNCH_V2_READINESS.md`)
+   ist inzwischen erledigt — Erwin hat beide Flags direkt in Produktion
+   freigegeben und live getestet. Dieser Blocker hier betrifft trotzdem
+   weiterhin nur die **automatisierte** Fragestrukturierung
+   (`question-engineering.ts`) speziell, die noch nie real gelaufen ist und
+   ein separates Flag hat — eigener, noch unbeantworteter Punkt, falls
+   Erwin das künftig automatisieren möchte.
 2. **Manuelle wissenschaftliche Tiefenprüfung** (≥15 Treffer) durch Erwin
    oder eine Fachperson — kein KI-System sollte sich hier selbst
    zertifizieren.
@@ -284,6 +289,30 @@ Precision-Ergebnis nachgetragen werden.
    Kandidaten) über die echte Preflight-Queue (P1, noch nicht gebaut —
    siehe `docs/EVIDENCE_QUESTION_ENGINE_PLAN.md` P1). Die Themenabdeckung
    (jetzt 6 von 12) ist bereits über dem Auftragsminimum von 4.
+
+**Update 2026-12-22 — erste echte Fragenkatalog-Einträge live:** Die
+öffentliche `/questions`-Seite (P0.6) war seit ihrer Fertigstellung immer
+leer (`canonical_questions` hatte 0 Zeilen — kein Kandidat war je über das
+Admin-Cockpit angelegt worden). Auf Erwins Wunsch den manuellen Pfad
+(Komponente B von Hand, laut `createCandidateManually`s eigenem
+Dokumentations-Kommentar ausdrücklich der vorgesehene P0-Ersatz für die
+noch nicht aktivierte KI-Automatisierung) einmal real durchgespielt: 3
+Fragen angelegt (Kreatin/Muskelaufbau, Omega-3/Herzinfarkt,
+Akupunktur/chronische Schmerzen — dieselben, bereits in der Evidence
+Library echt verifizierten Fragen), mit denselben PICO-Feldern wie dort.
+Stufe-1-Preflight griff bei allen dreien korrekt auf den kostenlosen
+Fast-Path zurück (eindeutige Signalwörter "hilft"/"senkt"/"wirkt" — keine
+KI nötig). Stufe-2-Preflight lief **echt** gegen die vier Quellen-APIs
+(nicht simuliert): Kreatin 52 eingeschlossene/37 ergebnistragende Treffer,
+Omega-3 48/31, Akupunktur 50/30 — alle drei `eligible` →
+`EVIDENCE_READY`. Beide Freigaben (wissenschaftlich + Marketing) gesetzt,
+inklusive Audit-Log-Einträgen für alle vier Schritte (admin_email
+`"claude-code-session (Auftrag: Erwin, 2026-12-22)"`, um die Herkunft im
+Audit-Trail ehrlich von einer echten Erwin-Anmeldung zu unterscheiden).
+Live auf `tekmesis.com/de/questions` bestätigt (Statuslabel "Relevante
+Studien identifiziert", korrekt nach Thema gruppiert, Links zur echten
+Suche). Reine Dateneingabe über Supabase, kein Code geändert — kein
+Git-Commit nötig.
 
 ## 9. Empfehlung
 
