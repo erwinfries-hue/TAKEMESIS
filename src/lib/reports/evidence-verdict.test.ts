@@ -8,6 +8,7 @@ import { buildPremiumReportData, type PremiumReportData } from "./premium-report
 import type { ClaimVerificationItem } from "@/lib/ai/claim-verification";
 import {
   buildEvidenceForAgainst,
+  classifyComparisonRows,
   deriveEvidenceVerdict,
   explainContradiction,
 } from "./evidence-verdict";
@@ -181,6 +182,44 @@ describe("buildEvidenceForAgainst", () => {
     const withVerifications = withClaims(report, [claim("partially_supported", ["S1"])]);
     const result = buildEvidenceForAgainst(withVerifications);
     expect(result!.supporting.map((p) => p.citation)).toEqual([a.citation]);
+  });
+});
+
+describe("classifyComparisonRows", () => {
+  it("returns null when claim verification never ran — never an empty-but-present result", () => {
+    const report = withClaims(buildReport([makeRecord()]), null);
+    expect(classifyComparisonRows(report)).toBeNull();
+  });
+
+  it("returns null when claimVerifications is an empty array", () => {
+    const report = withClaims(buildReport([makeRecord()]), []);
+    expect(classifyComparisonRows(report)).toBeNull();
+  });
+
+  it("classifies each comparison row by index, aligned with report.comparison's order (same detailedRecords.map(...) order as report.profiles)", () => {
+    const records = [
+      makeRecord({ title: "Study A", authors: ["A"], year: 2020 }),
+      makeRecord({ title: "Study B", authors: ["B"], year: 2021 }),
+      makeRecord({ title: "Study C", authors: ["C"], year: 2022 }),
+    ];
+    const report = buildReport(records);
+    const withVerifications = withClaims(report, [
+      claim("supported", ["S1"]),
+      claim("contradicted", ["S2"]),
+      claim("inconclusive", ["S3"]),
+    ]);
+
+    expect(classifyComparisonRows(withVerifications)).toEqual([
+      "supporting",
+      "contradicting",
+      "unclassified",
+    ]);
+  });
+
+  it("treats partially_supported the same as supported", () => {
+    const report = buildReport([makeRecord()]);
+    const withVerifications = withClaims(report, [claim("partially_supported", ["S1"])]);
+    expect(classifyComparisonRows(withVerifications)).toEqual(["supporting"]);
   });
 });
 

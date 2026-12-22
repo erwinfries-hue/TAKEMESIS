@@ -20,7 +20,12 @@ import { EvidenceVerdictSection } from "./evidence-verdict-section";
 import { SOURCE_DISPLAY_NAMES } from "@/lib/source-adapters/types";
 import { EvidenceForAgainstSection } from "./evidence-for-against-section";
 import { ContradictionSection } from "./contradiction-section";
-import { buildEvidenceForAgainst, deriveEvidenceVerdict, explainContradiction } from "@/lib/reports/evidence-verdict";
+import {
+  buildEvidenceForAgainst,
+  classifyComparisonRows,
+  deriveEvidenceVerdict,
+  explainContradiction,
+} from "@/lib/reports/evidence-verdict";
 import { MetricLabel } from "@/components/metric-label";
 import { ConfidenceIcon, RecencyIcon } from "@/components/icons/evidence-passport-icons";
 import { DuplicatesIcon, IncludedIcon, SearchHitsIcon, VersionTagIcon } from "@/components/icons/report-meta-icons";
@@ -64,6 +69,7 @@ export function PremiumReportView({
   const verdict = deriveEvidenceVerdict(report);
   const forAgainst = buildEvidenceForAgainst(report);
   const contradictionExplanation = forAgainst ? explainContradiction(forAgainst) : null;
+  const comparisonClassifications = classifyComparisonRows(report);
 
   return (
     <article className="flex w-full max-w-4xl flex-col gap-10 text-left print:max-w-none">
@@ -219,7 +225,7 @@ export function PremiumReportView({
       {/* Study Comparison */}
       <section id="comparison" className="scroll-mt-16 border-t border-brand-neutral-200 pt-8">
         <h3 className="mb-3 text-lg font-semibold text-brand-navy-900">{p.comparisonHeading}</h3>
-        <StudyComparisonMatrix dict={dict} rows={report.comparison} />
+        <StudyComparisonMatrix dict={dict} rows={report.comparison} classifications={comparisonClassifications} />
       </section>
 
       {/* Detailed Study Profiles */}

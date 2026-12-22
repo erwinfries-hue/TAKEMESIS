@@ -1,5 +1,6 @@
 import type { PremiumReportData, PremiumStudyProfile } from "./premium-report";
 import type { ConfidenceLabel } from "@/lib/eligibility/teaser";
+import type { ClaimVerificationItem } from "@/lib/ai/claim-verification";
 
 /**
  * LAUNCH_V2_PLAN.md PKG-3 / the LAUNCH V2.0 directive's Report V2.0
@@ -81,20 +82,21 @@ export interface EvidenceForAgainst {
 }
 
 /**
- * Groups included studies by the independent verification pass's
- * classification of the claims they back — not by raw inclusion. Returns
- * null (never an empty-but-present result) when claimVerifications hasn't
- * run, so the UI can render an honest "not automatically checked" state
- * instead of an empty "no evidence either way" one.
+ * Shared by buildEvidenceForAgainst and classifyComparisonRows: both need
+ * the same supporting/contradicting study-id sets from claimVerifications,
+ * just applied to different arrays (profiles vs. comparison rows) that are
+ * built from the same detailedRecords in the same order (premium-report.ts).
+ * Keyed by the "S1", "S2", … positional token report-enrichment.ts assigns
+ * as studyId when calling verifyClaims() — never by citation text, which an
+ * LLM tool-use response cannot be relied on to reproduce byte-for-byte (see
+ * claim-verification.ts's ClaimVerificationStudyInput doc comment).
  */
-export function buildEvidenceForAgainst(report: PremiumReportData): EvidenceForAgainst | null {
-  if (!report.claimVerifications || report.claimVerifications.length === 0) {
-    return null;
-  }
-
+function classifyStudyIds(
+  claimVerifications: ClaimVerificationItem[],
+): { supportingIds: Set<string>; contradictingIds: Set<string> } {
   const supportingIds = new Set<string>();
   const contradictingIds = new Set<string>();
-  for (const claim of report.claimVerifications) {
+  for (const claim of claimVerifications) {
     const target =
       claim.classification === "contradicted"
         ? contradictingIds
@@ -106,12 +108,24 @@ export function buildEvidenceForAgainst(report: PremiumReportData): EvidenceForA
       target.add(studyId);
     }
   }
+  return { supportingIds, contradictingIds };
+}
 
-  // Keyed by the same "S1", "S2", … positional token report-enrichment.ts
-  // assigns as studyId when calling verifyClaims() — never by citation text,
-  // which an LLM tool-use response cannot be relied on to reproduce
-  // byte-for-byte (see claim-verification.ts's ClaimVerificationStudyInput
-  // doc comment). report.profiles' order is never changed between that call
+/**
+ * Groups included studies by the independent verification pass's
+ * classification of the claims they back — not by raw inclusion. Returns
+ * null (never an empty-but-present result) when claimVerifications hasn't
+ * run, so the UI can render an honest "not automatically checked" state
+ * instead of an empty "no evidence either way" one.
+ */
+export function buildEvidenceForAgainst(report: PremiumReportData): EvidenceForAgainst | null {
+  if (!report.claimVerifications || report.claimVerifications.length === 0) {
+    return null;
+  }
+
+  const { supportingIds, contradictingIds } = classifyStudyIds(report.claimVerifications);
+
+  // report.profiles' order is never changed between the verifyClaims() call
   // and this one, so positional indexing here stays in sync with it.
   const profilesById = new Map(report.profiles.map((profile, index) => [`S${index + 1}`, profile]));
   const toProfiles = (ids: Set<string>) =>
@@ -127,6 +141,32 @@ export function buildEvidenceForAgainst(report: PremiumReportData): EvidenceForA
   );
 
   return { supporting, contradicting, neutralOrUnclassified };
+}
+
+export type RowEvidenceClassification = "supporting" | "contradicting" | "unclassified";
+
+/**
+ * Per-row classification for the Studienvergleich table (report.comparison),
+ * aligned by index to the same "S1", "S2", … tokens as buildEvidenceForAgainst
+ * — comparison and profiles are both detailedRecords.map(...) in the same
+ * order (premium-report.ts), so positional indexing stays in sync between
+ * the two. Returns null when claimVerifications hasn't run at all, so the
+ * UI can render "not automatically checked" rather than implying a neutral
+ * judgment that was never made.
+ */
+export function classifyComparisonRows(report: PremiumReportData): RowEvidenceClassification[] | null {
+  if (!report.claimVerifications || report.claimVerifications.length === 0) {
+    return null;
+  }
+
+  const { supportingIds, contradictingIds } = classifyStudyIds(report.claimVerifications);
+
+  return report.comparison.map((_row, index) => {
+    const id = `S${index + 1}`;
+    if (contradictingIds.has(id)) return "contradicting";
+    if (supportingIds.has(id)) return "supporting";
+    return "unclassified";
+  });
 }
 
 export interface ContradictionExplanation {
