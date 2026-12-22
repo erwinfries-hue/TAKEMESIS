@@ -145,6 +145,48 @@ const BASELINE: Record<string, string[]> = {
   "Sind Nahrungsergänzungsmittel sinnvoll?": ["nahrungsergänzungsmittel"],
   "Ist mehr Information immer besser?": ["information", "immer"],
   "Schadet Multitasking generell?": ["multitasking"],
+  // Added 2026-12-23 with the 3 new benchmark categories (FINAL_LAUNCH_AUDIT_PLAN.md).
+  "Verbessert eine mediterrane Ernährung die kognitive Leistung im Alter?": ["mediterrane", "kognitive"],
+  "Senkt Vitamin D die Sturzrate bei älteren Menschen?": ["vitamin", "d", "sturzrate", "älteren", "menschen"],
+  "Wirkt sich Lärmbelastung am Arbeitsplatz auf die Konzentrationsfähigkeit aus?": [
+    "lärmbelastung",
+    "konzentrationsfähigkeit",
+  ],
+  "Verbessert Achtsamkeitstraining die Stressresilienz bei Berufstätigen?": [
+    "stressresilienz",
+    "berufstätigen",
+  ],
+  "Was zeigen systematische Reviews zur Wirkung von Probiotika bei Reizdarmsyndrom?": [
+    "zeigen",
+    "systematische",
+    "reviews",
+    "reizdarmsyndrom",
+  ],
+  "Was zeigen Meta-Analysen zur Wirkung von Omega-3-Fettsäuren bei Depression?": [
+    "zeigen",
+    "meta",
+    "analysen",
+    "omega",
+    "3",
+    "fettsäuren",
+    "depression",
+  ],
+  "Wie wirksam ist kognitive Verhaltenstherapie bei Schlaflosigkeit laut Metaanalysen?": [
+    "kognitive",
+    "verhaltenstherapie",
+    "schlaflosigkeit",
+    "laut",
+    "metaanalysen",
+  ],
+  // "creatin" (alternate spelling of "kreatin") not in the DE-EN dictionary —
+  // itself the real, concrete finding this new benchmark category was built
+  // to surface (see benchmark-questions.ts's cross_lingual_synonyms comment).
+  "Hilft Creatin beim Muskelaufbau?": ["creatin"],
+  // English: already in the target language, no dictionary lookup applies.
+  "Does creatine supplementation increase muscle mass?": [],
+  // French: FR_EN_DICTIONARY already covers "créatine"/"prise"/"musculaire";
+  // "aide" and "masse" are the real remaining gap.
+  "Aide la créatine à la prise de masse musculaire ?": ["aide", "masse"],
 };
 
 describe("untranslated-terms sweep (benchmark questions)", () => {
@@ -156,10 +198,12 @@ describe("untranslated-terms sweep (benchmark questions)", () => {
     }
   });
 
-  it.each(researchCases.map((benchmarkCase) => [benchmarkCase.category, benchmarkCase.question] as const))(
+  it.each(
+    researchCases.map((benchmarkCase) => [benchmarkCase.category, benchmarkCase.question, benchmarkCase.locale ?? "de"] as const),
+  )(
     "finds no new untranslated terms for [%s] %s",
-    (_category, question) => {
-      const actual = findUntranslatedTerms(question, "de");
+    (_category, question, locale) => {
+      const actual = findUntranslatedTerms(question, locale);
       const baseline = new Set(BASELINE[question] ?? []);
       const newTerms = actual.filter((term) => !baseline.has(term));
 

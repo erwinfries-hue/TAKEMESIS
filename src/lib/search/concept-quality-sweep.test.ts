@@ -35,8 +35,9 @@ const KNOWN_BAD_FRAGMENTS = new Set(["innen", "anders"]);
 // meaningful and have been reviewed by hand. Any other token this short is
 // almost certainly a tokenization/splitting artifact (like "innen" above),
 // not a real search concept — add to this list only after confirming a new
-// short token is legitimate.
-const SHORT_TOKEN_ALLOWLIST = new Set(["x", "ai", "id", "iq", "ms"]);
+// short token is legitimate. "d" added 2026-12-23: "Vitamin D" is a real,
+// specific compound, not a tokenization artifact.
+const SHORT_TOKEN_ALLOWLIST = new Set(["x", "ai", "id", "iq", "ms", "d"]);
 
 describe("search concept-quality sweep (benchmark questions)", () => {
   const researchCases = BENCHMARK.filter((benchmarkCase) => !NON_RESEARCH_CATEGORIES.has(benchmarkCase.category));
@@ -47,10 +48,12 @@ describe("search concept-quality sweep (benchmark questions)", () => {
     expect(researchCases.length).toBeGreaterThanOrEqual(35);
   });
 
-  it.each(researchCases.map((benchmarkCase) => [benchmarkCase.category, benchmarkCase.question] as const))(
+  it.each(
+    researchCases.map((benchmarkCase) => [benchmarkCase.category, benchmarkCase.question, benchmarkCase.locale ?? "de"] as const),
+  )(
     "produces no junk concept tokens for [%s] %s",
-    async (_category, question) => {
-      const concepts = await buildSearchQueryConcepts(question, "de", { skipAiFallback: true });
+    async (_category, question, locale) => {
+      const concepts = await buildSearchQueryConcepts(question, locale, { skipAiFallback: true });
       const flatTokens = concepts.flat();
 
       for (const badFragment of KNOWN_BAD_FRAGMENTS) {

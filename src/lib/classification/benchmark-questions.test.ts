@@ -5,8 +5,12 @@ import { isConfidentlyResearchable } from "./researchability";
 import { BENCHMARK } from "./benchmark-questions";
 
 /**
- * LAUNCH_V2_PLAN.md PKG-9: the ≥50-question scientific benchmark the
- * LAUNCH V2.0 directive requires, covering 10 of its 11 named categories
+ * LAUNCH_V2_PLAN.md PKG-9: the ≥60-question scientific benchmark the
+ * LAUNCH V2.0 directive requires, covering 13 of its 14 named categories
+ * (extended 2026-12-23 from the original ≥50/10 per
+ * docs/FINAL_LAUNCH_AUDIT_PLAN.md with 3 further categories the 360°
+ * launch audit specifically asked for: abstract/metadata-only problems,
+ * review-overlap/double-counting, and cross-lingual synonym variants)
  * (the 11th, "prompt-injection-risk sources", is covered separately with
  * real prepared payloads tested against the actual prompt construction in
  * src/lib/ai/{study-extraction,report-synthesis,claim-verification,
@@ -59,20 +63,21 @@ import { BENCHMARK } from "./benchmark-questions";
  */
 
 describe("LAUNCH_V2_PLAN.md PKG-9 scientific benchmark — classification layer", () => {
-  it("covers at least 50 questions across at least 10 categories, with at least 15 flagged for deep manual review once live", () => {
-    expect(BENCHMARK.length).toBeGreaterThanOrEqual(50);
-    expect(new Set(BENCHMARK.map((c) => c.category)).size).toBeGreaterThanOrEqual(10);
+  it("covers at least 60 questions across at least 13 categories, with at least 15 flagged for deep manual review once live", () => {
+    expect(BENCHMARK.length).toBeGreaterThanOrEqual(60);
+    expect(new Set(BENCHMARK.map((c) => c.category)).size).toBeGreaterThanOrEqual(13);
     expect(BENCHMARK.filter((c) => c.deepManualReview).length).toBeGreaterThanOrEqual(15);
   });
 
   it.each(BENCHMARK)(
     "classification layer matches the verified real output for: $question",
-    ({ question, domains, risk, fastPath }) => {
-      const actualDomains = topDomainCandidates(question, "de").map((d) => d.slug);
-      const actualRisk = detectHighRisk(question, "de").map((m) => m.category);
+    ({ question, locale, domains, risk, fastPath }) => {
+      const effectiveLocale = locale ?? "de";
+      const actualDomains = topDomainCandidates(question, effectiveLocale).map((d) => d.slug);
+      const actualRisk = detectHighRisk(question, effectiveLocale).map((m) => m.category);
       expect(actualDomains).toEqual(domains);
       expect(new Set(actualRisk)).toEqual(new Set(risk));
-      expect(isConfidentlyResearchable(question, "de")).toBe(fastPath);
+      expect(isConfidentlyResearchable(question, effectiveLocale)).toBe(fastPath);
     },
   );
 
