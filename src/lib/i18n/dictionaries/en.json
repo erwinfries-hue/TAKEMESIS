@@ -5,6 +5,9 @@
     "parent": "A product of AXIA4 by EF",
     "parentPrefix": "A product of"
   },
+  "pageLoading": {
+    "heading": "Loading page …"
+  },
   "nav": {
     "skipToContent": "Skip to content",
     "mainNavigation": "Main navigation",

@@ -1,5 +1,5 @@
-/** Shield-and-"T" mark in the style of the supplied onepager reference (docs/assets/onepager) — a placeholder-quality vector mark, not a finalized trademark asset. Uses currentColor so it inherits the brand-teal text color set by callers. */
-function TekmesisMark({ className }: { className?: string }) {
+/** Shield-and-"T" mark in the style of the supplied onepager reference (docs/assets/onepager) — a placeholder-quality vector mark, not a finalized trademark asset. Uses currentColor so it inherits the brand-teal text color set by callers. Exported for reuse by TekmesisSpinner (tekmesis-spinner.tsx) — same mark, no duplicate asset. */
+export function TekmesisMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 36" className={className} aria-hidden="true">
       <path

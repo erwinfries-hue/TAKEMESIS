@@ -1,5 +1,6 @@
 import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { TekmesisSpinner } from "@/components/brand/tekmesis-spinner";
 
 /**
  * Next.js automatically wraps `page.tsx` in this route segment in a
@@ -15,10 +16,7 @@ export default async function SearchLoading() {
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-24 text-center sm:px-10">
-      <span
-        aria-hidden="true"
-        className="h-10 w-10 animate-spin rounded-full border-4 border-brand-neutral-200 border-t-brand-teal-600"
-      />
+      <TekmesisSpinner size="md" />
       <p role="status" className="text-brand-navy-900 font-medium">
         {dict.searchPage.loadingHeading}
       </p>
