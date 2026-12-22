@@ -10,7 +10,7 @@ Jede Aussage unten ist als **IMPLEMENTIERT / GETESTET / FREIGEGEBEN / HYPOTHESE*
 
 ## 1. Launch-Urteil
 
-## **CONDITIONAL GO.**
+## **GO.** (zuvor CONDITIONAL — seit 2026-12-22 Abend beide Bedingungen erfüllt, siehe Update unten)
 
 **Update 2026-12-19 (nach deiner formellen Abnahme):** Du hast alle 12 Pakete formell als ACCEPTED gegengezeichnet (siehe Abschnitt 2). Das Urteil bleibt **CONDITIONAL**, nicht weil Arbeit fehlt, sondern weil eine einzige, bewusste Vorsichtsmassnahme noch aussteht: ein isolierter echter Testlauf von `CLAIM_VERIFICATION_ENABLED`/`CLAIM_AUDITOR_ENABLED` mit echtem Anthropic-Key, bevor diese beiden Flags (aktuell aus) in Produktion aktiviert werden — die restliche Applikation ist seit Juli live und real getestet.
 
@@ -125,6 +125,12 @@ Begründung in Kürze: Alle P0-Pakete sind technisch **GETESTET** (vollständige
 
 **Einordnung:** Beide Funde in derselben Nacht zeigen, dass der bewusst gewählte Weg — Erwin generiert echte Reports, liest sie als Mensch gegen, meldet Auffälligkeiten zurück, statt sich auf "sieht technisch korrekt aus" zu verlassen — genau das tut, was er soll: zwei unabhängige, echte Qualitätsprobleme gefunden, die kein automatisierter Test vorher abgedeckt hatte, beide noch in derselben Nacht behoben und durch gezielte Regressionstests dauerhaft abgesichert, bevor sie einen echten Kunden erreichen konnten.
 
+**Dritter PKG-1-Durchlauf (Erwin, `/admin/report-preview`, dieselbe Frage erneut):** Beide Fixes bestätigt — "Evidenz dafür und dagegen" blieb stimmig (diesmal 3 Studien "dafür", da die KI in diesem unabhängigen Lauf auch die NooQ5-Zellkulturstudie explizit in den Kernaussagen erwähnte und entsprechend korrekt zuordnete), kein Formatierungsrest mehr in "Praktische Einordnung". Stabil über drei unabhängige, echte KI-Läufe hinweg. **PKG-1 gilt damit als erfolgreich live getestet.**
+
+**PKG-10 live getestet, separate Sitzung (`tekmesis-agenten`-Umgebung) mit Erwins direkter, expliziter Bestätigung in deren eigenem Chat (Plattform-Sicherheitsmechanismus verlangt das — diese Sitzung kann eine solche Bestätigung nicht stellvertretend geben):** Ein echter POST-Request an `https://www.tekmesis.com/api/claim-audit` mit dem Beispiel-Claim ("Kreatin verbessert die Muskelkraft bei Erwachsenen deutlich innerhalb von zwei Wochen.") lief gegen die echte Produktion. Erwins eigene Bewertung gegen die vier vorab festgelegten Kriterien: **(1)** Status 200, **(2)** kein Wahr/Falsch-Urteil — nur Zerlegung (`subClaims`, `unclearTerms`, `derivedQuestion`, `isCheckable`), **(3)** plausible, saubere deutsche Zerlegung (Subclaims trennen Wirkung/Zeitraum/Grad; `unclearTerms` trifft tatsächlich die vagen Begriffe "verbessert"/"deutlich"; `derivedQuestion` ist eine sinnvolle neutrale Prüffrage), **(4)** keine erfundenen/unsinnigen Inhalte. **Alle 4 Kriterien erfüllt — PKG-10 verhält sich spezifikationsgemäss (Zerlegung statt Bewertung) und gilt damit ebenfalls als erfolgreich live getestet.**
+
+**GO/NO-GO, aktualisiert:** Beide zuvor einzig offenen Blocker (isolierter echter Testlauf von PKG-1 und PKG-10) sind jetzt erledigt — nicht über die ursprünglich geplante, aber plattformseitig blockierte Sandbox, sondern direkt in der echten Produktion, mit Erwins ausdrücklicher Freigabe, Red-Team-Review vorab und sofortiger menschlicher Gegenprüfung jedes Laufs. Zwei dabei gefundene, echte Qualitätsprobleme wurden noch in derselben Nacht behoben und durch Regressionstests dauerhaft abgesichert. Damit ist das Launch-Urteil nicht mehr **CONDITIONAL**, sondern **volles GO**: alle 12 Pakete sind formell ACCEPTED (Abschnitt 2), beide Human-Stop-Conditions sind geklärt, und beide neuen KI-Module (`CLAIM_VERIFICATION_ENABLED`, `CLAIM_AUDITOR_ENABLED`) sind live, getestet und aktiv.
+
 ---
 
 ## 2. Was tatsächlich umgesetzt wurde (IMPLEMENTIERT + GETESTET)
@@ -238,7 +244,7 @@ Visuelle Prüfung per Playwright-Screenshots (Desktop 1280px@2x, Mobile 390px@2x
 |---|---|---|
 | ~~Hoch~~ | ~~Rechtliche Prüfung der 4 offenen Themen~~ | **Erledigt** (2026-12-17, von dir bestätigt) |
 | ~~Niedrig~~ | ~~Vollständige anwaltliche Prüfung der Haftungsausschluss-Formulierung (Punkt 7 der Rechtsliste)~~ | **Erledigt** (2026-12-19, von dir als anwaltlich validiert bestätigt) |
-| Hoch | Isolierter echter Testlauf von PKG-1 (Claim Verification) + PKG-10 (Claim Auditor) mit echter KI, vor Aktivierung der beiden Flags in Produktion (Basis-Pipeline ist bereits seit Juli live getestet) | **BLOCKIERT — Human Stop Condition (Secret/Account-Konfiguration), siehe unten** |
+| ~~Hoch~~ | ~~Isolierter echter Testlauf von PKG-1 (Claim Verification) + PKG-10 (Claim Auditor) mit echter KI, vor Aktivierung der beiden Flags in Produktion~~ | **Erledigt** (2026-12-22, direkt in Produktion statt der blockierten Sandbox, mit Erwins ausdrücklicher Freigabe: PKG-1 dreifach von Erwin verifiziert über `/admin/report-preview`, dabei 2 echte Bugs gefunden und noch in derselben Nacht behoben; PKG-10 von Erwin verifiziert via echtem POST an `/api/claim-audit`, alle 4 Kriterien erfüllt) |
 | ~~Hoch~~ | ~~Stripe Tax ist kontoweit aktiv, wird aber bei echten Checkout-Sessions nicht angewendet~~ | **Erledigt** (2026-12-18) — laut deiner Bestätigung (aktualisierte Treuhänder-Auskunft) wird keine Mehrwertsteuer benötigt, kein Code-Fix nötig |
 | ~~Mittel~~ | ~~Vercel-Dashboard: Auto-Deploy bei Push auf `main` aktiv?~~ | **Geklärt** (2026-12-18): Vercel deployt den Arbeits-Branch direkt auf `tekmesis.com`, nicht erst nach Merge in `main`. Von dir bestätigt: vorerst so belassen. |
 | ~~Mittel~~ | ~~Alle 12 Pakete formell als ACCEPTED gegenzeichnen~~ | **Erledigt** (2026-12-19) — siehe Abschnitt 2, mit 2 dokumentierten, akzeptierten Restpunkten (PKG-9, PKG-12) |
