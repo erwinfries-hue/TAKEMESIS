@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { buildLocaleAlternates } from "@/lib/i18n/metadata";
+import type { Locale } from "@/lib/i18n/config";
 import { topics, topicCopy } from "@/content/topics";
 import { ExampleQuestionChip } from "@/components/example-question-chip";
 import { QuestionModeSelector } from "@/components/question-mode-selector";
@@ -11,8 +11,10 @@ import { TopicDigestSignup } from "@/components/topic-digest-signup";
 import { getAskedCountForDomain } from "@/lib/analytics/social-proof";
 import { getTrendingTopics } from "@/lib/analytics/trending-topics";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+type PageParams = { params: Promise<{ locale: Locale }> };
+
+export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
+  const { locale } = await params;
   const dict = getDictionary(locale);
   return {
     title: `${dict.topicsPage.heading} — ${dict.brand.name}`,
@@ -21,12 +23,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+// Deliberately not statically generated: searchParams (unsubscribe banner)
+// and live asked/trending counts both need a fresh per-request render
+// (2026-12-22, load-time investigation).
 export default async function TopicsPage({
+  params,
   searchParams,
-}: {
+}: PageParams & {
   searchParams: Promise<{ digest?: string }>;
 }) {
-  const locale = await getLocale();
+  const { locale } = await params;
   const dict = getDictionary(locale);
   const { digest } = await searchParams;
   const showUnsubscribedBanner = digest === "unsubscribed";

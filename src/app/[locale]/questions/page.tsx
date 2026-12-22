@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { buildLocaleAlternates } from "@/lib/i18n/metadata";
 import { topics, topicCopy } from "@/content/topics";
@@ -8,8 +7,16 @@ import { getApprovedQuestionsByTopic, type CatalogueQuestionView } from "@/lib/q
 import { catalogueStatusLabel } from "@/lib/questions/catalogue-status-label";
 import type { Locale } from "@/lib/i18n/config";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+type PageParams = { params: Promise<{ locale: Locale }> };
+
+// DB-backed (canonical_questions via Admin-Cockpit approvals) — statically
+// generated per locale but re-checked every 5 minutes so a newly approved
+// question shows up promptly without forcing full per-request SSR for
+// every visitor (2026-12-22, load-time investigation).
+export const revalidate = 300;
+
+export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
+  const { locale } = await params;
   const dict = getDictionary(locale);
   return {
     title: `${dict.questionCataloguePage.heading} — ${dict.brand.name}`,
@@ -24,8 +31,8 @@ function localizedQuestionText(question: CatalogueQuestionView, locale: Locale):
   return question.questionEn;
 }
 
-export default async function QuestionCataloguePage() {
-  const locale = await getLocale();
+export default async function QuestionCataloguePage({ params }: PageParams) {
+  const { locale } = await params;
   const dict = getDictionary(locale);
   const v = dict.questionCataloguePage;
 

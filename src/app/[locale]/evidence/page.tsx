@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { buildLocaleAlternates } from "@/lib/i18n/metadata";
+import type { Locale } from "@/lib/i18n/config";
 import { evidenceChecks, evidenceCheckCopy } from "@/content/evidence-checks";
 import { EvidenceVerdictBadge } from "@/components/evidence-verdict-badge";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+type PageParams = { params: Promise<{ locale: Locale }> };
+
+export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
+  const { locale } = await params;
   const dict = getDictionary(locale);
   return {
     title: `${dict.evidenceLibraryPage.heading} — ${dict.brand.name}`,
@@ -16,8 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function EvidenceLibraryPage() {
-  const locale = await getLocale();
+export default async function EvidenceLibraryPage({ params }: PageParams) {
+  const { locale } = await params;
   const dict = getDictionary(locale);
   const v = dict.evidenceLibraryPage;
 

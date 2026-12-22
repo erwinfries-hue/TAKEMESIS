@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
-import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { buildLocaleAlternates } from "@/lib/i18n/metadata";
+import type { Locale } from "@/lib/i18n/config";
 import { MethodologyFunnelIllustration } from "@/components/methodology-funnel-illustration";
 import { MethodologyCalculator } from "@/components/methodology-calculator";
 import { ProcessTimeline } from "@/components/process-timeline";
 import { PROCESS_STEP_ICONS } from "@/components/icons/process-step-icons";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+type PageParams = { params: Promise<{ locale: Locale }> };
+
+export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
+  const { locale } = await params;
   const dict = getDictionary(locale);
   return {
     title: `${dict.methodologyPage.heading} — ${dict.brand.name}`,
@@ -17,8 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function MethodologyPage() {
-  const locale = await getLocale();
+export default async function MethodologyPage({ params }: PageParams) {
+  const { locale } = await params;
   const dict = getDictionary(locale);
 
   return (

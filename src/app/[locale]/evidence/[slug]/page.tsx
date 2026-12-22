@@ -1,28 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { buildLocaleAlternates } from "@/lib/i18n/metadata";
-import { getEvidenceCheck, evidenceCheckCopy } from "@/content/evidence-checks";
+import type { Locale } from "@/lib/i18n/config";
+import { evidenceChecks, getEvidenceCheck, evidenceCheckCopy } from "@/content/evidence-checks";
 import { EvidenceVerdictBadge } from "@/components/evidence-verdict-badge";
 
-// Rendered per-request rather than via generateStaticParams (LAUNCH_V2_PLAN.md
-// PKG-12): the content is fixed, editorially reviewed data, not per-visitor
-// like /report/[token] — static generation would be the right choice once
-// real entries exist, but with evidenceChecks currently empty there is no
-// static-generation benefit yet, and an empty generateStaticParams list
-// caused a DYNAMIC_SERVER_USAGE error on any slug lookup in this Next.js
-// version. Revisit once the first real check is added.
+type PageParams = { params: Promise<{ locale: Locale; slug: string }> };
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const locale = await getLocale();
+/**
+ * Real entries now exist (LAUNCH_V2_PLAN.md PKG-12 follow-up, 2026-12-22):
+ * statically pre-render every known slug, cross-multiplied with the
+ * [locale] layout's own generateStaticParams. A future slug not in this
+ * list still renders fine on first request (dynamicParams defaults to
+ * true) and is cached from then on.
+ */
+export function generateStaticParams() {
+  return evidenceChecks.map((check) => ({ slug: check.slug }));
+}
+
+export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
+  const { locale, slug } = await params;
   const dict = getDictionary(locale);
-  const { slug } = await params;
   const check = getEvidenceCheck(slug);
   if (!check) {
     return { title: `${dict.evidenceCheckPage.notFoundHeading} — ${dict.brand.name}` };
@@ -35,14 +35,9 @@ export async function generateMetadata({
   };
 }
 
-export default async function EvidenceCheckPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const locale = await getLocale();
+export default async function EvidenceCheckPage({ params }: PageParams) {
+  const { locale, slug } = await params;
   const dict = getDictionary(locale);
-  const { slug } = await params;
   const check = getEvidenceCheck(slug);
 
   if (!check) {

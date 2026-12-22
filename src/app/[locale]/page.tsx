@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import type { Locale } from "@/lib/i18n/config";
 import { topics, topicCopy } from "@/content/topics";
 import { TopicCard } from "@/components/topic-card";
 import { QuestionModeSelector } from "@/components/question-mode-selector";
@@ -15,8 +15,8 @@ import { StickyMobileCta } from "@/components/sticky-mobile-cta";
 
 const TEASER_COUNT = 6;
 
-export default async function Home() {
-  const locale = await getLocale();
+export default async function Home({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
   const dict = getDictionary(locale);
   const teaserTopics = topics.slice(0, TEASER_COUNT);
 

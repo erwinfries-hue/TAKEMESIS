@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { buildLocaleAlternates } from "@/lib/i18n/metadata";
+import type { Locale } from "@/lib/i18n/config";
 import { topics, topicCopy } from "@/content/topics";
 import { SourceStatusPanel } from "@/components/source-status-panel";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+type PageParams = { params: Promise<{ locale: Locale }> };
+
+export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
+  const { locale } = await params;
   const dict = getDictionary(locale);
   return {
     title: `${dict.sourcesPage.heading} — ${dict.brand.name}`,
@@ -16,8 +18,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function SourcesPage() {
-  const locale = await getLocale();
+// Deliberately not statically generated/ISR: SourceStatusPanel below checks
+// real source reachability live on every request (2026-12-22, load-time
+// investigation — the other [locale] pages were switched to static
+// generation, but this one's whole point is a fresh per-visit check).
+export default async function SourcesPage({ params }: PageParams) {
+  const { locale } = await params;
   const dict = getDictionary(locale);
 
   return (
