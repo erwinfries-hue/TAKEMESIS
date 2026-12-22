@@ -3,7 +3,6 @@ import type { PremiumReportData } from "@/lib/reports/premium-report";
 import { INTL_DATE_LOCALE } from "@/lib/i18n/date-locale";
 import { ConfidenceGauge } from "@/components/confidence-gauge";
 import { EvidencePassport } from "@/components/evidence-passport";
-import { TekmesisLogo } from "@/components/brand/tekmesis-logo";
 import { PendingAiNotice } from "./pending-ai-notice";
 import { PrintCoverPage } from "./print-cover-page";
 import { EvidenceLandscapeSection } from "./evidence-landscape-section";
@@ -25,6 +24,9 @@ import { buildEvidenceForAgainst, deriveEvidenceVerdict, explainContradiction } 
 import { MetricLabel } from "@/components/metric-label";
 import { ConfidenceIcon, RecencyIcon } from "@/components/icons/evidence-passport-icons";
 import { DuplicatesIcon, IncludedIcon, SearchHitsIcon, VersionTagIcon } from "@/components/icons/report-meta-icons";
+import { BalanceScaleIcon, DivergingPathsIcon, LightbulbIcon } from "@/components/icons/section-heading-icons";
+import { ReportHeroBanner } from "./report-hero-banner";
+import { SectionHeading } from "./section-heading";
 
 /** Card treatment on screen; collapses back to plain flowing content when printed (the print cover page + page-break rules already handle print layout). */
 const SECTION_CARD =
@@ -66,13 +68,7 @@ export function PremiumReportView({
   return (
     <article className="flex w-full max-w-4xl flex-col gap-10 text-left print:max-w-none">
       <PrintCoverPage dict={dict} report={report} />
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <TekmesisLogo name={dict.brand.name} />
-        {/* Red-team visual review, 2026-12-18: a light-gold fill pill read as a generic "sale" tag rather than premium. Dark navy fill with a restrained gold border/text (docs/13_DESIGN_SYSTEM_BRAND_AND_ASSETS.md: "restrained AXIA4 gold" as an accent, not a block fill) matches the brand's own visual reference (docs/assets/premium_report_visual_reference), where gold appears only as a thin accent on dark navy. */}
-        <span className="inline-block rounded-full border border-brand-gold-500 bg-brand-navy-900 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-gold-300">
-          {p.premiumBadge}
-        </span>
-      </div>
+      <ReportHeroBanner dict={dict} question={report.originalQuestion} />
       <nav
         aria-label={p.coverHeading}
         className="sticky top-0 z-10 flex flex-wrap gap-x-4 gap-y-1 border-b border-brand-neutral-200 bg-brand-neutral-50 px-2 py-3 text-xs print:hidden"
@@ -85,17 +81,9 @@ export function PremiumReportView({
         <PrintButton label={p.printCta} />
       </nav>
 
-      {/* 1. Cover and Executive Summary */}
+      {/* 1. Cover and Executive Summary — the eyebrow/label/question trio now lives in ReportHeroBanner above; this card continues straight into the structural metrics. */}
       <section id="cover" className={`scroll-mt-16 ${SECTION_CARD}`}>
-        <p className="text-sm font-medium uppercase tracking-wide text-brand-teal-700">
-          {p.coverHeading}
-        </p>
-        <p className="mt-2 text-sm text-brand-neutral-600">{p.originalQuestionLabel}</p>
-        {/* h2, not h1: this component is embedded content — the page that
-            renders it owns the single page-level h1. */}
-        <h2 className="text-2xl font-semibold text-brand-navy-900">{report.originalQuestion}</h2>
-
-        <dl className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
           <div>
             <MetricLabel Icon={RecencyIcon}>{p.reportDateLabel}</MetricLabel>
             <dd className="font-medium text-brand-navy-900">
@@ -143,7 +131,7 @@ export function PremiumReportView({
 
       {/* Evidence Verdict — immediately visible, fixed vocabulary */}
       <section id="verdict" className={`scroll-mt-16 ${SECTION_CARD}`}>
-        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">{p.verdictHeading}</h2>
+        <SectionHeading icon={IncludedIcon} className="mb-3">{p.verdictHeading}</SectionHeading>
         <EvidenceVerdictSection dict={dict} verdict={verdict} />
       </section>
 
@@ -154,21 +142,19 @@ export function PremiumReportView({
 
       {/* Evidence for and against */}
       <section id="forAgainst" className={`scroll-mt-16 ${SECTION_CARD}`}>
-        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">
-          {p.evidenceForAgainstHeading}
-        </h2>
+        <SectionHeading icon={BalanceScaleIcon} className="mb-3">{p.evidenceForAgainstHeading}</SectionHeading>
         <EvidenceForAgainstSection dict={dict} forAgainst={forAgainst} />
       </section>
 
       {/* Why the results disagree */}
       <section id="contradiction" className={`scroll-mt-16 ${SECTION_CARD}`}>
-        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">{p.contradictionHeading}</h2>
+        <SectionHeading icon={DivergingPathsIcon} className="mb-3">{p.contradictionHeading}</SectionHeading>
         <ContradictionSection dict={dict} explanation={contradictionExplanation} />
       </section>
 
       {/* Practical meaning — moved up from the end of the report, right after the verdict/evidence sections it explains the implications of */}
       <section id="interpretation" className={`scroll-mt-16 ${SECTION_CARD}`}>
-        <h2 className="mb-3 text-xl font-semibold text-brand-navy-900">{p.interpretationHeading}</h2>
+        <SectionHeading icon={LightbulbIcon} className="mb-3">{p.interpretationHeading}</SectionHeading>
         {report.practicalInterpretationAvailable && report.practicalInterpretationText ? (
           <p className="text-sm text-brand-neutral-600">{report.practicalInterpretationText}</p>
         ) : (
@@ -178,7 +164,7 @@ export function PremiumReportView({
 
       {/* Scientific details — everything from the original 06_PREMIUM_REPORT_SPECIFICATION.md depth, kept in full, grouped under one heading instead of each being an equal-weight top-level section */}
       <section id="scientificDetails" className={`scroll-mt-16 ${SECTION_CARD} flex flex-col gap-8`}>
-        <h2 className="text-xl font-semibold text-brand-navy-900">{p.scientificDetailsHeading}</h2>
+        <SectionHeading icon={SearchHitsIcon}>{p.scientificDetailsHeading}</SectionHeading>
 
       {/* Question, Scope, Target Context, and Method */}
       <section id="scope" className="scroll-mt-16">

@@ -22,11 +22,24 @@ function TekmesisMark({ className }: { className?: string }) {
  * arrangement used site-wide (header, about page, ...), per explicit
  * instruction not to vary it (e.g. no stacked/centered variant).
  */
-export function TekmesisLogo({ name, className }: { name: string; className?: string }) {
+export function TekmesisLogo({
+  name,
+  className,
+  tone = "dark",
+}: {
+  name: string;
+  className?: string;
+  /** "light" for the wordmark/mark on a dark background (e.g. the premium-report hero banner) — same mark, no new asset. */
+  tone?: "dark" | "light";
+}) {
   return (
     <span className={`inline-flex items-center gap-2 ${className ?? ""}`}>
-      <TekmesisMark className="h-7 w-7 text-brand-teal-600" />
-      <span className="text-lg font-semibold tracking-tight text-brand-navy-900">{name}</span>
+      <TekmesisMark className={tone === "light" ? "h-7 w-7 text-brand-teal-400" : "h-7 w-7 text-brand-teal-600"} />
+      <span
+        className={`text-lg font-semibold tracking-tight ${tone === "light" ? "text-white" : "text-brand-navy-900"}`}
+      >
+        {name}
+      </span>
     </span>
   );
 }
