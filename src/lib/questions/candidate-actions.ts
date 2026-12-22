@@ -1,9 +1,10 @@
 import "server-only";
 import type { CanonicalQuestionRepository } from "./canonical-question-repository";
 import type { AuditLogRepository } from "@/lib/admin/audit-log-repository";
-import { approveForMarketing, approveScientifically } from "./status-transitions";
+import { applyAdminTransition, approveForMarketing, approveScientifically } from "./status-transitions";
 import { preflightCandidate } from "./preflight";
-import type { CanonicalQuestion, CreateCanonicalQuestionInput } from "./types";
+import { findLikelyDuplicates, type LikelyDuplicate } from "./duplicate-check";
+import type { CanonicalQuestion, CanonicalQuestionStatus, CreateCanonicalQuestionInput } from "./types";
 import type { Locale } from "@/lib/i18n/config";
 
 /**
@@ -33,10 +34,22 @@ export interface CandidateActionDeps {
  * applyCronTransition/applyAdminTransition", since this is the row's very
  * first status and never a transition away from CANDIDATE.
  */
+export interface CreateCandidateResult {
+  question: CanonicalQuestion;
+  /**
+   * P0.3's duplicate-check module, finally wired in (previously built but
+   * never called from anywhere — docs/EVIDENCE_QUESTION_ENGINE_PLAN.md
+   * P0.3's own doc comment already names this exact call site). Never
+   * blocks or merges anything (Auftrag B5) — the candidate is always
+   * created; this is purely a flag for the admin to review.
+   */
+  likelyDuplicates: LikelyDuplicate[];
+}
+
 export async function createCandidateManually(
   deps: CandidateActionDeps,
   input: CreateCanonicalQuestionInput,
-): Promise<CanonicalQuestion> {
+): Promise<CreateCandidateResult> {
   const created = await deps.repository.create(input);
   const structured = await deps.repository.update(created.id, { status: "QUESTION_STRUCTURED" });
   await deps.auditLogRepository.record({
@@ -46,7 +59,26 @@ export async function createCandidateManually(
     targetId: created.id,
     metadata: { topicSlug: input.topicSlug, questionType: input.questionType },
   });
-  return structured;
+
+  const existingInTopic = await deps.repository.listByTopic(input.topicSlug);
+  const likelyDuplicates = findLikelyDuplicates(
+    input.questionEn,
+    existingInTopic.filter((question) => question.id !== structured.id),
+  );
+  if (likelyDuplicates.length > 0) {
+    await deps.auditLogRepository.record({
+      adminEmail: deps.adminEmail,
+      action: "flag_likely_duplicates",
+      targetType: "canonical_question",
+      targetId: structured.id,
+      metadata: {
+        duplicateIds: likelyDuplicates.map((entry) => entry.question.id),
+        similarities: likelyDuplicates.map((entry) => entry.similarity),
+      },
+    });
+  }
+
+  return { question: structured, likelyDuplicates };
 }
 
 export async function runPreflightForCandidate(
@@ -89,6 +121,37 @@ export async function approveQuestionForMarketing(
     action: "approve_marketing",
     targetType: "canonical_question",
     targetId: id,
+  });
+  return result;
+}
+
+/**
+ * Generic admin-only status move (docs/EVIDENCE_QUESTION_ENGINE_PLAN.md
+ * P0.8 follow-up, 2026-12-22): previously a SUSPENDED or REVIEW_REQUIRED
+ * row had no cockpit path forward at all — a dead end, since none of the
+ * other action functions above change `status` for those rows. Delegates
+ * to applyAdminTransition, which already rejects anything not listed in
+ * status-transitions.ts's ADMIN_ONLY_TRANSITIONS, so this can never be used
+ * to skip a step the state machine doesn't allow.
+ */
+export async function transitionCandidateManually(
+  deps: CandidateActionDeps,
+  id: string,
+  to: CanonicalQuestionStatus,
+): Promise<CanonicalQuestion> {
+  const result = await applyAdminTransition(
+    deps.repository,
+    id,
+    to,
+    { actor: deps.adminEmail },
+    "Manuelle Statusänderung im Admin-Cockpit",
+  );
+  await deps.auditLogRepository.record({
+    adminEmail: deps.adminEmail,
+    action: "transition_candidate",
+    targetType: "canonical_question",
+    targetId: id,
+    metadata: { to },
   });
   return result;
 }

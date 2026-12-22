@@ -6,11 +6,13 @@ import { SupabaseCanonicalQuestionRepository } from "@/lib/questions/supabase-ca
 import type { CanonicalQuestion, CanonicalQuestionStatus } from "@/lib/questions/types";
 import { CANONICAL_QUESTION_STATUSES, QUESTION_TYPES } from "@/lib/questions/types";
 import { topics } from "@/content/topics";
+import { adminOnlyTransitionsFrom } from "@/lib/questions/status-transitions";
 import {
   approveMarketingAction,
   approveScientificAction,
   createCandidateAction,
   runPreflightAction,
+  transitionCandidateAction,
 } from "./actions";
 
 export const metadata: Metadata = {
@@ -28,8 +30,13 @@ const STATUS_LABEL: Record<CanonicalQuestionStatus, string> = {
   SUSPENDED: "Gesperrt",
 };
 
-export default async function AdminQuestionsPage() {
+export default async function AdminQuestionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ duplicatesOf?: string; duplicateIds?: string }>;
+}) {
   const adminEmail = await requireAdminSession();
+  const { duplicatesOf, duplicateIds } = await searchParams;
 
   let questions: CanonicalQuestion[] = [];
   let dbError: string | null = null;
@@ -41,6 +48,14 @@ export default async function AdminQuestionsPage() {
     console.error("Admin questions: failed to load canonical_questions from Supabase", error);
     dbError = describeUnknownError(error);
   }
+
+  const newlyCreated = duplicatesOf ? questions.find((q) => q.id === duplicatesOf) : undefined;
+  const likelyDuplicateQuestions = duplicateIds
+    ? duplicateIds
+        .split(",")
+        .map((id) => questions.find((q) => q.id === id))
+        .filter((q): q is CanonicalQuestion => q !== undefined)
+    : [];
 
   return (
     <main className="flex flex-1 flex-col gap-8 px-6 py-12 sm:px-10">
@@ -69,6 +84,27 @@ export default async function AdminQuestionsPage() {
           className="rounded-lg border border-brand-warning-500 bg-brand-warning-100 p-4 text-sm text-brand-warning-600"
         >
           Datenbank nicht verbunden ({dbError}).
+        </div>
+      )}
+
+      {likelyDuplicateQuestions.length > 0 && (
+        <div
+          role="alert"
+          className="rounded-lg border border-brand-warning-500 bg-brand-warning-100 p-4 text-sm text-brand-warning-600"
+        >
+          <p className="font-medium">
+            {newlyCreated ? `"${newlyCreated.questionEn}" ähnelt` : "Der neue Kandidat ähnelt"} bereits
+            bestehenden Fragen im selben Thema (automatischer Hinweis, keine automatische
+            Zusammenlegung — bitte manuell prüfen):
+          </p>
+          <ul className="mt-2 list-disc pl-5">
+            {likelyDuplicateQuestions.map((duplicate) => (
+              <li key={duplicate.id}>
+                {duplicate.questionEn}{" "}
+                <span className="text-xs">({STATUS_LABEL[duplicate.status]})</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -200,6 +236,15 @@ export default async function AdminQuestionsPage() {
                           </button>
                         </form>
                       )}
+                      {adminOnlyTransitionsFrom(question.status).map((to) => (
+                        <form key={to} action={transitionCandidateAction}>
+                          <input type="hidden" name="id" value={question.id} />
+                          <input type="hidden" name="to" value={to} />
+                          <button type="submit" className="text-brand-teal-700 hover:underline">
+                            → {STATUS_LABEL[to]}
+                          </button>
+                        </form>
+                      ))}
                     </div>
                   </td>
                 </tr>

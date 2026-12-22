@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  adminOnlyTransitionsFrom,
   applyAdminTransition,
   applyCronTransition,
   approveForMarketing,
@@ -44,6 +45,31 @@ describe("isCronSafeTransition / isAdminOnlyTransition", () => {
   it("recognizes an unlisted pair as neither", () => {
     expect(isCronSafeTransition("SUSPENDED", "REPORT_VERIFIED")).toBe(false);
     expect(isAdminOnlyTransition("SUSPENDED", "REPORT_VERIFIED")).toBe(false);
+  });
+});
+
+describe("adminOnlyTransitionsFrom", () => {
+  it("lists CANDIDATE as the only target for a SUSPENDED row (the admin-cockpit recovery path)", () => {
+    expect(adminOnlyTransitionsFrom("SUSPENDED")).toEqual(["CANDIDATE"]);
+  });
+
+  it("lists all 5 admin-only targets for a REVIEW_REQUIRED row", () => {
+    expect(adminOnlyTransitionsFrom("REVIEW_REQUIRED")).toEqual([
+      "QUESTION_STRUCTURED",
+      "PREFLIGHTED",
+      "EVIDENCE_READY",
+      "REPORT_VERIFIED",
+      "SUSPENDED",
+    ]);
+  });
+
+  it("lists REPORT_VERIFIED as the only admin-only target for EVIDENCE_READY", () => {
+    expect(adminOnlyTransitionsFrom("EVIDENCE_READY")).toEqual(["REPORT_VERIFIED"]);
+  });
+
+  it("returns an empty list for a status with no admin-only transitions", () => {
+    expect(adminOnlyTransitionsFrom("CANDIDATE")).toEqual([]);
+    expect(adminOnlyTransitionsFrom("REPORT_VERIFIED")).toEqual([]);
   });
 });
 

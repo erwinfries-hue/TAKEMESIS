@@ -59,6 +59,18 @@ export function isAdminOnlyTransition(from: CanonicalQuestionStatus, to: Canonic
   return includesTransition(ADMIN_ONLY_TRANSITIONS, from, to);
 }
 
+/**
+ * Every admin-only target reachable from a given status, for rendering a
+ * generic "move to..." control in the admin cockpit (P0.8 follow-up: a
+ * SUSPENDED or REVIEW_REQUIRED row previously had no UI path forward at
+ * all — a dead end, not an intentional restriction). Reads directly from
+ * ADMIN_ONLY_TRANSITIONS so the cockpit can never drift from the state
+ * machine's own rules by hardcoding a transition list separately.
+ */
+export function adminOnlyTransitionsFrom(from: CanonicalQuestionStatus): CanonicalQuestionStatus[] {
+  return ADMIN_ONLY_TRANSITIONS.filter((transition) => transition.from === from).map((transition) => transition.to);
+}
+
 export function isKnownTransition(from: CanonicalQuestionStatus, to: CanonicalQuestionStatus): boolean {
   return isCronSafeTransition(from, to) || isAdminOnlyTransition(from, to);
 }

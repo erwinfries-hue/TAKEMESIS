@@ -4,6 +4,7 @@ import {
   approveQuestionScientifically,
   createCandidateManually,
   runPreflightForCandidate,
+  transitionCandidateManually,
   type CandidateActionDeps,
 } from "./candidate-actions";
 import { InMemoryCanonicalQuestionRepository } from "./in-memory-canonical-question-repository";
@@ -30,7 +31,7 @@ function makeDeps(): CandidateActionDeps {
 describe("createCandidateManually", () => {
   it("creates a question directly at QUESTION_STRUCTURED and logs the action", async () => {
     const deps = makeDeps();
-    const question = await createCandidateManually(deps, CREATINE_QUESTION);
+    const { question } = await createCandidateManually(deps, CREATINE_QUESTION);
 
     expect(question.status).toBe("QUESTION_STRUCTURED");
     const log = await deps.auditLogRepository.listRecent();
@@ -46,7 +47,7 @@ describe("createCandidateManually", () => {
 describe("runPreflightForCandidate", () => {
   it("runs the real preflight pipeline and logs the resulting status", async () => {
     const deps = makeDeps();
-    const question = await createCandidateManually(deps, CREATINE_QUESTION);
+    const { question } = await createCandidateManually(deps, CREATINE_QUESTION);
 
     const updated = await runPreflightForCandidate(deps, question.id, "en");
 
@@ -56,10 +57,82 @@ describe("runPreflightForCandidate", () => {
   });
 });
 
+describe("createCandidateManually — duplicate flagging (P0.3 wiring)", () => {
+  it("returns no likely duplicates when the topic has no existing questions", async () => {
+    const deps = makeDeps();
+    const { likelyDuplicates } = await createCandidateManually(deps, CREATINE_QUESTION);
+    expect(likelyDuplicates).toEqual([]);
+  });
+
+  it("flags a near-duplicate within the same topic and logs it, without blocking creation", async () => {
+    const deps = makeDeps();
+    await createCandidateManually(deps, CREATINE_QUESTION);
+
+    const { question: second, likelyDuplicates } = await createCandidateManually(deps, {
+      ...CREATINE_QUESTION,
+      questionEn: "Does creatine support muscle building?",
+    });
+
+    // Never blocks or rejects creation (Auftrag B5) — the candidate exists regardless.
+    expect(second.status).toBe("QUESTION_STRUCTURED");
+    expect(likelyDuplicates).toHaveLength(1);
+    expect(likelyDuplicates[0].question.questionEn).toBe(CREATINE_QUESTION.questionEn);
+    expect(likelyDuplicates[0].similarity).toBeGreaterThanOrEqual(0.6);
+
+    const log = await deps.auditLogRepository.listRecent();
+    expect(log[0]).toMatchObject({ action: "flag_likely_duplicates", targetId: second.id });
+  });
+
+  it("does not flag an unrelated question in a different topic", async () => {
+    const deps = makeDeps();
+    await createCandidateManually(deps, CREATINE_QUESTION);
+
+    const { likelyDuplicates } = await createCandidateManually(deps, {
+      ...CREATINE_QUESTION,
+      topicSlug: "gesundheit-praevention",
+      questionEn: "Does acupuncture help with chronic pain?",
+    });
+
+    expect(likelyDuplicates).toEqual([]);
+  });
+});
+
+describe("transitionCandidateManually", () => {
+  it("reactivates a SUSPENDED candidate back to CANDIDATE and logs the action", async () => {
+    const deps = makeDeps();
+    const { question } = await createCandidateManually(deps, CREATINE_QUESTION);
+    await deps.repository.transitionStatus(question.id, "SUSPENDED", "preflight failed");
+
+    const updated = await transitionCandidateManually(deps, question.id, "CANDIDATE");
+
+    expect(updated.status).toBe("CANDIDATE");
+    const log = await deps.auditLogRepository.listRecent();
+    expect(log[0]).toMatchObject({ action: "transition_candidate", targetId: question.id, metadata: { to: "CANDIDATE" } });
+  });
+
+  it("resolves a REVIEW_REQUIRED row to any of its admin-only targets", async () => {
+    const deps = makeDeps();
+    const { question } = await createCandidateManually(deps, CREATINE_QUESTION);
+    await deps.repository.transitionStatus(question.id, "EVIDENCE_READY", "x");
+    await deps.repository.transitionStatus(question.id, "REVIEW_REQUIRED", "new study found");
+
+    const updated = await transitionCandidateManually(deps, question.id, "SUSPENDED");
+    expect(updated.status).toBe("SUSPENDED");
+  });
+
+  it("rejects a transition the state machine doesn't allow (never a silent no-op)", async () => {
+    const deps = makeDeps();
+    const { question } = await createCandidateManually(deps, CREATINE_QUESTION);
+    await expect(transitionCandidateManually(deps, question.id, "REPORT_VERIFIED")).rejects.toThrow(
+      /not an allowed transition/,
+    );
+  });
+});
+
 describe("approveQuestionScientifically / approveQuestionForMarketing", () => {
   it("sets scientificApproved and logs the admin action", async () => {
     const deps = makeDeps();
-    const question = await createCandidateManually(deps, CREATINE_QUESTION);
+    const { question } = await createCandidateManually(deps, CREATINE_QUESTION);
 
     const updated = await approveQuestionScientifically(deps, question.id);
 
@@ -71,7 +144,7 @@ describe("approveQuestionScientifically / approveQuestionForMarketing", () => {
 
   it("sets marketingApproved independently and logs the admin action", async () => {
     const deps = makeDeps();
-    const question = await createCandidateManually(deps, CREATINE_QUESTION);
+    const { question } = await createCandidateManually(deps, CREATINE_QUESTION);
 
     const updated = await approveQuestionForMarketing(deps, question.id);
 
