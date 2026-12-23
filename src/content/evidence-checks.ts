@@ -86,21 +86,27 @@ export const evidenceChecks: EvidenceCheck[] = [
       shortAnswer:
         "Mehrere kontrollierte Studien und eine systematische Übersichtsarbeit zeigen, dass Kreatin in Kombination mit Krafttraining den Muskelaufbau bei gesunden, trainierenden Erwachsenen unterstützen kann – unter anderem über eine Zunahme muskelbezogener Wachstumsfaktoren. Die Wirkung fällt jedoch nicht bei allen Personen gleich aus. Die hier zitierten Quellen stammen aus Studien an trainierenden Erwachsenen; für andere Bevölkerungsgruppen trifft dieser Eintrag keine eigene Aussage.",
       keyLimitation:
-        "Das Ausmass der Wirkung unterscheidet sich zwischen Personen und hängt unter anderem vom Trainingsreiz ab – nicht jede Person profitiert im gleichen Mass. Mehrere der eingeschlossenen Studien sind älter oder messen primär biochemische Marker statt direkt gemessenen Muskelzuwachs.",
+        "Das Ausmass der Wirkung unterscheidet sich zwischen Personen und hängt unter anderem vom Trainingsreiz ab – nicht jede Person profitiert im gleichen Mass. Mehrere der eingeschlossenen Studien sind älter oder messen primär biochemische Marker statt direkt gemessenen Muskelzuwachs. " +
+        // Added 2026-12-23 (Final-Launch-Audit, L-03): Zahlen direkt gegen
+        // das PubMed-Abstract verifiziert (PMID 18708688), nicht aus einer
+        // externen Zusammenfassung übernommen.
+        "Konkret: Die Studie von Burke et al. (2008) misst intramuskuläres IGF-I (einen biochemischen Wachstumsfaktor-Marker, nicht direkt gemessenen Muskelzuwachs) und findet dort keinen statistisch signifikanten Unterschied zwischen Kreatin- und Placebogruppe (p=.06; übliche Signifikanzschwelle ist p<.05).",
     },
     en: {
       question: "Does creatine help with muscle growth?",
       shortAnswer:
         "Several controlled studies and a systematic review show that creatine, combined with resistance training, can support muscle growth in healthy, training adults — partly through increases in muscle-related growth factors. The effect is not the same for everyone, though. The sources cited here come from studies on training adults; this entry makes no claim for other population groups.",
       keyLimitation:
-        "The size of the effect differs between individuals and depends, among other things, on the training stimulus — not everyone benefits to the same degree. Several of the included studies are older or primarily measure biochemical markers rather than directly measured muscle growth.",
+        "The size of the effect differs between individuals and depends, among other things, on the training stimulus — not everyone benefits to the same degree. Several of the included studies are older or primarily measure biochemical markers rather than directly measured muscle growth. " +
+        "Specifically: Burke et al. (2008) measured intramuscular IGF-I (a biochemical growth-factor marker, not directly measured muscle growth) and found no statistically significant difference between the creatine and placebo groups (p=.06; the conventional significance threshold is p<.05).",
     },
     fr: {
       question: "La créatine aide-t-elle à la prise de masse musculaire ?",
       shortAnswer:
         "Plusieurs études contrôlées et une revue systématique montrent que la créatine, associée à un entraînement en résistance, peut favoriser la prise de masse musculaire chez des adultes en bonne santé qui s'entraînent — notamment via une augmentation de facteurs de croissance liés au muscle. L'effet n'est toutefois pas le même pour tout le monde. Les sources citées ici proviennent d'études menées chez des adultes qui s'entraînent ; cet article ne fait aucune affirmation pour d'autres groupes de population.",
       keyLimitation:
-        "L'ampleur de l'effet varie d'une personne à l'autre et dépend notamment du stimulus d'entraînement — tout le monde n'en profite pas dans la même mesure. Plusieurs des études incluses sont plus anciennes ou mesurent surtout des marqueurs biochimiques plutôt que la croissance musculaire mesurée directement.",
+        "L'ampleur de l'effet varie d'une personne à l'autre et dépend notamment du stimulus d'entraînement — tout le monde n'en profite pas dans la même mesure. Plusieurs des études incluses sont plus anciennes ou mesurent surtout des marqueurs biochimiques plutôt que la croissance musculaire mesurée directement. " +
+        "Concrètement : l'étude de Burke et al. (2008) mesure l'IGF-I intramusculaire (un marqueur biochimique de facteur de croissance, et non une prise de masse musculaire mesurée directement) et ne trouve pas de différence statistiquement significative entre le groupe créatine et le groupe placebo (p=,06 ; le seuil de signification conventionnel est p<,05).",
     },
   },
   /**
@@ -252,21 +258,31 @@ export const evidenceChecks: EvidenceCheck[] = [
       shortAnswer:
         "Mehrere klinische Studien und Übersichtsarbeiten zeigen, dass standardisierte Johanniskraut-Extrakte (Hypericum perforatum) bei leichten bis mittelschweren Depressionen eine mit klassischen Antidepressiva vergleichbare Wirkung haben können — eine Studie zu einem hochdosierten Extrakt zeigte eine Nichtunterlegenheit gegenüber dem SSRI Citalopram bei besserer Verträglichkeit, zusätzlich zur Überlegenheit gegenüber Placebo.",
       keyLimitation:
-        "Wie andere Antidepressiva wirkt Johanniskraut nicht sofort, sondern typischerweise erst nach mehreren Wochen. Die Wirksamkeit wurde mit standardisierten, dosierten Extrakten gezeigt — die Ergebnisse lassen sich nicht ohne Weiteres auf jedes frei verkäufliche Johanniskraut-Präparat übertragen, da sich Extrakte in Zusammensetzung und Dosierung deutlich unterscheiden können.",
+        "Wie andere Antidepressiva wirkt Johanniskraut nicht sofort, sondern typischerweise erst nach mehreren Wochen. Die Wirksamkeit wurde mit standardisierten, dosierten Extrakten gezeigt — die Ergebnisse lassen sich nicht ohne Weiteres auf jedes frei verkäufliche Johanniskraut-Präparat übertragen, da sich Extrakte in Zusammensetzung und Dosierung deutlich unterscheiden können. " +
+        // Added 2026-12-23 (Final-Launch-Audit, BUG-12 / L-04): die
+        // ursprüngliche keyLimitation nannte nur Wirkeintritt und
+        // Extrakt-Variabilität, nicht aber die klinisch gut belegten
+        // Wechselwirkungen. Allgemein bekannte, in Fachinformationen und
+        // z. B. beim NIH/NCCIH (nccih.nih.gov/health/st-johns-wort)
+        // dokumentierte Pharmakologie, keine erfundene oder individuell
+        // zugeschnittene medizinische Beratung.
+        "Zusätzlich wichtig: Johanniskraut kann die Wirksamkeit hormoneller Verhütungsmittel vermindern, interagiert mit SSRI-Antidepressiva (Risiko eines Serotonin-Syndroms) und kann über eine Induktion des Enzyms CYP3A4 die Wirkung von Blutverdünnern und Immunsuppressiva verändern. Bei bestehender Medikation vor der Einnahme ärztlichen oder pharmazeutischen Rat einholen — dieser Hinweis ersetzt keine individuelle medizinische Beratung.",
     },
     en: {
       question: "Does St. John's Wort help with mild depression?",
       shortAnswer:
         "Several clinical studies and reviews show that standardized St. John's Wort extracts (Hypericum perforatum) can have an effect comparable to classic antidepressants in mild-to-moderate depression — one study on a high-dose extract found non-inferiority to the SSRI citalopram with better tolerability, in addition to superiority over placebo.",
       keyLimitation:
-        "Like other antidepressants, St. John's Wort doesn't work immediately — the effect typically takes several weeks to appear. Efficacy was shown with standardized, dosed extracts; results don't automatically transfer to every over-the-counter St. John's Wort product, since extracts can differ substantially in composition and dosage.",
+        "Like other antidepressants, St. John's Wort doesn't work immediately — the effect typically takes several weeks to appear. Efficacy was shown with standardized, dosed extracts; results don't automatically transfer to every over-the-counter St. John's Wort product, since extracts can differ substantially in composition and dosage. " +
+        "Also important: St. John's Wort can reduce the effectiveness of hormonal contraceptives, interacts with SSRI antidepressants (risk of serotonin syndrome), and can alter the effect of blood thinners and immunosuppressants by inducing the CYP3A4 enzyme. Anyone on existing medication should seek medical or pharmacist advice before use — this note does not replace individual medical advice.",
     },
     fr: {
       question: "Le millepertuis est-il efficace contre la dépression légère ?",
       shortAnswer:
         "Plusieurs études cliniques et revues montrent que des extraits standardisés de millepertuis (Hypericum perforatum) peuvent avoir un effet comparable aux antidépresseurs classiques en cas de dépression légère à modérée — une étude sur un extrait fortement dosé a montré une non-infériorité par rapport à l'ISRS citalopram, avec une meilleure tolérance, en plus d'une supériorité par rapport au placebo.",
       keyLimitation:
-        "Comme d'autres antidépresseurs, le millepertuis n'agit pas immédiatement — l'effet apparaît généralement après plusieurs semaines. L'efficacité a été démontrée avec des extraits standardisés et dosés ; les résultats ne se transposent pas automatiquement à tous les produits de millepertuis en vente libre, car les extraits peuvent varier sensiblement en composition et en dosage.",
+        "Comme d'autres antidépresseurs, le millepertuis n'agit pas immédiatement — l'effet apparaît généralement après plusieurs semaines. L'efficacité a été démontrée avec des extraits standardisés et dosés ; les résultats ne se transposent pas automatiquement à tous les produits de millepertuis en vente libre, car les extraits peuvent varier sensiblement en composition et en dosage. " +
+        "À noter également : le millepertuis peut réduire l'efficacité des contraceptifs hormonaux, interagit avec les antidépresseurs ISRS (risque de syndrome sérotoninergique) et peut modifier l'effet des anticoagulants et des immunosuppresseurs via l'induction de l'enzyme CYP3A4. En cas de traitement médicamenteux en cours, demander conseil à un médecin ou un pharmacien avant toute prise — cette information ne remplace pas un avis médical individuel.",
     },
   },
   {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { getLocale } from "@/lib/i18n/locale";
+import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { topics, topicCopy, getTopic } from "@/content/topics";
 import { detectHighRisk } from "@/lib/classification/high-risk";
@@ -40,8 +41,13 @@ import { MultipleQuestionsNotice } from "@/components/multiple-questions-notice"
 import { track } from "@/lib/analytics/track";
 import { RecordSearchHistory } from "@/components/record-search-history";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ locale?: string }>;
+}): Promise<Metadata> {
+  const { locale: explicitLocale } = await searchParams;
+  const locale = explicitLocale && isLocale(explicitLocale) ? explicitLocale : await getLocale();
   const dict = getDictionary(locale);
   return {
     title: `${dict.searchPage.heading} — ${dict.brand.name}`,
@@ -68,10 +74,21 @@ export default async function SearchPage({
     /** Claim Auditor MVP (LAUNCH_V2_PLAN.md PKG-10) — set only when `q` is a derived research question, not the user's own words; carried through so the report keeps the user's original claim as its headline. */
     claimOriginal?: string;
     claimSubClaim?: string | string[];
+    /**
+     * Final-Launch-Audit L-05/BUG: a locale-prefixed page's own CTA link
+     * (e.g. /en/evidence/[slug]'s "Ask your own question") lands here
+     * carrying the visitor's question in their chosen language, but
+     * /search itself has no URL-derived locale (see getLocale()'s own
+     * comment) and falls back to the tekmesis_locale cookie — which isn't
+     * set yet on a first-ever visit in this browser (new tab, private
+     * window, shared link, cookies blocked), silently defaulting to
+     * German under an English question. Carrying the locale explicitly
+     * here closes that gap without changing getLocale() itself (which
+     * stays correct for every other unprefixed page).
+     */
+    locale?: string;
   }>;
 }) {
-  const locale = await getLocale();
-  const dict = getDictionary(locale);
   const {
     q,
     domain,
@@ -81,7 +98,10 @@ export default async function SearchPage({
     doi: rawDoi,
     claimOriginal,
     claimSubClaim,
+    locale: explicitLocale,
   } = await searchParams;
+  const locale = explicitLocale && isLocale(explicitLocale) ? explicitLocale : await getLocale();
+  const dict = getDictionary(locale);
   let question = q?.trim() ?? "";
   // Defensive cap independent of claim-decomposition.ts's own schema limits
   // (MAX_SUB_CLAIMS/MAX_SUB_CLAIM_CHARS) — those only bound what the AI
@@ -203,7 +223,11 @@ export default async function SearchPage({
     if (!singleQuestionResult.isSingleQuestion && singleQuestionResult.bundledQuestions) {
       return (
         <main className="flex flex-1 flex-col items-center gap-6 px-6 py-16 sm:px-10">
-          <MultipleQuestionsNotice dict={dict} bundledQuestions={singleQuestionResult.bundledQuestions} />
+          <MultipleQuestionsNotice
+            dict={dict}
+            bundledQuestions={singleQuestionResult.bundledQuestions}
+            locale={locale}
+          />
         </main>
       );
     }

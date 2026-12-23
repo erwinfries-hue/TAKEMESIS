@@ -105,7 +105,14 @@ export default async function EvidenceCheckPage({ params }: PageParams) {
           <h2 className="font-semibold text-brand-navy-900">{v.ctaHeading}</h2>
           <p className="mt-1 text-sm text-brand-neutral-600">{v.ctaBody}</p>
           <Link
-            href={`/search?q=${encodeURIComponent(copy.question)}`}
+            // Final-Launch-Audit L-05/BUG: explicit `locale` param, not
+            // just the URL's own /${locale} prefix — /search is
+            // deliberately unprefixed (see lib/i18n/locale.ts's
+            // getLocale()) and otherwise falls back to a cookie that
+            // isn't set yet on a first-ever visit in this browser (new
+            // tab, private window, shared link), silently defaulting to
+            // German under a non-German question.
+            href={`/search?q=${encodeURIComponent(copy.question)}&locale=${locale}`}
             className="mt-3 inline-block rounded-full bg-brand-navy-900 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-navy-800"
           >
             {v.ctaButton}

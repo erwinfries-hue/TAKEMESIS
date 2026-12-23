@@ -93,11 +93,40 @@ test("the evidence library lists the real published check with its real verdict 
   ).toHaveAttribute("href", "https://doi.org/10.3390/nu14061255");
   // The "get the full report" CTA sends the visitor straight into a search
   // prefilled with this exact question, not the bare homepage (red-team/UX
-  // review, 2026-12-19) — a real missed-conversion bug otherwise.
+  // review, 2026-12-19) — a real missed-conversion bug otherwise. It also
+  // carries the locale explicitly (Final-Launch-Audit L-05/BUG fix,
+  // 2026-12-23) — see the next test for why that matters.
   await expect(page.getByRole("link", { name: "Eigene Frage stellen" })).toHaveAttribute(
     "href",
-    "/search?q=Hilft%20Kreatin%20beim%20Muskelaufbau%3F",
+    "/search?q=Hilft%20Kreatin%20beim%20Muskelaufbau%3F&locale=de",
   );
+});
+
+test("the evidence check CTA keeps a first-time EN visitor in English on /search (Final-Launch-Audit L-05/BUG, 2026-12-23)", async ({
+  browser,
+}) => {
+  // A fresh context with no cookies — simulates a visitor's very first
+  // click in this browser (new tab, shared link, private window), before
+  // middleware has ever set the tekmesis_locale cookie. Without the fix,
+  // /search has no URL-derived locale signal in this situation and
+  // silently falls back to German (the default) under an English
+  // question — confirmed live against production before this fix.
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto("/en/evidence/johanniskraut-depression");
+  const cta = page.getByRole("link", { name: "Ask your own question" });
+  await expect(cta).toHaveAttribute(
+    "href",
+    "/search?q=Does%20St.%20John's%20Wort%20help%20with%20mild%20depression%3F&locale=en",
+  );
+  await cta.click();
+  await expect(page).toHaveURL(/\/search\?/);
+  // The page must render in English, not fall back to German.
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(
+    page.getByText("Does St. John's Wort help with mild depression?"),
+  ).toBeVisible();
+  await context.close();
 });
 
 test("the evidence library has correct hreflang alternates for all three locales", async ({ page }) => {

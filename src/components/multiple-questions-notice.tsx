@@ -13,9 +13,18 @@ import { InfoIcon } from "@/components/icons/notice-icons";
 export function MultipleQuestionsNotice({
   dict,
   bundledQuestions,
+  locale,
 }: {
   dict: Dictionary;
   bundledQuestions: string[];
+  /**
+   * Final-Launch-Audit L-05/BUG: without this, a visitor who reached
+   * /search via an explicit ?locale= param (no tekmesis_locale cookie yet
+   * — see search/page.tsx) would lose that locale again on this
+   * follow-up click, since /search can't set the cookie from a plain
+   * Server Component render.
+   */
+  locale: string;
 }) {
   const p = dict.multipleQuestionsPage;
   return (
@@ -32,7 +41,7 @@ export function MultipleQuestionsNotice({
         {bundledQuestions.map((question) => (
           <li key={question}>
             <Link
-              href={`/search?q=${encodeURIComponent(question)}`}
+              href={`/search?q=${encodeURIComponent(question)}&locale=${locale}`}
               className="block rounded-lg border border-brand-neutral-200 px-4 py-2 text-sm font-medium text-brand-navy-900 hover:border-brand-teal-600 hover:text-brand-teal-700"
             >
               {question} →
