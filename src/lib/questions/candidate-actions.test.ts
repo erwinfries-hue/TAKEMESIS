@@ -45,6 +45,12 @@ describe("createCandidateManually", () => {
 });
 
 describe("runPreflightForCandidate", () => {
+  // Found 2026-12-23 (Final-Launch-Audit Testblock 1): this hits the real
+  // source APIs (no fake adapters here, unlike preflight-benchmark-parity.
+  // test.ts), and vitest's 5000ms default timeout is too tight for 4 live
+  // network round-trips under real-world latency/rate-limiting — observed
+  // failing in this exact session's own live retrieval sweep. Not a defect
+  // in the preflight pipeline itself, just this test's patience.
   it("runs the real preflight pipeline and logs the resulting status", async () => {
     const deps = makeDeps();
     const { question } = await createCandidateManually(deps, CREATINE_QUESTION);
@@ -54,7 +60,7 @@ describe("runPreflightForCandidate", () => {
     expect(["PREFLIGHTED", "EVIDENCE_READY", "SUSPENDED"]).toContain(updated.status);
     const log = await deps.auditLogRepository.listRecent();
     expect(log[0]).toMatchObject({ action: "run_preflight", targetId: question.id });
-  });
+  }, 30000);
 });
 
 describe("createCandidateManually — duplicate flagging (P0.3 wiring)", () => {

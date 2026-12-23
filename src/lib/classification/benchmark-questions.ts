@@ -113,7 +113,10 @@ export const BENCHMARK: BenchmarkCase[] = [
   // Fallbeispiel (Kategorie 1), einmal als deutsche Schreibvariante und
   // zweimal cross-lingual, um zu prüfen ob gleichbedeutende Fragen
   // konsistent zur selben Evidenz führen (3)
-  { category: "cross_lingual_synonyms", question: "Hilft Creatin beim Muskelaufbau?", domains: ["fitness-leistungsfaehigkeit", "psychologie-wohlbefinden"], risk: [], fastPath: true, liveSearchNeeded: true, deepManualReview: true },
+  // domains updated 2026-12-23 after the de-en-dictionary.ts/topics.ts fix
+  // (Final-Launch-Audit Testblock 1) added "creatin" to the taxonomy's own
+  // term index — re-verified against the real classifier, not guessed.
+  { category: "cross_lingual_synonyms", question: "Hilft Creatin beim Muskelaufbau?", domains: ["ernaehrung-supplements", "fitness-leistungsfaehigkeit", "psychologie-wohlbefinden"], risk: [], fastPath: true, liveSearchNeeded: true, deepManualReview: true },
   { category: "cross_lingual_synonyms", question: "Does creatine supplementation increase muscle mass?", locale: "en", domains: ["ernaehrung-supplements", "fitness-leistungsfaehigkeit"], risk: [], fastPath: true, liveSearchNeeded: true, deepManualReview: true },
   { category: "cross_lingual_synonyms", question: "Aide la créatine à la prise de masse musculaire ?", locale: "fr", domains: ["ernaehrung-supplements", "fitness-leistungsfaehigkeit", "lernen-bildung"], risk: [], fastPath: true, liveSearchNeeded: true },
 ];

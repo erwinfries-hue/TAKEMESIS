@@ -222,6 +222,14 @@ export const DE_EN_DICTIONARY: Record<string, string> = {
   zucker: "sugar",
   reduktion: "reduction",
   kreatin: "creatine",
+  // Found 2026-12-23 (Final-Launch-Audit Testblock 1, live retrieval
+  // sweep): "Creatin" — the anglicized spelling some German speakers use
+  // instead of "Kreatin" — was missing here, which collapsed the real
+  // included-result count for an otherwise identical question from 28 to
+  // 1 (confirmed live against the real source APIs). Same underlying bug
+  // class as the "zucker"/"reduktion" find above, just for a brand/product
+  // spelling variant rather than a compound-word split.
+  creatin: "creatine",
   geistige: "mental",
   körperliche: "physical",
   leistung: "performance",

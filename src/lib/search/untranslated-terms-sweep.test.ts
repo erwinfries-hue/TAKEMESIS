@@ -178,10 +178,11 @@ const BASELINE: Record<string, string[]> = {
     "laut",
     "metaanalysen",
   ],
-  // "creatin" (alternate spelling of "kreatin") not in the DE-EN dictionary —
-  // itself the real, concrete finding this new benchmark category was built
-  // to surface (see benchmark-questions.ts's cross_lingual_synonyms comment).
-  "Hilft Creatin beim Muskelaufbau?": ["creatin"],
+  // "creatin" (alternate spelling of "kreatin") — this cross_lingual_synonyms
+  // case originally surfaced it as missing from the DE-EN dictionary; now
+  // fixed (de-en-dictionary.ts, Final-Launch-Audit Testblock 1, 2026-12-23)
+  // and re-verified against the real function.
+  "Hilft Creatin beim Muskelaufbau?": [],
   // English: already in the target language, no dictionary lookup applies.
   "Does creatine supplementation increase muscle mass?": [],
   // French: FR_EN_DICTIONARY already covers "créatine"/"prise"/"musculaire";

@@ -90,7 +90,13 @@ export const topics: Topic[] = [
         "Fragen zu Ernährungsweisen, Nahrungsergänzung und deren Nutzen für bestimmte Ziele.",
       examples: [
         "Welche Vorteile von Omega-3 sind gut belegt?",
-        "Verbessert Kreatin die geistige oder körperliche Leistung?",
+        // "(Creatin)" added 2026-12-23 (Final-Launch-Audit Testblock 1):
+        // the anglicized spelling some German speakers use wasn't part of
+        // this topic's term index, so domain.ts's content-derived
+        // classifier scored it noticeably weaker than "Kreatin" — this
+        // keeps the classifier in sync with real spelling variants via
+        // the taxonomy content itself, per this file's own design intent.
+        "Verbessert Kreatin (Creatin) die geistige oder körperliche Leistung?",
         "Welche Effekte hat Intervallfasten?",
         "Sind Probiotika für bestimmte Ziele sinnvoll?",
         "Welche Rolle spielt Proteinzufuhr für den Muskelerhalt im Alter?",
