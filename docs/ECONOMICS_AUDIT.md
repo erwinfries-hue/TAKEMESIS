@@ -30,7 +30,7 @@ korrigieren.
 - **Komplexer Report** (mehr Studien, längere Texte, evtl. ein Retry): oberes Ende der KI-Schätzung (~CHF 0.20) statt unteres (~CHF 0.05) — Differenz bleibt klein gegenüber der Stripe-Gebühr.
 - **Fehlgeschlagene Recherche** (Report wird nie bezahlt, da `/search` schon "nicht genug Evidenz" zeigt): **CHF 0** — kein Checkout, keine KI-Kosten (Eligibility-Gate verhindert das Verkaufen unbelegter Fragen, bereits in der Architektur so vorgesehen).
 - **Nicht kaufgeeignete Frage**: gleich wie oben, CHF 0 variable Kosten.
-- **Wiederverwendete vorqualifizierte Katalogfrage**: **Aktuell identisch teuer wie eine neue Frage** — siehe Verbesserungspotenzial unten, das ist (noch) nicht optimiert.
+- **Wiederverwendete vorqualifizierte Katalogfrage**: **Status 2026-12-23 (Erwin, nach Vergleich zweier Lösungsansätze im Chat): umgesetzt.** Ein Wiederkauf derselben Frage/Domain/Sprache innerhalb von 30 Tagen (`REPORT_REUSE_TTL_DAYS`, `generate-report-content.ts`) verwendet den zuletzt generierten, fertigen Report wieder — keine erneute Suche, keine erneuten KI-Calls. Siehe Verbesserungspotenzial unten für die Begründung der TTL-Entscheidung gegenüber der Alternative (Re-Check auf neue Studien bei jedem Kauf).
 
 ## Deckungsbeitrag (Schätzung, Erstkauf)
 
@@ -65,18 +65,30 @@ echten Daten zu tun.
 
 ## Verbesserungspotenzial
 
-- **Caching/Wiederverwendung bereits geprüfter kanonischer Fragen (grösstes
-  Potenzial, aktuell ungenutzt):** `generate-report-content.ts` führt für
+- **Caching/Wiederverwendung bereits geprüfter kanonischer Fragen — Status
+  2026-12-23: umgesetzt.** `generate-report-content.ts` führte bis dahin für
   **jeden** bezahlten Report, auch für eine bereits mehrfach verkaufte
   Katalogfrage, Suche **und** alle 3 KI-Calls erneut aus — bewusst so
-  entschieden ("reflects the freshest evidence... not a stale snapshot"),
-  aber bei einer beliebten Frage mit vielen Käufern vervielfacht das sowohl
-  Kosten als auch die Zahl möglicher Fehlerquellen (externe API-Ausfälle)
-  ohne Not. Eine zeitlich befristete Wiederverwendung (z. B. 30 Tage) für
-  bereits einmal erfolgreich generierte kanonische Fragen wäre eine
-  **Produktentscheidung mit echtem Trade-off** (Aktualität vs. Kosten/
-  Robustheit) — hier nicht umgesetzt, da sie die bewusste bestehende
-  Designentscheidung ändern würde.
+  entschieden ("reflects the freshest evidence... not a stale snapshot").
+  Erwin hat die bewusste bestehende Designentscheidung explizit geändert
+  ("Punkt ... dies wenn möglich ändern", "jedoch sollten neue Studien
+  berücksichtigt werden"). Zwei Lösungsansätze wurden verglichen:
+  (a) bei jedem Wiederkauf erneut (günstig) suchen und bei ≥1 neuer Studie
+  neu generieren, vs. (b) eine feste Ablaufzeit ohne erneute Suche.
+  Ansatz (a) hätte die Live-Last auf die freien Quellen-APIs bei jedem
+  Wiederkauf verdoppelt — ein reales Risiko, das Testblock 1 am selben Tag
+  bereits beobachtet hat (NCBI/Europe PMC fielen unter schnellen
+  Live-Aufrufen zeitweise aus) — und ein Quellen-Ausfall während dieser
+  Prüfung wäre nicht von "nichts Neues gefunden" unterscheidbar gewesen
+  (stille Verlängerung der Veraltung statt Erkennung). Erwin entschied sich
+  für (b): feste **30-Tage-TTL** (`REPORT_REUSE_TTL_DAYS`), kein Re-Check.
+  Der bereits bestehende, einmalige, kundenseitig auslösbare
+  Evidenz-Update-Check (`update-check.ts`) deckt weiterhin den Fall ab, dass
+  ein Käufer früher als nach 30 Tagen auf neue Studien geprüft werden will.
+  Exakter (getrimmt, gross-/kleinschreibungs-unabhängig) Text-Match auf
+  Frage/Domain/Sprache/Report-Version, keine unscharfe Übereinstimmung —
+  Claim-Auditor-Reports sind explizit ausgeschlossen (frei formulierter
+  Claim-Text ist kein stabiler Vergleichsschlüssel).
 - **Abgestufte KI-Modelle:** Bereits optimal — `claude-haiku-4-5` ist schon
   das günstigste aktuell unterstützte Modell, keine weitere Abstufung ohne
   Qualitätsverlust möglich.
