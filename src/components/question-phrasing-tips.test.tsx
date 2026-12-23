@@ -18,9 +18,11 @@ describe("QuestionPhrasingTips", () => {
     }
   });
 
-  it("is expanded by default (LAUNCH_V2_QUALITY_AUDIT.md §1.6 — was collapsed before, easy to miss exactly when a user needs it)", () => {
+  it("is collapsed by default again, but shows every tip in a hover tooltip on the toggle (Erwin, 2026-12-23: keep the card grid above it compact, without reopening the LAUNCH_V2_QUALITY_AUDIT.md §1.6 discoverability gap)", () => {
     render(<QuestionPhrasingTips dict={dict} />);
-    const details = screen.getByText(dict.toggleLabel).closest("details");
-    expect(details).toHaveAttribute("open");
+    const toggle = screen.getByText(dict.toggleLabel);
+    const details = toggle.closest("details");
+    expect(details).not.toHaveAttribute("open");
+    expect(toggle.closest("summary")).toHaveAttribute("title", dict.tips.join("\n"));
   });
 });

@@ -145,6 +145,7 @@
     ]
   },
   "questionModeSelector": {
+    "heading": "Wie möchtest du deine Frage stellen?",
     "tabListLabel": "Eingabemodus wählen",
     "questionTabDescription": "Formuliere deine eigene wissenschaftliche Frage frei.",
     "templateTabDescription": "Baue eine Frage aus Massnahme und Wirkung per Formular zusammen.",

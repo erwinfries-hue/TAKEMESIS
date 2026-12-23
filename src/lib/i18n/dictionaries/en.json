@@ -145,6 +145,7 @@
     ]
   },
   "questionModeSelector": {
+    "heading": "How would you like to ask your question?",
     "tabListLabel": "Choose input mode",
     "questionTabDescription": "Write your own scientific question freely.",
     "templateTabDescription": "Build a question from a measure and an outcome using a form.",

@@ -145,6 +145,7 @@
     ]
   },
   "questionModeSelector": {
+    "heading": "Comment souhaites-tu poser ta question ?",
     "tabListLabel": "Choisir le mode de saisie",
     "questionTabDescription": "Formule librement ta propre question scientifique.",
     "templateTabDescription": "Construis une question à partir d'une mesure et d'un effet via un formulaire.",

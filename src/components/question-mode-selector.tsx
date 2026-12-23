@@ -93,6 +93,10 @@ function QuestionModeSelectorTabs({ dict, locale }: { dict: Dictionary; locale: 
 
   return (
     <div className="flex w-full max-w-2xl flex-col items-center gap-3">
+      {/* Erwin, 2026-12-23: the card grid had no heading of its own, so it
+          read as an unlabeled row of 4 options rather than a question the
+          user is answering. */}
+      <p className="text-sm font-medium text-brand-neutral-600">{dict.questionModeSelector.heading}</p>
       {/* Card grid, not a pill tab strip (redesigned 2026-12-18, red-team
           visual pass): each mode gets an icon + label, with its one-line
           explanation moved into the native `title` tooltip instead of

@@ -89,6 +89,11 @@ describe("QuestionModeSelector", () => {
     render(<QuestionModeSelector dict={dict} locale="de" />);
     expect(screen.getByRole("tablist")).toHaveAccessibleName(dict.questionModeSelector.tabListLabel);
   });
+
+  it("shows a heading above the mode cards so the grid reads as an answer to a question, not an unlabeled row of options (Erwin, 2026-12-23)", () => {
+    render(<QuestionModeSelector dict={dict} locale="de" />);
+    expect(screen.getByText(dict.questionModeSelector.heading)).toBeInTheDocument();
+  });
 });
 
 /**
