@@ -58,6 +58,12 @@ export const topics: Topic[] = [
         // instead of "verbessert" so this fix doesn't newly entangle this
         // topic with every other "verbessert ...?" question elsewhere.
         "Welchen Effekt hat eine Stammzellentherapie auf die Herzfunktion nach einem Infarkt?",
+        // Added 2026-12-23 (Final-Launch-Audit, Themenkatalog-Breitenrecherche
+        // Batch 2): "sitzen"/"sterberisiko" had zero overlap anywhere in this
+        // topic's own vocabulary, so the question scored 0 against all 12
+        // topics at once (the real "active couch potato" debate, Ekelund
+        // et al. 2016 Lancet).
+        "Welchen Einfluss hat viel Sitzen trotz regelmässigem Sport am Abend auf das Sterberisiko?",
       ],
       limitations:
         "Fragen zu Diagnosen, Medikamenten, Dosierungen, akuten Symptomen oder anderen Hochrisiko-Themen werden nicht individuell beantwortet und ersetzen keine fachärztliche Beratung.",
@@ -73,6 +79,7 @@ export const topics: Topic[] = [
         "What effect does regular exercise have on general disease risk?",
         "Which everyday measures support a healthy immune system?",
         "What effect does stem cell therapy have on heart function after a heart attack?",
+        "What influence does prolonged sitting despite regular evening exercise have on mortality risk?",
       ],
       limitations:
         "Questions about diagnosis, medication, dosing, acute symptoms, or other high-risk topics are not answered individually and do not replace professional medical advice.",
@@ -88,6 +95,7 @@ export const topics: Topic[] = [
         "Quel est l'effet de l'activité physique régulière sur le risque général de maladie ?",
         "Quelles mesures soutiennent un système immunitaire sain au quotidien ?",
         "Quel effet a la thérapie par cellules souches sur la fonction cardiaque après un infarctus ?",
+        "Quelle influence le fait de rester longtemps assis malgré une activité physique régulière le soir a-t-il sur le risque de mortalité ?",
       ],
       limitations:
         "Les questions portant sur des diagnostics, médicaments, dosages, symptômes aigus ou autres thèmes à risque élevé ne reçoivent pas de réponse individuelle et ne remplacent pas un avis médical spécialisé.",
@@ -133,6 +141,10 @@ export const topics: Topic[] = [
         // (no actual overlap at all; the classifier had nothing to match
         // against here and defaulted elsewhere).
         "Sind pflanzliche Samenöle entzündungsfördernd?",
+        // Added 2026-12-23 (Final-Launch-Audit, Themenkatalog-Breitenrecherche
+        // Batch 2): the ultra-processed-food debate (Hall et al. 2019 NIH
+        // inpatient RCT) had no overlap with this topic's own vocabulary.
+        "Begünstigen hochverarbeitete Lebensmittel Übergewicht und Stoffwechselerkrankungen?",
       ],
       limitations:
         "Keine individuellen Dosierungsempfehlungen oder Aussagen zu Wechselwirkungen mit Medikamenten.",
@@ -149,6 +161,7 @@ export const topics: Topic[] = [
         "What role does protein intake play in preserving muscle with age?",
         "Does a grapefruit juice diet lead to weight loss?",
         "Are plant-based seed oils pro-inflammatory?",
+        "Do ultra-processed foods promote overweight and metabolic disease?",
       ],
       limitations:
         "No individual dosing recommendations or statements about drug interactions.",
@@ -165,6 +178,7 @@ export const topics: Topic[] = [
         "Quel rôle joue l'apport en protéines pour le maintien musculaire avec l'âge ?",
         "Un régime au jus de pamplemousse entraîne-t-il une perte de poids ?",
         "Les huiles végétales de graines favorisent-elles l'inflammation ?",
+        "Les aliments ultra-transformés favorisent-ils le surpoids et les maladies métaboliques ?",
       ],
       limitations:
         "Aucune recommandation de dosage individuelle ni indication sur les interactions médicamenteuses.",
@@ -244,6 +258,14 @@ export const topics: Topic[] = [
         "Welchen Nutzen hat Kälteexposition für Regeneration?",
         "Wie wirkt sich Trainingsfrequenz auf den Kraftzuwachs aus?",
         "Welche Rolle spielt Dehnen für Verletzungsprävention?",
+        // Added 2026-12-23 (Final-Launch-Audit, Themenkatalog-Breitenrecherche
+        // Batch 2): "Exercise Snacks" (Jenkins 2019, Islam 2021) first
+        // scored 0 here and fell through to umwelt-nachhaltigkeit — that
+        // topic's own name literally contains "Alltag", so the original
+        // "... im Alltag ..." phrasing gave it a false point. Dropped
+        // "im Alltag" (same class of fix as the "über" lesson) and added
+        // the missing vocabulary here instead.
+        "Welchen Nutzen haben kurze, intensive Bewegungseinheiten gegenüber einem langen Workout?",
       ],
       limitations:
         "Keine individuelle Trainings- oder Rehabilitationsplanung bei bestehenden Verletzungen.",
@@ -258,6 +280,7 @@ export const topics: Topic[] = [
         "What benefit does cold exposure have for recovery?",
         "How does training frequency affect strength gains?",
         "What role does stretching play in injury prevention?",
+        "What benefit do short, intense exercise bouts have compared to a long workout?",
       ],
       limitations:
         "No individual training or rehabilitation planning for existing injuries.",
@@ -271,6 +294,7 @@ export const topics: Topic[] = [
         "Quel bénéfice a l'exposition au froid pour la récupération ?",
         "Comment la fréquence d'entraînement influence-t-elle les gains de force ?",
         "Quel rôle joue l'étirement dans la prévention des blessures ?",
+        "Quel bénéfice ont de courtes séances d'exercice intense par rapport à un long entraînement ?",
       ],
       limitations:
         "Aucune planification individuelle d'entraînement ou de rééducation en cas de blessures existantes.",
@@ -543,6 +567,13 @@ export const topics: Topic[] = [
         "Welche Labels beeinflussen das Kaufverhalten nachweislich?",
         "Welche Haushaltsmassnahmen sparen tatsächlich Energie?",
         "Wie beeinflussen Bewertungen anderer Nutzer das Kaufverhalten?",
+        // Added 2026-12-23 (Final-Launch-Audit, Themenkatalog-Breitenrecherche
+        // Batch 2): this topic's own vocabulary only ever used
+        // "Kaufverhalten" ("buying behavior"), never "Kaufentscheidung"
+        // ("purchase decision") — a different word, not an inflection —
+        // so the Nutri-Score question scored 0 here despite being
+        // squarely in-topic.
+        "Verändert der Nutri-Score die tatsächliche Kaufentscheidung im Supermarkt?",
       ],
       limitations:
         "Forschungsabdeckung zu Konsumentscheidungen ist unregelmässiger als in Gesundheit/Bildung; häufiger nur eingeschränkte Eignung.",
@@ -556,6 +587,7 @@ export const topics: Topic[] = [
         "Which labels demonstrably influence buying behavior?",
         "Which household measures actually save energy?",
         "How do other users' reviews influence buying behavior?",
+        "Does the Nutri-Score change actual purchase decisions in the supermarket?",
       ],
       limitations:
         "Research coverage for consumer decisions is less consistent than in health/education; limited eligibility is more common.",
@@ -569,6 +601,7 @@ export const topics: Topic[] = [
         "Quels labels influencent démontrablement le comportement d'achat ?",
         "Quelles mesures ménagères permettent réellement d'économiser de l'énergie ?",
         "Comment les avis d'autres utilisateur·rices influencent-ils le comportement d'achat ?",
+        "Le Nutri-Score modifie-t-il réellement la décision d'achat au supermarché ?",
       ],
       limitations:
         "La couverture de recherche sur les décisions de consommation est moins homogène que dans la santé/l'éducation ; une éligibilité limitée est plus fréquente.",

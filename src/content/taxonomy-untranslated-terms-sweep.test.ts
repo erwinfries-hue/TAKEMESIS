@@ -37,6 +37,15 @@ const BASELINE: Record<string, string[]> = {
   // "inflammation" is identical in French and English (same limitation
   // as "performance"/"influence" above).
   "Les huiles végétales de graines favorisent-elles l'inflammation ?": ["inflammation"],
+  "Les aliments ultra-transformés favorisent-ils le surpoids et les maladies métaboliques ?": ["ultra"],
+  "Welchen Nutzen haben kurze, intensive Bewegungseinheiten gegenüber einem langen Workout?":
+    ["langen", "workout"],
+  "Quel bénéfice ont de courtes séances d'exercice intense par rapport à un long entraînement ?":
+    ["intense", "long"],
+  "Verändert der Nutri-Score die tatsächliche Kaufentscheidung im Supermarkt?": ["nutri", "score"],
+  "Le Nutri-Score modifie-t-il réellement la décision d'achat au supermarché ?": ["nutri", "score"],
+  "Quelle influence le fait de rester longtemps assis malgré une activité physique régulière le soir a-t-il sur le risque de mortalité ?":
+    ["influence"],
   "Quels sont les effets du jeûne intermittent ?": ["intermittent"],
   "Welche Wirkung hat Melatonin bei verschiedenen Gruppen?": ["melatonin"],
   "Comment l'utilisation des écrans influence-t-elle le sommeil ?": ["influence"],

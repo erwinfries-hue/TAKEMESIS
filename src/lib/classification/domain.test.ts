@@ -141,4 +141,36 @@ describe("classifyDomain", () => {
     );
     expect(fr[0]?.slug).toBe("kinder-erziehung");
   });
+
+  it("classifies sitting/mortality-risk questions as Gesundheit & Prävention (content gap closed 2026-12-23, Themenkatalog-Breitenrecherche Batch 2: 'sitzen'/'sterberisiko' had no overlap with any topic)", () => {
+    const de = classifyDomain(
+      "Welchen Einfluss hat viel Sitzen trotz regelmässigem Sport am Abend auf das Sterberisiko?",
+      "de",
+    );
+    expect(de[0]?.slug).toBe("gesundheit-praevention");
+  });
+
+  it("classifies ultra-processed-food questions as Ernährung & Supplements (content gap closed 2026-12-23, Themenkatalog-Breitenrecherche Batch 2)", () => {
+    const de = classifyDomain(
+      "Begünstigen hochverarbeitete Lebensmittel Übergewicht und Stoffwechselerkrankungen?",
+      "de",
+    );
+    expect(de[0]?.slug).toBe("ernaehrung-supplements");
+  });
+
+  it("classifies 'exercise snacks' questions as Fitness & körperliche Leistungsfähigkeit, not Umwelt/Nachhaltigkeit (content gap closed 2026-12-23: the original phrasing's 'im Alltag' gave umwelt-nachhaltigkeit a false point via its own category name)", () => {
+    const de = classifyDomain(
+      "Welchen Nutzen haben kurze, intensive Bewegungseinheiten gegenüber einem langen Workout?",
+      "de",
+    );
+    expect(de[0]?.slug).toBe("fitness-leistungsfaehigkeit");
+  });
+
+  it("classifies Nutri-Score questions as Konsum & Kaufentscheidungen, not schlaf-regeneration (content gap closed 2026-12-23: this topic's own vocabulary only ever used 'Kaufverhalten', never 'Kaufentscheidung')", () => {
+    const de = classifyDomain(
+      "Verändert der Nutri-Score die tatsächliche Kaufentscheidung im Supermarkt?",
+      "de",
+    );
+    expect(de[0]?.slug).toBe("konsum-kaufentscheidungen");
+  });
 });
