@@ -30,6 +30,11 @@ brauchen laut Auftrag ausdrücklich Freigabe ("Neue kostenpflichtige Dienste
 nur nach Freigabe"). **Empfehlung: vor dem ersten Vermarktungstest
 umsetzen**, nicht erst danach.
 
+**Status 2026-12-23: Erwin informiert, Upgrade bewusst noch nicht
+freigegeben.** Risiko bleibt bis zur Freigabe bestehen (tekmesis.com kann
+laut Vercel-ToS jederzeit ohne Vorwarnung abgeschaltet werden) — keine
+weitere Eigenmassnahme ohne erneute Rückfrage.
+
 
 ## 11.1 Website-Performance
 
