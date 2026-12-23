@@ -12,6 +12,7 @@ import { ProcessTimeline } from "@/components/process-timeline";
 import { PROCESS_STEP_ICONS } from "@/components/icons/process-step-icons";
 import { RecentSearchesPanel } from "@/components/recent-searches-panel";
 import { StickyMobileCta } from "@/components/sticky-mobile-cta";
+import { track } from "@/lib/analytics/track";
 
 const TEASER_COUNT = 6;
 
@@ -19,6 +20,16 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
   const { locale } = await params;
   const dict = getDictionary(locale);
   const teaserTopics = topics.slice(0, TEASER_COUNT);
+
+  // Final-Launch-Audit L-08: top of the funnel. Safe to call here — this
+  // page is rendered per request, not statically cached, because the root
+  // layout (src/app/layout.tsx) unconditionally calls headers(), which
+  // forces dynamic rendering for the whole app regardless of this
+  // segment's own generateStaticParams (verified against a real
+  // production build: `/[locale]` lists as "ƒ Dynamic", not "○ Static").
+  // track() never throws even if Supabase/PostHog are unreachable
+  // (analytics/track.ts), so this can't break the homepage.
+  await track({ eventName: "landing_viewed", metadata: { locale } });
 
   // Same question as /example-report (dict.exampleReportPage.topicQuestion)
   // so the homepage teaser and the full example report it links to are the

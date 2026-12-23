@@ -200,6 +200,12 @@ export default async function SearchPage({
     );
   }
 
+  // Final-Launch-Audit L-08: first real funnel event past validation — a
+  // visitor who got this far submitted an actual, non-empty, non-high-risk
+  // question (as opposed to "landing_viewed" on the homepage, which fires
+  // on every visit regardless of intent).
+  await track({ eventName: "question_submitted", metadata: { locale } });
+
   // Computed early (not just before checkResearchability/checkFreeSearchLimit
   // below) because the single-question check right below also needs it.
   // See src/lib/ai/claim-decomposition-route-handler.ts for why these
@@ -348,6 +354,17 @@ export default async function SearchPage({
   // display) — not consumed for eligibility/ranking — so the first
   // confirmed domain stands in as "primary" while the adapter list already
   // covers every selected domain's sources.
+  // Final-Launch-Audit L-08: funnel event infrastructure (analytics/
+  // events.ts) already existed but only "domain_classified"/
+  // "not_researchable" were actually wired up anywhere — the costly,
+  // conversion-relevant search/eligibility/teaser/paywall steps below had
+  // no events at all, making a marketing test's drop-off points
+  // unmeasurable. track() never throws (see analytics/track.ts), so these
+  // additions carry the same near-zero risk as the existing calls above.
+  await track({
+    eventName: "search_started",
+    metadata: { domainSlug: confirmedTopics[0]?.slug ?? null },
+  });
   const searchResult = await runSearchWithAdapters(
     question,
     confirmedTopics[0].slug,
@@ -367,6 +384,10 @@ export default async function SearchPage({
   };
 
   if (allSourcesFailed) {
+    await track({
+      eventName: "search_failed",
+      metadata: { domainSlug: confirmedTopics[0]?.slug ?? null },
+    });
     const retryParams = domainParams(new URLSearchParams({ q: question }));
     if (maxAgeYears) retryParams.set("maxAgeYears", maxAgeYears);
     if (rawDoi) retryParams.set("doi", rawDoi);
@@ -388,8 +409,21 @@ export default async function SearchPage({
   }
 
   const eligibility = assessEligibility(searchResult);
+  await track({
+    eventName: "search_completed",
+    metadata: {
+      domainSlug: confirmedTopics[0]?.slug ?? null,
+      eligibilityStatus: eligibility.status,
+      candidateCount: searchResult.candidateCount,
+      includedCount: searchResult.includedCount,
+    },
+  });
 
   if (eligibility.status === "not_eligible") {
+    await track({
+      eventName: "not_eligible",
+      metadata: { domainSlug: confirmedTopics[0]?.slug ?? null },
+    });
     const primaryTopic = confirmedTopics[0];
     const exampleTopic = primaryTopic
       ? {
@@ -412,6 +446,11 @@ export default async function SearchPage({
       </main>
     );
   }
+
+  await track({
+    eventName: eligibility.status === "eligible_with_limitations" ? "eligible_limited" : "eligible",
+    metadata: { domainSlug: confirmedTopics[0]?.slug ?? null },
+  });
 
   const teaser = buildTeaserData(searchResult, eligibility);
   const passport = buildEvidencePassport(searchResult, eligibility);
@@ -453,6 +492,17 @@ export default async function SearchPage({
   } catch (error) {
     console.error("Failed to create the report row for this teaser", error);
   }
+
+  await track({
+    eventName: "preview_viewed",
+    reportId,
+    metadata: { domainSlug: confirmedTopics[0]?.slug ?? null, eligibilityStatus: eligibility.status },
+  });
+  await track({
+    eventName: "paywall_viewed",
+    reportId,
+    metadata: { domainSlug: confirmedTopics[0]?.slug ?? null, priceVersion: priceConfig.version },
+  });
 
   return (
     <main className="flex flex-1 flex-col items-center gap-8 px-6 py-16 sm:px-10">
