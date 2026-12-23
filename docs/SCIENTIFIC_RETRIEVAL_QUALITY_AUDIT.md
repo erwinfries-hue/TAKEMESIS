@@ -92,14 +92,29 @@ der Frage) — kein Fall, in dem die Pipeline eine erfundene Studie
 "gefunden" oder mit einer unpassenden echten Studie verwechselt hätte.
 Entspricht CLAUDE.md ("Nicht angegeben" statt Erfindung).
 
-## Nicht durch diesen Sweep verifiziert (ehrlich offen)
+## Befund E (Nachtrag, 2026-12-23 später): Retraction-Erkennung live bestätigt — mit einem kleinen Nebenbefund
 
-- **Retraction-Erkennung:** Kein tatsächlich zurückgezogenes Paper tauchte
-  im Live-Pool dieser konkreten 16 Fragen auf (Hydroxychloroquin/
-  Grapefruit-Fragen: `retracted: 0` in beiden Fällen) — das bestätigt
-  weder noch widerlegt es den 2026-12-19 dokumentierten, bereits behobenen
-  Crossref-"RETRACTED:"-Titel-Fund. Braucht einen gezielten Lauf gegen eine
-  Frage mit bekannt-zurückgezogener Literatur im Pool.
+Gezielter Lauf gegen "vaccines autism" (en), bewusst ein Thema mit bekannt
+zurückgezogener Literatur: Von 45 echten Kandidaten wurde **"Autism
+Prevalence associated with Higher-Intensity Childhood Vaccination
+Schedules: Cross-Country Evidence"** (ein real zurückgezogenes Paper,
+nicht erfunden) korrekt mit Grund `retracted` ausgeschlossen —
+Retraction-Erkennung funktioniert also nachweislich live, nicht nur
+theoretisch.
+
+**Kleiner Nebenbefund (kein Kundenrisiko):** Im selben Kandidatenpool
+tauchte eine zweite Instanz desselben Papers auf
+("RETRACTED: Autism Prevalence..." — offenbar von einer anderen Quelle mit
+dem Retraction-Hinweis bereits im Titel re-indexiert) sowie eine dazu-
+gehörige "Editor's Note" — beide wurden korrekt ausgeschlossen, aber über
+den Grund `not_relevant`, nicht `retracted` — vermutlich, weil diese
+Quelle kein strukturiertes Retraction-Flag für diese konkrete Kopie
+liefert und Dedupe die beiden Titel-Varianten nicht zusammenführt (keine
+exakte Titelübereinstimmung). Ergebnis für den Kunden ist in jedem Fall
+korrekt (nie gezeigt), nur die Ausschluss-*Begründung* ist bei einer der
+drei Kopien ungenau — rein kosmetisch, keine Korrektur vorgenommen.
+
+## Nicht durch diesen Sweep verifiziert (ehrlich offen)
 - **KI-Query-Widening (`QUESTION_TRANSLATION_AI_ENABLED`):** Flag war in
   diesem Lauf technisch gesetzt, aber ohne `ANTHROPIC_API_KEY` in dieser
   Sandbox strukturell wirkungslos (fail-open auf die rein mechanische

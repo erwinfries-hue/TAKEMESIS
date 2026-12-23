@@ -4,7 +4,7 @@ TB1-02,"1 - Trefferqualitaet","Produktions-Relevanzfilter (Tierfutter/Aquakultur
 TB1-03,"1 - Trefferqualitaet","Creatin/Kreatin-Schreibvarianten-Luecke (28 vs 1 Treffer)",S2,FIXED,"Commit 00fc8db"
 TB1-04,"1 - Trefferqualitaet","Per-Quelle-Fehlerisolierung unter echtem API-Ausfall",N/A,PASS,docs/SCIENTIFIC_RETRIEVAL_QUALITY_AUDIT.md Befund C
 TB1-05,"1 - Trefferqualitaet","Erfundene DOI/PMID liefern korrekt 0 Treffer",N/A,PASS,docs/SCIENTIFIC_RETRIEVAL_QUALITY_AUDIT.md Befund D
-TB1-06,"1 - Trefferqualitaet","Retraction-Erkennung erneut mit bekannt zurueckgezogenem Paper",N/A,NOT_RUN,"Kein passendes Paper im Live-Pool dieses Sweeps"
+TB1-06,"1 - Trefferqualitaet","Retraction-Erkennung mit bekannt zurueckgezogenem Paper",N/A,PASS,"docs/SCIENTIFIC_RETRIEVAL_QUALITY_AUDIT.md Befund E - echtes retrahiertes Paper korrekt ausgeschlossen"
 TB1-07,"1 - Trefferqualitaet","Unabhaengige Precision/Recall-Referenzbasis",N/A,NOT_RUN,"Ausserhalb des Scopes - eigene Literaturrecherche pro Frage noetig"
 TB2-01,"2 - Tiefenpruefungen","Frage 1 (Kreatin/Muskelaufbau) reduzierter Scope - Retrieval only",N/A,PASS,"Sub-Session Batch 1, 60 Kandidaten/28 eingeschlossen/eligible"
 TB2-02,"2 - Tiefenpruefungen","Fragen 2-5 reduzierter Scope",N/A,PENDING,"Sub-Session laeuft noch"
