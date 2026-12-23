@@ -32,6 +32,11 @@ const STOPWORDS_DE = new Set([
   "eine", "einen", "einem", "im", "in", "auf", "zu", "bei", "von", "mit",
   "nicht", "sich", "werden", "wird", "kann", "können", "am", "an", "als",
   "um", "durch", "hat", "haben", "aus", "sein", "ihre", "ihr", "dass",
+  // Content gap closed 2026-12-23 (taxonomy-untranslated-terms-sweep.test.ts):
+  // "schneiden ... ab" (separable verb "abschneiden") left the detached
+  // prefix "ab" as its own meaningless content token — no search value on
+  // its own, same class as "im"/"am"/"um" above.
+  "ab",
   ...RELEVANCE_STOPWORDS,
 ]);
 

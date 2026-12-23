@@ -132,7 +132,10 @@ describe("buildSearchQuery — German never uses the AI fallback (live bug fix 2
     );
 
     expect(query).toContain("methods");
-    expect(query).toContain("aufbau");
+    // "aufbau" ("building") got a real dictionary entry 2026-12-23
+    // (taxonomy-untranslated-terms-sweep.test.ts) — this test's real point
+    // is "stabiler" below, kept deliberately untranslated by design.
+    expect(query).toContain("building");
     expect(query).toContain("stabiler");
     expect(query).not.toMatch(/\bstable\b/);
     expect(learnedTermRepositoryCalled).toBe(false);

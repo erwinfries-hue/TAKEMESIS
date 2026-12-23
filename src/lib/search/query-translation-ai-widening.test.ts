@@ -17,7 +17,12 @@ describe("buildAiWidenedSearchQuery", () => {
       .fn()
       .mockResolvedValue("Does chronic pain respond to acupuncture?");
     const result = await buildAiWidenedSearchQuery(
-      "Wirkt Akupunktur gegen chronische Schmerzen?",
+      // "Migräne" ("migraine") stands in for a genuinely still-untranslated
+      // word — "Akupunktur"/"chronische"/"Schmerzen" all got real dictionary
+      // entries 2026-12-23 (taxonomy-untranslated-terms-sweep.test.ts), so
+      // this question alone would otherwise hit the cost-optimization skip
+      // path (next test below) instead of exercising the widening logic.
+      "Wirkt Akupunktur gegen chronische Migräne?",
       "de",
       "akupunktur chronic pain",
       { translateQuestionWithAi },

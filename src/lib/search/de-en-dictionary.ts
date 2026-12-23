@@ -472,4 +472,68 @@ export const DE_EN_DICTIONARY: Record<string, string> = {
   benachrichtigungen: "notifications",
   smartphone: "smartphone",
   technologie: "technology",
+
+  // Content gaps closed 2026-12-23 (own taxonomy-untranslated-terms-sweep.test.ts,
+  // first run after the Elektroauto fix): these are the project's OWN
+  // example questions / evidence-check questions, not free-typed user
+  // input — so unlike the benchmark sweep's BASELINE exceptions, every one
+  // of these was worth a real, permanent entry rather than an accepted gap.
+  akupunktur: "acupuncture",
+  johanniskraut: "St. John's wort",
+  depression: "depression",
+  depressionen: "depression",
+  symptom: "symptom",
+  symptome: "symptoms",
+  reizdarmsyndrom: "irritable bowel syndrome",
+  reizdarmsyndroms: "irritable bowel syndrome",
+  chronisch: "chronic",
+  chronischen: "chronic",
+  schmerz: "pain",
+  // "gut belegt" ("well supported") — "belegt" alone already translates
+  // to "supported"; without "gut" too, the concept-grouping in
+  // query-translation.ts's buildSearchQueryConcepts would otherwise treat
+  // "gut" as its own untranslated concept instead of joining "supported".
+  gut: "well",
+  verschieden: "different",
+  verschiedene: "different",
+  verschiedenen: "different",
+  gruppe: "group",
+  gruppen: "groups",
+  aufbau: "building",
+  einsatz: "use",
+  // "schneiden ... ab" (separable verb "abschneiden", "to perform/score") —
+  // the detached prefix "ab" itself carries no search-relevant meaning on
+  // its own and is stopworded instead (query-translation.ts's STOPWORDS_DE,
+  // same class as "ab sofort"/"Montag ab" — see that file for the "ab" entry).
+  schneiden: "perform",
+  zeigen: "show",
+  gesunden: "healthy",
+  gesundes: "healthy",
+  grössten: "largest",
+  messbaren: "measurable",
+  leichte: "mild",
+  funktioniert: "works",
+  stammzellentherapie: "stem cell therapy",
+  bestimmte: "specific",
+  ziele: "goals",
+  grapefruitsaft: "grapefruit juice",
+  diät: "diet",
+  abnehmen: "lose weight",
+  beitragen: "contribute",
+  // "kognitive" is close to but NOT identical to its English cognate
+  // ("cognitive") — one letter off is enough that it would not match real
+  // English abstracts/titles untranslated, unlike a true same-spelling
+  // loanword (e.g. "Smartphone"). Real gap, not a baseline case.
+  kognitive: "cognitive",
+  kognitiven: "cognitive",
+  verhaltenstherapie: "behavioral therapy",
+  schlaflosigkeit: "insomnia",
+  schichtarbeit: "shift work",
+  schlafmangel: "sleep deprivation",
+  stressresilienz: "stress resilience",
+  berufstätigen: "employed people",
+  neuer: "new",
+  tatsächlich: "actually",
+  anderer: "other",
+  wirklich: "really",
 };
