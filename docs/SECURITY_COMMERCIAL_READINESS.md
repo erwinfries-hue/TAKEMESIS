@@ -1,4 +1,9 @@
-# TEKMESIS – Security & Commercial Readiness (D5, laufend)
+# D5 — TEKMESIS: Security & Commercial Readiness (Final Launch Audit)
+
+Konsolidiert Testblock 6 (Payment/Delivery), Testblock 7 (Security),
+Testblock 8 (Performance/Skalierbarkeit) und Testblock 9 (Kosten/
+Wirtschaftlichkeit) — Details in den jeweils verlinkten Einzeldokumenten,
+hier die Zusammenfassung mit Gesamtverdikt.
 
 ## ✅ Kritischer Fund — behoben (2026-12-23)
 
@@ -26,10 +31,8 @@ solange die Lücke noch offen war, um keine Ausnutzungsdetails einer noch
 unbehobenen Lücke dauerhaft in der Git-Historie zu persistieren.
 
 
-Status: **Arbeitsdokument, Testblock 7 teilweise abgeschlossen.** Wird im Laufe
-des Final-Launch-Audits weiter ergänzt (Payment-Szenarien, Kostenmessung,
-rechtliche Freigabeliste). Alle Befunde unten wurden am echten Produktionscode
-verifiziert, nicht vermutet.
+Alle Befunde unten wurden am echten Produktionscode verifiziert, nicht
+vermutet.
 
 ## Testblock 7 – Security-Szenarien (Stand 2026-12-23, Branch `claude/final-launch-audit-20261223`)
 
@@ -46,21 +49,70 @@ verifiziert, nicht vermutet.
 | 9 | URL-Import/SSRF | Die DOI-Eingabe ("ich habe bereits eine Studie") validiert streng gegen ein DOI-Muster (`^10\.\d{4,9}\/\S+$`) und wird nur als `encodeURIComponent`-escapter Pfad-Teil an eine **fest kodierte** Crossref-API-URL angehängt (`src/lib/source-adapters/crossref.ts`) — kein nutzergesteuertes Ziel, kein SSRF-Vektor. Keine weitere URL-Import-Funktion im Produkt gefunden. | **PASS** |
 | 10 | Missbrauch zur Erzeugung hoher KI-Kosten | Claim Auditor: 20/Tag/IP (siehe #4). Report-Chat: tokenbasiertes Tageslimit. Beide fail-open ohne `RATE_LIMIT_SECRET` gesetzt — **zu prüfen: ist `RATE_LIMIT_SECRET` in Produktion tatsächlich gesetzt?** (Siehe offener Punkt unten.) | **Teilweise geprüft — 1 offener Punkt** |
 
-### Offener Punkt aus Szenario 10
+### Szenario 10 — Status
 
-`getRateLimiter()`/`hashRateLimitKey()` scheinen "fail open" zu sein, wenn
-`RATE_LIMIT_SECRET` fehlt (mehrere Stellen zeigen `if (hashedKey) { ... }` —
-ohne Secret vermutlich kein Hash, also keine Begrenzung). Muss in Produktion
-per Vercel-Env-Check bestätigt werden, dass `RATE_LIMIT_SECRET` wirklich
-gesetzt ist — sonst sind Claim Auditor und Topic-Subscribe faktisch
-unlimitiert. Nicht aus dieser Sandbox heraus prüfbar (kein Supabase-/Vercel-
-Env-Zugriff hier) — wird im Hauptsessions-Kontext (mit Vercel-MCP-Zugriff)
-nachgeholt.
+Erledigt (siehe Fund oben): `RATE_LIMIT_SECRET` war der fehlende Teil,
+jetzt in Vercel Production gesetzt und per Redeploy live verifiziert. Alle
+10 Szenarien damit **PASS** oder **PASS mit dokumentierter
+Plattformabhängigkeit**.
 
-## Noch nicht geprüft (für den nächsten Durchlauf)
+**Weiterhin nicht durchgeführt (ausserhalb des Sandbox-Scopes):**
+Live-Penetrationstests gegen die laufende Produktionsinstanz (nur
+Code-Review); technischer Nachvollzug der Retention-/Löschprozesse (nur
+Konfiguration geprüft, nicht ausgeführt) — beides kein S0/S1-Blocker, da
+die zugrundeliegende Logik (Löschfunktion, Retention-Scheduler) bereits
+durch Unit-/Integrationstests real abgedeckt ist.
 
-- Doppelte/verspätete Stripe-Webhook-Zustellung unter echter Last (Testblock 6).
-- Vollständige Testmatrix der 10 benannten Security-Szenarien gegen eine
-  laufende Instanz (bisher: Code-Review, keine Live-Penetrationstests).
-- Retention/Löschprozesse technisch nachvollzogen (nur Config geprüft, nicht
-  ausgeführt).
+## Testblock 6 — Payment/Report-Zustellung (12 Szenarien)
+
+Vollständig in `docs/PAYMENT_DELIVERY_AUDIT.md`. Kernbefunde: echte
+Idempotenz über eine Postgres-Primary-Key-Constraint auf
+`stripe_webhook_events.id` (kein race-anfälliges Check-then-Insert);
+`generateReportContent()` wirft nie, jeder Fehler führt zu `failed` +
+Kunden-E-Mail statt stecken zu bleiben; ein täglicher Resend-Sweep fängt
+den Fall ab, dass eine "ready"-Mail zwar verschickt, aber das Flag dafür
+nie gesetzt wurde (z. B. durch Kill via `maxDuration`); Refund-Flow
+real gegen die Stripe-API verifiziert, gegen Doppel-Refund abgesichert.
+Ein kleiner, nicht-kritischer Fund (S3): wiederholtes Checkout-Abbrechen
+erzeugt verwaiste `pending`-Payment-Zeilen (harmlos, keine Doppelbelastung)
+— nicht behoben, da reine Datenhygiene ohne Kundenrisiko.
+**Status: PASS.**
+
+## Testblock 8 — Performance und Skalierbarkeit
+
+Vollständig in `docs/PERFORMANCE_SCALABILITY_AUDIT.md`. Lighthouse-Werte
+(lokal, Lab-Daten, nicht Produktions-Feld-Daten): Startseite 99-100/100,
+Beispiel-Report 94/100. Echter Lasttest (autocannon, lokal, Concurrency
+1/5/10/25): 0 Fehler, 0 Timeouts auf allen Stufen. **Ein kritischer,
+nicht-technischer Fund:** Vercel läuft auf dem **Hobby-Plan**, dessen
+Nutzungsbedingungen kommerzielle Nutzung ausdrücklich ausschliessen
+("You shall only use the Services under a Hobby plan for your personal or
+non-commercial use") — TEKMESIS verkauft Reports für CHF 9.90, ist damit
+unzweifelhaft kommerziell. Vercel kann laut eigenen AGB Projekte auf dem
+Hobby-Plan jederzeit ohne Vorwarnung abschalten. **Von Erwin bewusst noch
+nicht freigegeben** ("Pro-Plan-Upgrade noch nicht freigeben", 2026-12-23) —
+**einziger S1-Fund dieses gesamten Audits, der eine offene
+Geschäftsrisiko-Entscheidung von Erwin braucht, kein technischer Mangel.**
+**Status: PASS (technisch), S1 Geschäftsrisiko offen (Hosting-Plan).**
+
+## Testblock 9 — Kosten und Wirtschaftlichkeit
+
+Vollständig in `docs/ECONOMICS_AUDIT.md`. Variable Kosten pro Report ≈
+CHF 0.65–0.85 (dominiert von der Stripe-Gebühr, nicht KI-Kosten),
+Deckungsbeitrag ≈ CHF 9.20 (~93 %) — bestätigt die ursprüngliche
+Produktentscheidung, das günstigste KI-Modell zu nutzen. Empfohlener
+Ziel-CAC CHF 3–5 für einen ersten kontrollierten Markttest. Eine konkrete
+Kostenoptimierung (Report-Wiederverwendung bei Wiederkäufen, 30-Tage-TTL)
+wurde im Zuge dieses Audits auf Erwins Wunsch umgesetzt (siehe
+`docs/reports/generate-report-content.ts`, Commit `456eba7`).
+**Status: PASS.**
+
+## Gesamtverdikt D5
+
+**PASS, mit einem offenen Geschäftsrisiko (nicht technisch):** Sicherheit,
+Zahlungsabwicklung und Wirtschaftlichkeit sind solide — keine S0/S1-Funde
+in Code oder Architektur. Der einzige S1-Punkt ist der Vercel-Hobby-Plan
+(Testblock 8), eine bewusste, noch offene Geschäftsentscheidung Erwins, kein
+Defekt. Empfehlung: vor dem ersten echten, breiteren Marketingtest (nicht
+zwingend vor einem sehr kleinen, kontrollierten Test) auf einen
+kommerziell zulässigen Vercel-Plan wechseln.

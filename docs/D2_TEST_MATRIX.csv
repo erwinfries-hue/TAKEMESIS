@@ -1,0 +1,74 @@
+Test-ID,Testblock,Beschreibung,Schweregrad,Status,Beleg
+TB1-01,"1 - Trefferqualitaet","Live-Sweep 16 Benchmark-Fragen gegen echte Quellen-APIs",N/A,PASS,docs/SCIENTIFIC_RETRIEVAL_QUALITY_AUDIT.md
+TB1-02,"1 - Trefferqualitaet","Produktions-Relevanzfilter (Tierfutter/Aquakultur-Ausschluss) real bestaetigt",N/A,PASS,docs/SCIENTIFIC_RETRIEVAL_QUALITY_AUDIT.md Befund A
+TB1-03,"1 - Trefferqualitaet","Creatin/Kreatin-Schreibvarianten-Luecke (28 vs 1 Treffer)",S2,FIXED,"Commit 00fc8db"
+TB1-04,"1 - Trefferqualitaet","Per-Quelle-Fehlerisolierung unter echtem API-Ausfall",N/A,PASS,docs/SCIENTIFIC_RETRIEVAL_QUALITY_AUDIT.md Befund C
+TB1-05,"1 - Trefferqualitaet","Erfundene DOI/PMID liefern korrekt 0 Treffer",N/A,PASS,docs/SCIENTIFIC_RETRIEVAL_QUALITY_AUDIT.md Befund D
+TB1-06,"1 - Trefferqualitaet","Retraction-Erkennung erneut mit bekannt zurueckgezogenem Paper",N/A,NOT_RUN,"Kein passendes Paper im Live-Pool dieses Sweeps"
+TB1-07,"1 - Trefferqualitaet","Unabhaengige Precision/Recall-Referenzbasis",N/A,NOT_RUN,"Ausserhalb des Scopes - eigene Literaturrecherche pro Frage noetig"
+TB2-01,"2 - Tiefenpruefungen","Frage 1 (Kreatin/Muskelaufbau) reduzierter Scope - Retrieval only",N/A,PASS,"Sub-Session Batch 1, 60 Kandidaten/28 eingeschlossen/eligible"
+TB2-02,"2 - Tiefenpruefungen","Fragen 2-5 reduzierter Scope",N/A,PENDING,"Sub-Session laeuft noch"
+TB2-03,"2 - Tiefenpruefungen","24 weitere Tiefenpruefungen (volle Stichprobe)",N/A,NOT_RUN,"Wartet auf Batch 1 + Kostenfreigabe"
+TB2-04,"2 - Tiefenpruefungen","Claim-to-Source-Traceability (Pruefpunkt D)",N/A,NOT_APPLICABLE,"Entfaellt mangels KI-Synthese im reduzierten Scope; Erwin prueft manuell"
+TB3-01,"3 - Question Engine","Duplikaten-Vorfilter (P0.3), mechanisch",N/A,PASS,"duplicate-check.test.ts, 7 Tests"
+TB3-02,"3 - Question Engine","Preflight Stufe 1+2 (P0.4)",N/A,PASS,"preflight.test.ts, 9 Tests"
+TB3-03,"3 - Question Engine","Stufe-2-Paritaet mit /search (60 Benchmark-Fragen)",N/A,PASS,"preflight-benchmark-parity.test.ts, it.each(BENCHMARK)"
+TB3-04,"3 - Question Engine","Governance: Cron darf nie final freigeben/sperren",N/A,PASS,"status-transitions.test.ts, 20 Tests"
+TB3-05,"3 - Question Engine","Live-Stufe-2-Sweep (4 reale Fragen, echte Quellen-APIs)",N/A,PASS,"docs/EVIDENCE_QUESTION_ENGINE_TESTBLOCK3.md"
+TB3-06,"3 - Question Engine","P0.2 KI-Fragen-Strukturierung (inhaltliche Qualitaet)",N/A,NOT_RUN,"Kein Anthropic-Key in dieser Sandbox"
+TB4-01,"4 - Journey","Erstbesucher mit klarer Frage",N/A,PASS,e2e
+TB4-02,"4 - Journey","Erstbesucher mit unpraeziser Frage",N/A,PARTIAL,e2e
+TB4-03,"4 - Journey","Auswahl aus Themenbaum",N/A,PASS,e2e
+TB4-04,"4 - Journey","Auswahl einer empfohlenen Frage",N/A,PASS,e2e
+TB4-05,"4 - Journey","Suche nach umgangssprachlichem Begriff",N/A,GAP,"Nur Unit-seitig abgedeckt"
+TB4-06,"4 - Journey","Eingabe bestehender Studie (DOI)",N/A,PASS,e2e
+TB4-07,"4 - Journey","Frage ohne genuegende Evidenz",N/A,GAP,"Nur Unit-seitig, keine E2E-Journey"
+TB4-08,"4 - Journey","Frage mit widerspruechlicher Evidenz",N/A,GAP,"Nur Unit-seitig"
+TB4-09,"4 - Journey","Kostenloser Teaser",N/A,PARTIAL,e2e
+TB4-10,"4 - Journey","Uebergang zur Bezahlung",N/A,GAP,"Kein E2E fuer Checkout-Start"
+TB4-11,"4 - Journey","Erfolgreicher Testkauf",N/A,GAP,"/checkout/success nur statisch getestet"
+TB4-12,"4 - Journey","Abgebrochener Checkout",N/A,GAP,"/checkout/cancel nur statisch getestet"
+TB4-13,"4 - Journey","Zahlungsfehler",N/A,GAP,"Kein E2E-Test"
+TB4-14,"4 - Journey","Verzoegerte Reportgenerierung",N/A,GAP,"Kein E2E-Test fuer ReportProcessingPoller"
+TB4-15,"4 - Journey","Vollstaendig ausgelieferter Report",N/A,PARTIAL,"example-report vollstaendig, echter gekaufter Report nicht in E2E"
+TB4-16,"4 - Journey","Follow-up zum Report (Report-Chat)",N/A,GAP,"Nur Unit-Test"
+TB4-17,"4 - Journey","Quellenlink oeffnen",N/A,PARTIAL,e2e
+TB4-18,"4 - Journey","Export/PDF",N/A,NOT_APPLICABLE,"Kein Feature im Produkt"
+TB4-19,"4 - Journey","Report spaeter erneut oeffnen",N/A,GAP,"Kein E2E-Test"
+TB4-20,"4 - Journey","Erneuter Besuch/zweite Frage",N/A,GAP,"RecentSearchesPanel ohne E2E-Test"
+TB5-01,"5 - UX/A11y","Preis (CHF 9.90) erst nach erstem Scroll sichtbar",S2,FIXED,"Live bestaetigt behoben, Testblock 5"
+TB5-02,"5 - UX/A11y","Vier gleichwertige Eingabe-Tabs ohne Hierarchie",S3,FIXED,"Icon-Redesign + visuelle Standardauswahl"
+TB5-03,"5 - UX/A11y","Evidence Library Leerzustand",S3,FIXED,"6 echte Eintraege live"
+TB5-04,"5 - UX/A11y","Beispiel-Report Platzhalter-Stubs bei deaktivierten KI-Flags",S2,FIXED,"CLAIM_VERIFICATION_ENABLED live; Demo-Seite bewusst unveraendert"
+TB5-05,"5 - UX/A11y","WCAG 2.2 AA Accessibility-Suite",N/A,PASS,"26/26 Tests heute"
+TB5-06,"5 - UX/A11y","Mobile/Tablet/Desktop-Breakpoints (375/390/768/1440px)",N/A,PASS,"Teil von 89/89 E2E-Tests heute"
+TB6-01,"6 - Payment","Erfolgreicher Kauf",N/A,PASS,docs/PAYMENT_DELIVERY_AUDIT.md
+TB6-02,"6 - Payment","Abgebrochener Kauf",N/A,PASS,docs/PAYMENT_DELIVERY_AUDIT.md
+TB6-03,"6 - Payment","Abgelehnte Zahlung",N/A,PASS,docs/PAYMENT_DELIVERY_AUDIT.md
+TB6-04,"6 - Payment","Wiederholtes Anklicken des Kaufbuttons",S3,PASS_WITH_NOTE,"Verwaiste pending-Payment-Zeilen, harmlos, nicht behoben"
+TB6-05,"6 - Payment","Doppelte Webhook-Zustellung",N/A,PASS,"Echte DB-Idempotenz via primary key"
+TB6-06,"6 - Payment","Verspaetete Webhook-Zustellung",N/A,PASS,docs/PAYMENT_DELIVERY_AUDIT.md
+TB6-07,"6 - Payment","Reportgenerierungsfehler nach Zahlung",N/A,PASS,"generateReportContent wirft nie"
+TB6-08,"6 - Payment","Wiederaufnahme eines unterbrochenen Vorgangs",N/A,PASS,"Admin-Retry + taeglicher Resend-Sweep"
+TB6-09,"6 - Payment","Ungueltiger Reportlink",N/A,PASS,"Siehe TB7-01"
+TB6-10,"6 - Payment","Zugriff auf fremden Report",N/A,PASS,"Siehe TB7-02"
+TB6-11,"6 - Payment","Refund-Test",N/A,PASS,"Code-verifiziert, kein echter Testrefund"
+TB6-12,"6 - Payment","Erneutes Oeffnen des gekauften Reports",N/A,PASS,docs/PAYMENT_DELIVERY_AUDIT.md
+TB7-01,"7 - Security","Zugriffskontrolle Report-Tokens (IDOR)",N/A,PASS,docs/SECURITY_COMMERCIAL_READINESS.md
+TB7-02,"7 - Security","Report-ID-Manipulation",N/A,PASS,docs/SECURITY_COMMERCIAL_READINESS.md
+TB7-03,"7 - Security","Unberechtigte API-/Admin-Aufrufe",N/A,PASS,docs/SECURITY_COMMERCIAL_READINESS.md
+TB7-04,"7 - Security","Rate-Limit-Umgehung (x-forwarded-for)",N/A,PASS_WITH_NOTE,"Plattformabhaengigkeit dokumentiert"
+TB7-05,"7 - Security","XSS/Injection",N/A,PASS,docs/SECURITY_COMMERCIAL_READINESS.md
+TB7-06,"7 - Security","Prompt-Injection aus externen Quellen",N/A,PASS,"Bereits in PKG-7 geprueft"
+TB7-07,"7 - Security","Session-/Token-Sicherheit",N/A,PASS,docs/SECURITY_COMMERCIAL_READINESS.md
+TB7-08,"7 - Security","Datenschutz in Logs/Analytics",N/A,PASS,docs/SECURITY_COMMERCIAL_READINESS.md
+TB7-09,"7 - Security","URL-Import/SSRF",N/A,PASS,docs/SECURITY_COMMERCIAL_READINESS.md
+TB7-10,"7 - Security","Missbrauch zur Erzeugung hoher KI-Kosten (RATE_LIMIT_SECRET)",S1,FIXED,"Live behoben, Commit-unabhaengig (Vercel-Config)"
+TB8-01,"8 - Performance","Lighthouse Lab-Messung (Startseite/Beispiel-Report)",N/A,PASS,docs/PERFORMANCE_SCALABILITY_AUDIT.md
+TB8-02,"8 - Performance","Lasttest 1/5/10/25 Concurrency",N/A,PASS,"autocannon, 0 Fehler/Timeouts"
+TB8-03,"8 - Performance","Vercel Hobby-Plan Nutzungsbedingungen vs. kommerzieller Betrieb",S1,OPEN,"Geschaeftsentscheidung, von Erwin bewusst zurueckgestellt"
+TB9-01,"9 - Wirtschaftlichkeit","Variable Kosten pro Report / Deckungsbeitrag",N/A,PASS,docs/ECONOMICS_AUDIT.md
+TB9-02,"9 - Wirtschaftlichkeit","Report-Wiederverwendung (Kostenoptimierung)",N/A,IMPLEMENTED,"Commit 456eba7, 30-Tage-TTL"
+TB10-01,"10 - Marketing","Positionierung/SEO-Grundlagen",N/A,PASS,docs/MARKETING_CONVERSION_READINESS_TESTBLOCK10.md
+TB10-02,"10 - Marketing","Echtes Besucher-/Funnel-Tracking",S2,OPEN,"PostHog/Vercel Analytics im Code vorbereitet, Kontoaktivierung noetig"
+TB10-03,"10 - Marketing","Realer Markttest-Stand (0 Fremdkaeufe seit 5 Monaten)",N/A,DOCUMENTED,"tekmesis-agenten/firma/firma.yaml"
