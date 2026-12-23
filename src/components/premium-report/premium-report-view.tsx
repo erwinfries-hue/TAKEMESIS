@@ -146,7 +146,13 @@ export function PremiumReportView({
 
       {/* Evidence Passport — moved up from the old confidence section so it's prominent, not buried in detail */}
       <section id="passport" className="scroll-mt-16">
-        <EvidencePassport dict={dict} passport={report.evidencePassport} variant="full" headingLevel="h2" />
+        <EvidencePassport
+          dict={dict}
+          passport={report.evidencePassport}
+          variant="full"
+          headingLevel="h2"
+          confidenceRadarAvailable={confidenceRadar !== null}
+        />
       </section>
 
       {/* Evidence for and against */}

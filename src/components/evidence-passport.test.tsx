@@ -72,4 +72,17 @@ describe("EvidencePassport", () => {
     render(<EvidencePassport dict={dict} passport={passport} variant="full" />);
     expect(screen.getByText(dict.evidencePassport.recencyNotAvailable)).toBeInTheDocument();
   });
+
+  it("points to the confidence radar chart instead of claiming 'not reported' once that chart has real data (Final-Launch-Audit, 2026-12-23: the two must not contradict each other on the same report page)", () => {
+    render(
+      <EvidencePassport
+        dict={dict}
+        passport={basePassport}
+        variant="full"
+        confidenceRadarAvailable
+      />,
+    );
+    expect(screen.getAllByText(dict.evidencePassport.seeConfidenceRadarNote)).toHaveLength(2);
+    expect(screen.queryByText(dict.evidencePassport.notReportedNote)).not.toBeInTheDocument();
+  });
 });

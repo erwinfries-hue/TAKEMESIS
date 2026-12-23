@@ -496,7 +496,8 @@
     "integrityUnknownNote": "Pour {count} étude(s) sur {total}, aucune information sur le statut de correction/rétractation n'a été fournie par la source — ce n'est pas un signe de problème, mais ce n'est pas non plus une vérification confirmée.",
     "consistencyLabel": "Cohérence des résultats",
     "transferabilityLabel": "Transférabilité",
-    "notReportedNote": "Non indiqué — disponible avec la synthèse assistée par IA dans une prochaine étape."
+    "notReportedNote": "Non indiqué — disponible avec la synthèse assistée par IA dans une prochaine étape.",
+    "seeConfidenceRadarNote": "Voir le graphique « Certitude de l'évidence » plus bas."
   },
   "glossaryDefinitions": {
     "meta_analysis": "Combine les résultats de plusieurs études à l'aide de méthodes statistiques pour aboutir à une conclusion globale — souvent considérée comme méthodologiquement particulièrement solide lorsque les études combinées le sont elles-mêmes.",

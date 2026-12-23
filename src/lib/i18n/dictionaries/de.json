@@ -496,7 +496,8 @@
     "integrityUnknownNote": "Für {count} von {total} Studien liegt keine Angabe zum Korrektur-/Rückzugsstatus vor — das ist kein Hinweis auf ein Problem, aber auch keine bestätigte Prüfung.",
     "consistencyLabel": "Konsistenz der Ergebnisse",
     "transferabilityLabel": "Übertragbarkeit",
-    "notReportedNote": "Nicht angegeben — folgt mit der KI-gestützten Synthese in einem späteren Ausbauschritt."
+    "notReportedNote": "Nicht angegeben — folgt mit der KI-gestützten Synthese in einem späteren Ausbauschritt.",
+    "seeConfidenceRadarNote": "Siehe Diagramm „Evidenzsicherheit“ weiter unten."
   },
   "glossaryDefinitions": {
     "meta_analysis": "Fasst die Ergebnisse mehrerer Studien mit statistischen Methoden zu einer Gesamtaussage zusammen — gilt methodisch oft als besonders belastbar, wenn die zusammengefassten Studien selbst solide sind.",

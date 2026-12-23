@@ -17,23 +17,30 @@ import { MetricLabel } from "@/components/metric-label";
  * format shown identically in the free teaser (compact) and the paid report
  * (full), so the same dimensions are learnable across every search rather
  * than being scattered one-off stats. "compact" shows only what's cheap to
- * scan pre-purchase; "full" adds the paid-only dimensions plus the two the
- * catalog envisioned but this pipeline can't yet compute honestly
- * (consistency, transferability — both need AI-based structured extraction
- * that isn't wired up), shown as an explicit "not reported" rather than
- * invented.
+ * scan pre-purchase; "full" adds the paid-only dimensions plus consistency
+ * and transferability, shown as an explicit "not reported" when neither this
+ * pipeline's structural signals nor the AI-based claim verification have run
+ * yet — never invented. When they *have* run, Phase 3's confidence radar
+ * (SynthesisConfidenceRadarChart, further down the same full report) already
+ * computes these same two concepts (as "Konsistenz"/"Populationsabdeckung")
+ * with real percentages: this card must not keep claiming "not reported" in
+ * that case, or the same report contradicts itself on the same page. Final-
+ * Launch-Audit finding, 2026-12-23: caller passes confidenceRadarAvailable.
  */
 export function EvidencePassport({
   dict,
   passport,
   variant = "compact",
   headingLevel = "h3",
+  confidenceRadarAvailable = false,
 }: {
   dict: Dictionary;
   passport: EvidencePassportData;
   variant?: "compact" | "full";
   /** "h2" when this card is its own top-level report section (no separate page heading above it); "h3" (default) when nested under a page heading, as in the free teaser. */
   headingLevel?: "h2" | "h3";
+  /** True once buildSynthesisConfidenceRadar(report) returned non-null for this report — i.e. the radar chart further down already shows real consistency/population-coverage numbers, so this card should point there instead of saying "not reported". Ignored for variant "compact" (it never renders these two fields). */
+  confidenceRadarAvailable?: boolean;
 }) {
   const p = dict.evidencePassport;
   const Heading = headingLevel;
@@ -106,11 +113,15 @@ export function EvidencePassport({
             </div>
             <div>
               <MetricLabel Icon={ConsistencyIcon}>{p.consistencyLabel}</MetricLabel>
-              <dd className="text-sm text-brand-neutral-600">{p.notReportedNote}</dd>
+              <dd className="text-sm text-brand-neutral-600">
+                {confidenceRadarAvailable ? p.seeConfidenceRadarNote : p.notReportedNote}
+              </dd>
             </div>
             <div>
               <MetricLabel Icon={TransferabilityIcon}>{p.transferabilityLabel}</MetricLabel>
-              <dd className="text-sm text-brand-neutral-600">{p.notReportedNote}</dd>
+              <dd className="text-sm text-brand-neutral-600">
+                {confidenceRadarAvailable ? p.seeConfidenceRadarNote : p.notReportedNote}
+              </dd>
             </div>
           </>
         )}

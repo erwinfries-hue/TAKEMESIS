@@ -493,7 +493,8 @@
     "integrityUnknownNote": "For {count} of {total} studies, no correction/retraction status was reported by the source — this isn't a sign of a problem, but it isn't a confirmed check either.",
     "consistencyLabel": "Consistency of results",
     "transferabilityLabel": "Transferability",
-    "notReportedNote": "Not reported — coming with AI-based synthesis in a later build-out step."
+    "notReportedNote": "Not reported — coming with AI-based synthesis in a later build-out step.",
+    "seeConfidenceRadarNote": "See the \"Evidence Confidence\" chart further below."
   },
   "glossaryDefinitions": {
     "meta_analysis": "Statistically combines the results of multiple studies into one overall estimate — often considered particularly robust evidence when the underlying studies are themselves sound.",
