@@ -13,6 +13,7 @@ const baseProfile: PremiumStudyProfile = {
   sourceUrl: "https://openalex.org/W123",
   doi: "10.1234/example",
   dataCompleteness: "abstract",
+  studySubject: "unknown",
   population: null,
   intervention: null,
   outcome: null,
@@ -72,5 +73,23 @@ describe("StudyProfileCard", () => {
 
     expect(screen.getByText("NCBI PubMed")).toBeInTheDocument();
     expect(screen.queryByText("ncbi_pubmed")).not.toBeInTheDocument();
+  });
+
+  it("shows the non-AI animal-study warning when studySubject is 'animal' (Final-Launch-Audit L-10/BUG-04) — renders even with no AI enrichment at all", () => {
+    render(<StudyProfileCard dict={dict} profile={{ ...baseProfile, studySubject: "animal" }} />);
+
+    expect(screen.getByText(dict.premiumReportPage.profileAnimalStudyWarning)).toBeInTheDocument();
+  });
+
+  it("shows no animal-study warning when studySubject is 'human' or 'unknown'", () => {
+    render(<StudyProfileCard dict={dict} profile={{ ...baseProfile, studySubject: "human" }} />);
+    expect(
+      screen.queryByText(dict.premiumReportPage.profileAnimalStudyWarning),
+    ).not.toBeInTheDocument();
+
+    render(<StudyProfileCard dict={dict} profile={{ ...baseProfile, studySubject: "unknown" }} />);
+    expect(
+      screen.queryByText(dict.premiumReportPage.profileAnimalStudyWarning),
+    ).not.toBeInTheDocument();
   });
 });

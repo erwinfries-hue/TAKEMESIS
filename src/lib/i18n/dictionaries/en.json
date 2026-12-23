@@ -684,6 +684,8 @@
     "profileFundingLabel": "Funding/conflicts of interest",
     "profileNotReportedFieldsLabel": "Not reported: {{fields}}",
     "profileProvenanceLabel": "Source",
+    "profileAnimalStudyWarning": "Animal study — not direct human evidence",
+    "sourceAnimalStudyLabel": "Animal study",
     "synthesisHeading": "Integrated Synthesis",
     "confidenceHeading": "Evidence Confidence",
     "confidenceRadarCaption": "Structural components of evidence confidence",

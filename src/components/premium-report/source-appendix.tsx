@@ -30,6 +30,13 @@ export function SourceAppendix({
               source.citation
             )}
             {source.doi ? ` · DOI: ${source.doi}` : ""}
+            {/* Final-Launch-Audit L-10/BUG-04: same non-AI warning as
+                StudyProfileCard, see study-subject.ts. */}
+            {source.studySubject === "animal" && (
+              <span className="ml-1 font-medium text-brand-warning-600">
+                ({dict.premiumReportPage.sourceAnimalStudyLabel})
+              </span>
+            )}
           </li>
         ))}
       </ol>

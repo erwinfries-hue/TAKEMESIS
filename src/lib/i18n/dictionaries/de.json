@@ -687,6 +687,8 @@
     "profileFundingLabel": "Förderung/Interessenkonflikte",
     "profileNotReportedFieldsLabel": "Keine Angabe zu: {{fields}}",
     "profileProvenanceLabel": "Quelle",
+    "profileAnimalStudyWarning": "Tierstudie — keine direkte Humanevidenz",
+    "sourceAnimalStudyLabel": "Tierstudie",
     "synthesisHeading": "Integrierte Synthese",
     "confidenceHeading": "Evidenzsicherheit",
     "confidenceRadarCaption": "Strukturelle Teilaspekte der Evidenzsicherheit",

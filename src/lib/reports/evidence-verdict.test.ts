@@ -340,6 +340,7 @@ function makeProfile(overrides: { population?: string | null; intervention?: str
     sourceUrl: null,
     doi: null,
     dataCompleteness: "abstract" as const,
+    studySubject: "unknown" as const,
     population: overrides.population ?? null,
     intervention: overrides.intervention ?? null,
     outcome: null,

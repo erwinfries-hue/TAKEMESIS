@@ -687,6 +687,8 @@
     "profileFundingLabel": "Financement/conflits d'intérêts",
     "profileNotReportedFieldsLabel": "Non renseigné : {{fields}}",
     "profileProvenanceLabel": "Source",
+    "profileAnimalStudyWarning": "Étude animale — pas une preuve humaine directe",
+    "sourceAnimalStudyLabel": "Étude animale",
     "synthesisHeading": "Synthèse intégrée",
     "confidenceHeading": "Certitude de l'évidence",
     "confidenceRadarCaption": "Composantes structurelles de la certitude de l'évidence",

@@ -38,6 +38,7 @@ function makeSourceEntry(overrides: Partial<PremiumSourceEntry> = {}): PremiumSo
     doi: "10.1/known",
     sourceUrl: "https://example.com/known",
     source: "openalex",
+    studySubject: "unknown",
     authors: ["Fixture Author"],
     year: 2020,
     title: "Fixture Study",

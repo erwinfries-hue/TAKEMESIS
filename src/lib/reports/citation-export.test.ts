@@ -8,6 +8,7 @@ function entry(overrides: Partial<PremiumSourceEntry> = {}): PremiumSourceEntry 
     doi: "10.1000/fixture.001",
     sourceUrl: "https://example.org/fixture-1",
     source: "openalex",
+    studySubject: "unknown",
     authors: ["Jeffrey D. Karpicke", "Janell R. Blunt"],
     year: 2011,
     title: "Retrieval Practice Produces More Learning",

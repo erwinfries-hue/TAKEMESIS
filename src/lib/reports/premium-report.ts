@@ -6,6 +6,7 @@ import type {
   SourceId,
 } from "@/lib/source-adapters/types";
 import type { SearchRunResult } from "@/lib/search/run-search";
+import { deriveStudySubject, type StudySubject } from "@/lib/search/study-subject";
 import type { EligibilityAssessment } from "@/lib/eligibility/eligibility";
 import { deriveConfidenceLabel, type ConfidenceLabel } from "@/lib/eligibility/teaser";
 import { buildEvidencePassport, type EvidencePassportData } from "@/lib/eligibility/evidence-passport";
@@ -67,6 +68,8 @@ export interface PremiumComparisonRow {
   year: number | null;
   design: PublicationType;
   dataCompleteness: DataCompleteness;
+  /** Same non-AI signal as PremiumStudyProfile.studySubject — see its doc comment (L-10/BUG-04). */
+  studySubject: StudySubject;
   sourceUrl: string | null;
   outcome: string | null;
   effectEstimate: string | null;
@@ -81,6 +84,13 @@ export interface PremiumStudyProfile {
   sourceUrl: string | null;
   doi: string | null;
   dataCompleteness: DataCompleteness;
+  /**
+   * Final-Launch-Audit L-10/BUG-04: a non-AI, structural signal (see
+   * study-subject.ts) that persists through enrichPremiumReportWithAi
+   * unchanged (nothing there touches this field), so a reader can tell an
+   * animal study from human evidence even when AI enrichment never ran.
+   */
+  studySubject: StudySubject;
   population: string | null;
   intervention: string | null;
   outcome: string | null;
@@ -95,6 +105,8 @@ export interface PremiumSourceEntry {
   doi: string | null;
   sourceUrl: string | null;
   source: SourceId;
+  /** Same non-AI signal as PremiumStudyProfile.studySubject — see its doc comment (L-10/BUG-04). */
+  studySubject: StudySubject;
   /** Structured fields for citation export (BibTeX/RIS) — same underlying data as `citation`, just not pre-joined into prose. */
   authors: string[];
   year: number | null;
@@ -185,6 +197,7 @@ export function buildPremiumReportData(params: BuildPremiumReportParams): Premiu
       year: record.year,
       design: record.publicationType,
       dataCompleteness: record.dataCompleteness,
+      studySubject: deriveStudySubject(record),
       sourceUrl: record.sourceUrl,
       outcome: null,
       effectEstimate: null,
@@ -198,6 +211,7 @@ export function buildPremiumReportData(params: BuildPremiumReportParams): Premiu
       sourceUrl: record.sourceUrl,
       doi: record.doi,
       dataCompleteness: record.dataCompleteness,
+      studySubject: deriveStudySubject(record),
       population: null,
       intervention: null,
       outcome: null,
@@ -215,6 +229,7 @@ export function buildPremiumReportData(params: BuildPremiumReportParams): Premiu
       doi: record.doi,
       sourceUrl: record.sourceUrl,
       source: record.source,
+      studySubject: deriveStudySubject(record),
       authors: record.authors,
       year: record.year,
       title: record.title,

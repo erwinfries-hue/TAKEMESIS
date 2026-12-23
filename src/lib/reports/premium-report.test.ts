@@ -203,4 +203,31 @@ describe("buildPremiumReportData", () => {
     });
     expect(overridden.reportVersion).toBe("custom-v2");
   });
+
+  it("sets studySubject structurally (no AI involved) on profiles/comparison/sources, so an animal study is never silently indistinguishable from human evidence (Final-Launch-Audit L-10/BUG-04)", () => {
+    const records = [
+      makeRecord({
+        title: "Stem cell therapy improves cardiac function",
+        meshHeadings: ["Animals", "Swine"],
+      }),
+      makeRecord({
+        title: "Creatine supplementation in healthy adults",
+        meshHeadings: ["Humans"],
+      }),
+      makeRecord({
+        title: "A scoping review of creatine supplementation",
+        meshHeadings: undefined,
+      }),
+    ];
+    const result = fakeSearchResult(records);
+    const report = buildPremiumReportData({
+      searchResult: result,
+      eligibility: assessEligibility(result),
+      locale: "de",
+    });
+
+    expect(report.profiles.map((p) => p.studySubject)).toEqual(["animal", "human", "unknown"]);
+    expect(report.comparison.map((c) => c.studySubject)).toEqual(["animal", "human", "unknown"]);
+    expect(report.sources.map((s) => s.studySubject)).toEqual(["animal", "human", "unknown"]);
+  });
 });

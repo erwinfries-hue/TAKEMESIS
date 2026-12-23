@@ -111,6 +111,40 @@ describe("enrichPremiumReportWithAi (AI_EXTRACTION_ENABLED=true, mocked env)", (
     expect(enriched.keyFindings).toBeNull();
     expect(enriched.synthesisAvailable).toBe(false);
   });
+
+  it("never touches the structural studySubject signal — AI extraction has no concept of it (Final-Launch-Audit L-10/BUG-04)", async () => {
+    const animalRecord = makeRecord({
+      title: "Stem cell therapy improves cardiac function",
+      meshHeadings: ["Animals", "Swine"],
+    });
+    const scored = [{ deduped: { record: animalRecord, mergedFromSources: [animalRecord.source] }, score: 0 }];
+    const result: SearchRunResult = {
+      ...fakeSearchResult().result,
+      rankedIncluded: scored,
+      detailed: scored,
+    };
+    const report = buildPremiumReportData({
+      searchResult: result,
+      eligibility: assessEligibility(result),
+      locale: "de",
+    });
+    expect(report.profiles[0].studySubject).toBe("animal");
+
+    const extractStudyFields = vi.fn().mockResolvedValue(FIELDS);
+    const synthesizeReport = vi.fn().mockResolvedValue(SYNTHESIS);
+
+    const enriched = await enrichPremiumReportWithAi(
+      { report, detailedRecords: [animalRecord] },
+      { extractStudyFields, synthesizeReport, verifyClaims: vi.fn() },
+    );
+
+    // Even though AI extraction ran and replaced population/outcome/etc.,
+    // the animal flag — which AI extraction knows nothing about — is still
+    // there afterwards, exactly as the structural build set it.
+    expect(enriched.profiles[0].studySubject).toBe("animal");
+    expect(enriched.comparison[0].studySubject).toBe("animal");
+    expect(enriched.sources[0].studySubject).toBe("animal");
+  });
 });
 
 describe("enrichPremiumReportWithAi — study cache (read-through)", () => {

@@ -36,6 +36,15 @@ export function StudyProfileCard({
         {dict.premiumReportPage.profileDesignLabel}:
         <StudyDesignBadge type={profile.design} dict={dict} />
       </p>
+      {/* Final-Launch-Audit L-10/BUG-04: a non-AI, structural warning —
+          renders even when AI enrichment never ran, so an animal study is
+          never mistaken for direct human evidence (CLAUDE.md evidence-
+          integrity rule). See study-subject.ts for how this is derived. */}
+      {profile.studySubject === "animal" && (
+        <p className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-brand-warning-600 bg-brand-warning-100 px-3 py-1 text-xs font-medium text-brand-warning-600">
+          {dict.premiumReportPage.profileAnimalStudyWarning}
+        </p>
+      )}
 
       {reportedFields.length > 0 && (
         <dl className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
