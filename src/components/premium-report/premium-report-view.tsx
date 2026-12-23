@@ -134,7 +134,7 @@ export function PremiumReportView({
             ))}
           </ul>
         ) : (
-          <PendingAiNotice dict={dict} />
+          <PendingAiNotice dict={dict} noStudiesIncluded={report.includedCount === 0} />
         )}
       </section>
 

@@ -703,6 +703,7 @@
     "notReported": "Non indiqué",
     "pendingAiHeading": "Pas encore disponible",
     "pendingAiNote": "Cette section nécessite une extraction et une synthèse assistées par IA qui ne sont pas encore connectées (aucune clé API Anthropic configurée). Elle sera complétée dès que cette fonctionnalité sera disponible — d'ici là, aucun contenu n'est inventé.",
+    "pendingAiNoteNoStudies": "Aucune étude n'a été incluse pour cette question — il n'y a donc rien à synthétiser. Cela ne tient pas à une connexion IA manquante.",
     "pendingAiShort": "Suivra avec la synthèse assistée par IA, dès qu'elle sera disponible.",
     "printCta": "Enregistrer en PDF / imprimer",
     "exportCitationsHeading": "Exporter la liste des études",

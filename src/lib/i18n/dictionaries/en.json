@@ -700,6 +700,7 @@
     "notReported": "Not reported",
     "pendingAiHeading": "Not yet available",
     "pendingAiNote": "This section requires AI-based extraction or synthesis that isn't connected yet (no Anthropic API key configured). It will be filled in once that capability is available — until then, nothing here is invented.",
+    "pendingAiNoteNoStudies": "No study was included for this question, so there is nothing to synthesize. This isn't a matter of a missing AI connection.",
     "pendingAiShort": "Coming with AI-based synthesis once available.",
     "exportCitationsHeading": "Export study list",
     "exportBibtexCta": "As BibTeX",
