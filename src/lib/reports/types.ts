@@ -49,6 +49,18 @@ export interface Report {
    * key findings.
    */
   claimAuditorSubClaims: string[] | null;
+  /**
+   * Sanitized marketing-link code from the `?w=` query parameter (e.g.
+   * "forum-kreatin-a"), captured at draft-creation time on /search —
+   * either directly or forwarded from an Evidence Library page's "read
+   * the full report" link (go-to-market test sprint, 2026-12-23, see
+   * ablage/vermarktung/test-sprint-konzept.md in tekmesis-agenten). Null
+   * for a direct/organic visit with no campaign code. Lets Controlling
+   * attribute a purchase to the post/channel that drove it — previously
+   * there was no way to tell which marketing channel, if any, led to a
+   * given report.
+   */
+  campaignSource: string | null;
 }
 
 export interface CreateReportInput {
@@ -65,4 +77,6 @@ export interface CreateReportInput {
   previewPayload: TeaserData;
   /** See Report.claimAuditorSubClaims. Omitted (stays null) for the normal question flow. */
   claimAuditorSubClaims?: string[] | null;
+  /** See Report.campaignSource. Omitted (stays null) when there was no `?w=` code. */
+  campaignSource?: string | null;
 }

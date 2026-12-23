@@ -39,6 +39,7 @@ import { checkResearchability } from "@/lib/classification/researchability";
 import { checkSingleQuestion } from "@/lib/classification/single-question-check";
 import { MultipleQuestionsNotice } from "@/components/multiple-questions-notice";
 import { track } from "@/lib/analytics/track";
+import { sanitizeCampaignParam } from "@/lib/analytics/campaign";
 import { RecordSearchHistory } from "@/components/record-search-history";
 
 export async function generateMetadata({
@@ -87,6 +88,14 @@ export default async function SearchPage({
      * stays correct for every other unprefixed page).
      */
     locale?: string;
+    /**
+     * Test-Sprint campaign attribution (2026-12-23, ablage/vermarktung/
+     * test-sprint-konzept.md in tekmesis-agenten): sanitized `?w=` code
+     * carried over from a marketing link (e.g. /evidence/[slug]'s CTA).
+     * Never trusted raw — always passed through sanitizeCampaignParam
+     * before use, same as every other "comes from a URL" value above.
+     */
+    w?: string | string[];
   }>;
 }) {
   const {
@@ -99,8 +108,10 @@ export default async function SearchPage({
     claimOriginal,
     claimSubClaim,
     locale: explicitLocale,
+    w,
   } = await searchParams;
   const locale = explicitLocale && isLocale(explicitLocale) ? explicitLocale : await getLocale();
+  const campaign = sanitizeCampaignParam(w);
   const dict = getDictionary(locale);
   let question = q?.trim() ?? "";
   // Defensive cap independent of claim-decomposition.ts's own schema limits
@@ -204,7 +215,10 @@ export default async function SearchPage({
   // visitor who got this far submitted an actual, non-empty, non-high-risk
   // question (as opposed to "landing_viewed" on the homepage, which fires
   // on every visit regardless of intent).
-  await track({ eventName: "question_submitted", metadata: { locale } });
+  await track({
+    eventName: "question_submitted",
+    metadata: { locale, ...(campaign ? { campaign } : {}) },
+  });
 
   // Computed early (not just before checkResearchability/checkFreeSearchLimit
   // below) because the single-question check right below also needs it.
@@ -485,6 +499,7 @@ export default async function SearchPage({
       searchStats: buildSearchStatsSummary(searchResult),
       previewPayload: teaser,
       claimAuditorSubClaims,
+      campaignSource: campaign,
     });
     await transitionReportStatus(reportRepository, created.id, "preview_ready");
     reportId = created.id;

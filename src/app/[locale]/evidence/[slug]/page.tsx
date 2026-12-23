@@ -6,8 +6,13 @@ import { buildLocaleAlternates } from "@/lib/i18n/metadata";
 import type { Locale } from "@/lib/i18n/config";
 import { evidenceChecks, getEvidenceCheck, evidenceCheckCopy } from "@/content/evidence-checks";
 import { EvidenceVerdictBadge } from "@/components/evidence-verdict-badge";
+import { track } from "@/lib/analytics/track";
+import { sanitizeCampaignParam } from "@/lib/analytics/campaign";
 
-type PageParams = { params: Promise<{ locale: Locale; slug: string }> };
+type PageParams = {
+  params: Promise<{ locale: Locale; slug: string }>;
+  searchParams: Promise<{ w?: string | string[] }>;
+};
 
 /**
  * Real entries now exist (LAUNCH_V2_PLAN.md PKG-12 follow-up, 2026-12-22):
@@ -35,8 +40,9 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
   };
 }
 
-export default async function EvidenceCheckPage({ params }: PageParams) {
+export default async function EvidenceCheckPage({ params, searchParams }: PageParams) {
   const { locale, slug } = await params;
+  const { w } = await searchParams;
   const dict = getDictionary(locale);
   const check = getEvidenceCheck(slug);
 
@@ -48,6 +54,21 @@ export default async function EvidenceCheckPage({ params }: PageParams) {
   const v = dict.evidenceCheckPage;
   const verdictLabel = dict.premiumReportPage.evidenceVerdictLabels[check.verdict];
   const verdictDescription = dict.premiumReportPage.evidenceVerdictDescriptions[check.verdict];
+
+  // Test-Sprint campaign attribution (2026-12-23, ablage/vermarktung/test-sprint-konzept.md
+  // in tekmesis-agenten): the `?w=` code on marketing links was never read or
+  // tracked anywhere before this — Vermarktung's own drafts already flagged the gap.
+  // Captured here (an evidence check is the landing page most marketing drafts link
+  // to) and carried through to /search so the eventual purchase's Report row can
+  // attribute back to a channel/post.
+  const campaign = sanitizeCampaignParam(w);
+  await track({
+    eventName: "landing_viewed",
+    metadata: { locale, ...(campaign ? { campaign, entryPage: "evidence_check" } : {}) },
+  });
+  const ctaHref = `/search?q=${encodeURIComponent(copy.question)}&locale=${locale}${
+    campaign ? `&w=${campaign}` : ""
+  }`;
 
   return (
     <main className="flex flex-1 flex-col items-center gap-8 px-6 py-16 sm:px-10">
@@ -112,7 +133,7 @@ export default async function EvidenceCheckPage({ params }: PageParams) {
             // isn't set yet on a first-ever visit in this browser (new
             // tab, private window, shared link), silently defaulting to
             // German under a non-German question.
-            href={`/search?q=${encodeURIComponent(copy.question)}&locale=${locale}`}
+            href={ctaHref}
             className="mt-3 inline-block rounded-full bg-brand-navy-900 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-navy-800"
           >
             {v.ctaButton}

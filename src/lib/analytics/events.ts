@@ -63,6 +63,10 @@ const ALLOWED_METADATA_KEYS = new Set([
   "rating",
   "issueCategory",
   "newStudyCount",
+  /** Sanitized `?w=` marketing-link code (e.g. "forum-kreatin-a") — go-to-market test sprint, 2026-12-23. Never the raw query string; see sanitizeCampaignParam. */
+  "campaign",
+  /** Which page first captured the campaign code for this visit ("evidence_check" | "homepage" | "search") — lets a later funnel analysis tell a direct /search visit from one that arrived via an Evidence Library post. */
+  "entryPage",
 ]);
 
 export function sanitizeMetadata(metadata: AnalyticsMetadata | undefined): AnalyticsMetadata {

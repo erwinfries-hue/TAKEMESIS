@@ -36,6 +36,7 @@ interface ReportRow {
   confirmation_email_sent_at: string | null;
   last_update_check_at: string | null;
   claim_auditor_sub_claims: string[] | null;
+  campaign_source: string | null;
 }
 
 function toDomain(row: ReportRow): Report {
@@ -65,6 +66,7 @@ function toDomain(row: ReportRow): Report {
     confirmationEmailSentAt: row.confirmation_email_sent_at,
     lastUpdateCheckAt: row.last_update_check_at,
     claimAuditorSubClaims: row.claim_auditor_sub_claims,
+    campaignSource: row.campaign_source,
   };
 }
 
@@ -96,6 +98,7 @@ function toRowPatch(patch: Partial<Omit<Report, "id" | "createdAt">>): Record<st
   if (patch.lastUpdateCheckAt !== undefined) row.last_update_check_at = patch.lastUpdateCheckAt;
   if (patch.claimAuditorSubClaims !== undefined)
     row.claim_auditor_sub_claims = patch.claimAuditorSubClaims;
+  if (patch.campaignSource !== undefined) row.campaign_source = patch.campaignSource;
   // No DB trigger bumps this on UPDATE (only `default now()` on INSERT), and
   // the in-memory repository always sets it — without this, updatedAt would
   // stay frozen at creation time forever, silently breaking anything that
@@ -120,6 +123,7 @@ export class SupabaseReportRepository implements ReportRepository {
         search_stats: input.searchStats,
         preview_payload: input.previewPayload,
         claim_auditor_sub_claims: input.claimAuditorSubClaims ?? null,
+        campaign_source: input.campaignSource ?? null,
       })
       .select()
       .single();

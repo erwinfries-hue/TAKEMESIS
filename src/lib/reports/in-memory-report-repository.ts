@@ -34,6 +34,7 @@ export class InMemoryReportRepository implements ReportRepository {
       confirmationEmailSentAt: null,
       lastUpdateCheckAt: null,
       claimAuditorSubClaims: input.claimAuditorSubClaims ?? null,
+      campaignSource: input.campaignSource ?? null,
     };
     this.reports.set(report.id, report);
     return report;
