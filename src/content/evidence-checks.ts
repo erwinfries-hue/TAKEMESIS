@@ -340,7 +340,7 @@ export const evidenceChecks: EvidenceCheck[] = [
   {
     slug: "kaffee-lebenserwartung",
     verdict: "partially_supported",
-    lastUpdated: "2026-12-19",
+    lastUpdated: "2026-12-23",
     sources: [
       {
         authors: "Guangcan Yan, Xiaoqi Dai, Yun Yan, Jie Yan, Wei Tian, Rui Jiang",
@@ -362,21 +362,21 @@ export const evidenceChecks: EvidenceCheck[] = [
     de: {
       question: "Verbessert Kaffee die Lebenserwartung?",
       shortAnswer:
-        "Eine grosse US-amerikanische Kohortenstudie (NHANES, über 43'000 Teilnehmende) fand einen Zusammenhang zwischen moderatem Kaffeekonsum (rund 1–2 Tassen täglich) und einer um rund 2 Jahre höheren Lebenserwartung, grösstenteils erklärt durch weniger Herz-Kreislauf-Todesfälle. Eine Übersichtsarbeit bestätigt, dass regelmässiger Kaffeekonsum das Gesamtsterberisiko senkt, weist aber darauf hin, dass der Effekt auf das Risiko für koronare Herzkrankheit je nach Geschlecht unterschiedlich ausfallen kann.",
+        "Eine grosse US-amerikanische Kohortenstudie (NHANES, über 43'000 Teilnehmende) fand einen Zusammenhang zwischen moderatem Kaffeekonsum (rund 1–2 Tassen täglich) und einer um rund 2 Jahre höheren Lebenserwartung, zu rund 30 % erklärt durch weniger Herz-Kreislauf-Todesfälle. Eine Übersichtsarbeit bestätigt, dass regelmässiger Kaffeekonsum mit einem tieferen Gesamtsterberisiko verbunden ist, weist aber darauf hin, dass der Effekt auf das Risiko für koronare Herzkrankheit je nach Geschlecht unterschiedlich ausfallen kann.",
       keyLimitation:
         "Es handelt sich um Beobachtungsstudien, die einen statistischen Zusammenhang zeigen, aber keine Kausalität beweisen können — andere, mit Kaffeekonsum verbundene Lebensstilfaktoren könnten einen Teil des gefundenen Effekts erklären.",
     },
     en: {
       question: "Does coffee improve life expectancy?",
       shortAnswer:
-        "A large US cohort study (NHANES, over 43,000 participants) found an association between moderate coffee consumption (around 1-2 cups a day) and roughly 2 additional years of life expectancy, largely explained by fewer cardiovascular deaths. A review confirms that regular coffee consumption is linked to lower overall mortality risk, but notes the effect on coronary heart disease risk may differ by sex.",
+        "A large US cohort study (NHANES, over 43,000 participants) found an association between moderate coffee consumption (around 1-2 cups a day) and roughly 2 additional years of life expectancy, with around 30% explained by fewer cardiovascular deaths. A review confirms that regular coffee consumption is linked to lower overall mortality risk, but notes the effect on coronary heart disease risk may differ by sex.",
       keyLimitation:
         "These are observational studies, which show a statistical association but cannot prove causation — other lifestyle factors linked to coffee consumption could explain part of the effect found.",
     },
     fr: {
       question: "Le café améliore-t-il l'espérance de vie ?",
       shortAnswer:
-        "Une vaste étude de cohorte américaine (NHANES, plus de 43 000 participants) a trouvé une association entre une consommation modérée de café (environ 1 à 2 tasses par jour) et une espérance de vie supérieure d'environ 2 ans, en grande partie expliquée par une baisse des décès d'origine cardiovasculaire. Une revue confirme qu'une consommation régulière de café est associée à un risque de mortalité globale plus faible, mais note que l'effet sur le risque de maladie coronarienne peut différer selon le sexe.",
+        "Une vaste étude de cohorte américaine (NHANES, plus de 43 000 participants) a trouvé une association entre une consommation modérée de café (environ 1 à 2 tasses par jour) et une espérance de vie supérieure d'environ 2 ans, expliquée à environ 30 % par une baisse des décès d'origine cardiovasculaire. Une revue confirme qu'une consommation régulière de café est associée à un risque de mortalité globale plus faible, mais note que l'effet sur le risque de maladie coronarienne peut différer selon le sexe.",
       keyLimitation:
         "Il s'agit d'études observationnelles, qui montrent une association statistique mais ne peuvent pas prouver un lien de causalité — d'autres facteurs de mode de vie liés à la consommation de café pourraient expliquer une partie de l'effet observé.",
     },
