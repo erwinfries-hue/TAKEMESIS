@@ -562,7 +562,18 @@ export const topics: Topic[] = [
       description:
         "Fragen zu nachhaltigem Verhalten, Klimawandel und dessen messbarer Wirkung im Alltag.",
       examples: [
-        "Welchen Einfluss hat Mobilität auf die Nachhaltigkeit?",
+        // Replaced 2026-12-23 (Test-Sprint, erster Nicht-Gesundheits-Post):
+        // the original "Welchen Einfluss hat Mobilität auf die
+        // Nachhaltigkeit?" contributed no vocabulary not already covered
+        // by the other mobility example below, while this exact live
+        // question ("Ist ein Elektroauto umweltfreundlicher als ein
+        // benzinbetriebenes Auto?") scored a flat zero in classifyDomain()
+        // — no mobility/vehicle vocabulary existed anywhere in this
+        // topic's name/description/examples, same failure mode as the
+        // "Klimawandel" gap below. Kept short (no "über"/"Lebenszyklus")
+        // to avoid "über" itself tipping an unrelated question's domain
+        // score purely on that connector word (see domain.test.ts).
+        "Ist ein Elektroauto umweltfreundlicher als ein Auto mit Verbrennungsmotor?",
         "Welche Verpackungsalternativen schneiden in Studien besser ab?",
         "Welche Mobilitätsformen haben den grössten messbaren ökologischen Effekt?",
         "Wie wirksam ist Recycling im Vergleich zu Konsumreduktion?",
@@ -579,7 +590,7 @@ export const topics: Topic[] = [
       description:
         "Questions about sustainable behavior, climate change, and its measurable everyday impact.",
       examples: [
-        "What influence does mobility have on sustainability?",
+        "Is an electric car more environmentally friendly than a car with a combustion engine?",
         "Which packaging alternatives perform better in studies?",
         "Which mobility choices have the largest measurable ecological effect?",
         "How effective is recycling compared to reducing consumption?",
@@ -596,7 +607,7 @@ export const topics: Topic[] = [
       description:
         "Questions sur les comportements durables, le changement climatique et leur effet mesurable au quotidien.",
       examples: [
-        "Quelle influence la mobilité a-t-elle sur la durabilité ?",
+        "Une voiture électrique est-elle plus respectueuse de l'environnement qu'une voiture à moteur thermique ?",
         "Quelles alternatives d'emballage obtiennent de meilleurs résultats dans les études ?",
         "Quels modes de mobilité ont l'effet écologique mesurable le plus important ?",
         "Quelle est l'efficacité du recyclage par rapport à la réduction de la consommation ?",

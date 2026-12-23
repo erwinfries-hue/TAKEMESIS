@@ -181,6 +181,19 @@ describe("buildSearchQuery", () => {
     expect(query).not.toMatch(/\btreiben\b/);
   });
 
+  it("translates electric-vehicle vocabulary (dictionary gap closed 2026-12-23, Test-Sprint: live German question sent 'elektroauto'/'benzinbetriebenes'/'umweltfreundlicher'/'auto' almost entirely untranslated, matching almost nothing in the English-only sources)", async () => {
+    const query = await buildSearchQuery(
+      "Ist ein Elektroauto umweltfreundlicher als ein benzinbetriebenes Auto?",
+      "de",
+    );
+    expect(query).toContain("electric car");
+    expect(query).toContain("more environmentally friendly");
+    expect(query).toContain("gasoline-powered");
+    expect(query).toContain("car");
+    expect(query).not.toMatch(/\belektroauto\b/);
+    expect(query).not.toMatch(/\bbenzinbetriebenes\b/);
+  });
+
   it("falls back to the original question if every token is a stopword", async () => {
     const question = "Wie ist das?";
     expect(await buildSearchQuery(question, "de")).toBe(question);

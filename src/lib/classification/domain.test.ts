@@ -93,4 +93,24 @@ describe("classifyDomain", () => {
     const fr = classifyDomain("Quels facteurs influencent le changement climatique ?", "fr");
     expect(fr[0]?.slug).toBe("umwelt-nachhaltigkeit");
   });
+
+  it("classifies electric-vehicle questions as Umwelt, Nachhaltigkeit & Alltag (content gap closed 2026-12-23, Test-Sprint: no mobility/vehicle vocabulary anywhere in this topic's name/description/examples meant 'Elektroauto'/'Auto'/'Verbrennungsmotor' scored zero overlap against every topic)", () => {
+    const de = classifyDomain(
+      "Ist ein Elektroauto umweltfreundlicher als ein benzinbetriebenes Auto?",
+      "de",
+    );
+    expect(de[0]?.slug).toBe("umwelt-nachhaltigkeit");
+
+    const en = classifyDomain(
+      "Is an electric car more environmentally friendly than a gasoline car?",
+      "en",
+    );
+    expect(en[0]?.slug).toBe("umwelt-nachhaltigkeit");
+
+    const fr = classifyDomain(
+      "Une voiture électrique est-elle plus respectueuse de l'environnement qu'une voiture à essence ?",
+      "fr",
+    );
+    expect(fr[0]?.slug).toBe("umwelt-nachhaltigkeit");
+  });
 });

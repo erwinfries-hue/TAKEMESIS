@@ -434,6 +434,31 @@ export const DE_EN_DICTIONARY: Record<string, string> = {
   treibt: "drives",
   antreiben: "drive",
   treiber: "drivers",
+  // Content gap closed 2026-12-23 (Test-Sprint, first non-health post):
+  // "Ist ein Elektroauto umweltfreundlicher als ein benzinbetriebenes
+  // Auto?" sent almost entirely untranslated German nouns to the 4
+  // (English-only) sources — same failure mode as the "Klimawandel" gap
+  // above, just for everyday mobility vocabulary instead of climate terms.
+  elektroauto: "electric car",
+  elektroautos: "electric cars",
+  elektrofahrzeug: "electric vehicle",
+  elektrofahrzeuge: "electric vehicles",
+  benziner: "gasoline car",
+  benzin: "gasoline",
+  benzinbetrieben: "gasoline-powered",
+  benzinbetriebenes: "gasoline-powered",
+  benzinbetriebener: "gasoline-powered",
+  diesel: "diesel",
+  verbrennungsmotor: "combustion engine",
+  fahrzeug: "vehicle",
+  fahrzeuge: "vehicles",
+  auto: "car",
+  autos: "cars",
+  umweltfreundlich: "environmentally friendly",
+  umweltfreundlicher: "more environmentally friendly",
+  lebenszyklus: "life cycle",
+  batterie: "battery",
+  batterien: "batteries",
 
   // Technologie & Digital Life / Technology & Digital Life
   medien: "media",

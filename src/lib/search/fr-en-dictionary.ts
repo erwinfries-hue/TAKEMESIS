@@ -273,6 +273,18 @@ export const FR_EN_DICTIONARY: Record<string, string> = {
   serre: "greenhouse",
   émissions: "emissions",
   émission: "emission",
+  // Content gap closed 2026-12-23 (same fix as the German dictionary's
+  // "elektroauto" entries, test-sprint first non-health post).
+  voiture: "car",
+  voitures: "cars",
+  électrique: "electric",
+  électriques: "electric",
+  thermique: "combustion",
+  essence: "gasoline",
+  moteur: "engine",
+  véhicule: "vehicle",
+  véhicules: "vehicles",
+  cycle: "cycle",
 
   // Technologie & Vie numérique / Technology & Digital Life
   réseaux: "networks",
