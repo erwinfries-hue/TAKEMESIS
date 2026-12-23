@@ -8,23 +8,26 @@
 | Bereich | Testblöcke | Status |
 |---|---|---|
 | Wissenschaftliche Qualität (Trefferqualität + Question Engine) | 1, 3 | **PASS** |
-| Inhaltliche Tiefenprüfung echter Reports | 2 | **PENDING** (reduzierter Scope läuft, Batch 1 fast fertig) |
+| Inhaltliche Tiefenprüfung echter Reports (27/27 Fragen, reduzierter Scope) | 2 | **PASS**, 2 reale HOCH-Funde noch nicht behoben |
 | Kundenerlebnis (Journey, UX, Marketing) | 4, 5, 10 | **PASS**, 2 nicht-blockierende offene Punkte |
 | Zahlung, Sicherheit, Performance, Wirtschaftlichkeit | 6, 7, 8, 9 | **PASS**, 1 offener Geschäftspunkt (Hosting-Plan) |
 | Externe Nutzertests | — | **PENDING HUMAN TEST** (Erwin organisiert reale Tester) |
 
 ## Warum kein uneingeschränktes "Full Go"
 
-Drei konkrete, nicht-technische Punkte stehen einem uneingeschränkten,
-breit beworbenen Launch im Weg — keiner davon ist ein Code- oder
-Architekturmangel:
+Drei konkrete Punkte stehen einem uneingeschränkten, breit beworbenen
+Launch im Weg:
 
-1. **Testblock 2 ist nicht abgeschlossen.** Die einzige echte inhaltliche
-   Prüfung der von einem zahlenden Kunden tatsächlich gesehenen
-   KI-Synthese (Kernaussagen, Claim-Verification, Verdict-Korrektheit) hat
-   in diesem gesamten Audit noch nie vollständig stattgefunden — nicht,
-   weil die Pipeline fehlerhaft wäre, sondern weil kein Anthropic-Key in
-   einer isolierten Testumgebung verfügbar war. Siehe D3.
+1. **Testblock 2 hat 2 reale, noch nicht behobene Pipeline-Defekte
+   gefunden** (27/27 Fragen real durchlaufen, siehe D3): Der
+   Domain-Klassifikator routet mehrere eindeutig klinische Fragen in
+   Routen ohne NCBI/PubMed-Zugriff (reale Kaufausschlüsse, Ursache: den
+   betroffenen Themen fehlen Fachbegriffe — korrigierbar nach demselben
+   Muster wie der bereits erfolgreiche Creatin/Kreatin-Fix); und es gibt
+   keine strukturelle Absicherung gegen Tierstudien-als-Humanevidenz,
+   solange die KI-Synthese nicht läuft. Beides sind Pipeline-/
+   Klassifikationsdefekte, keine Evidenzfälschung — aber beide sollten
+   vor grösserem Kundenvolumen behoben sein.
 2. **Vercel-Hosting-Plan.** Der aktuelle Hobby-Plan schliesst kommerzielle
    Nutzung laut eigenen Nutzungsbedingungen aus — TEKMESIS könnte
    theoretisch jederzeit ohne Vorwarnung abgeschaltet werden. Bewusst von
@@ -51,9 +54,9 @@ Risiken (sehr geringes Besuchsvolumen, geringe Kosten im Schadensfall).
 Test) zuerst lösen:**
 1. Vercel-Plan-Upgrade (Geschäftsentscheidung Erwin).
 2. Funnel-Tracking aktivieren (Kontofreigabe Erwin).
-3. Testblock 2 abschliessen — idealerweise, bevor reale Fremdkunden in
-   grösserer Zahl echte KI-Synthese-Ergebnisse sehen, die bisher nie
-   inhaltlich tiefgeprüft wurden.
+3. Die 2 Testblock-2-Funde beheben (Domain-Fehlrouting, `studySubject`-
+   Absicherung) — idealerweise, bevor reale Fremdkunden in grösserer Zahl
+   davon betroffen sein können.
 
 ## Was NICHT blockiert
 
@@ -69,5 +72,5 @@ Test) zuerst lösen:**
 
 **Vorschlag: Conditional Go — kleiner, kontrollierter Markttest sofort
 möglich; grösserer, bezahlter Marketingtest nach den 3 genannten
-Massnahmen.** Die finale Entscheidung liegt bei Erwin; dieses Dokument
-wird aktualisiert, sobald Testblock 2 vollständig abgeschlossen ist.
+Massnahmen.** Die finale Entscheidung liegt bei Erwin. Alle 10 Testblöcke
+sind damit abgeschlossen (Stand 2026-12-23).

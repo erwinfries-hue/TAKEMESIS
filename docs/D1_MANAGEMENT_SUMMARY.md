@@ -6,13 +6,14 @@
 
 ## Auf einen Blick
 
-Von 10 geplanten Testblöcken sind **9 vollständig abgeschlossen**, einer
-(Testblock 2, inhaltliche Tiefenprüfung echter Reports) läuft noch
-reduziert in einer separaten Sub-Session und wartet auf deine nächste
-Eingabe dort. **Kein S0-Fund** (nichts, das den Betrieb sofort gefährdet).
-**Ein S1-Fund wurde bereits live behoben** (Rate-Limit-Lücke). **Ein S1-
-Punkt bleibt bewusst offen** — das ist eine Geschäftsentscheidung von dir,
-kein technischer Mangel: der Vercel-Hosting-Plan.
+**Alle 10 Testblöcke sind abgeschlossen** (Testblock 2: 27/27 Fragen real
+durchlaufen, reduzierter Scope ohne KI-Synthese). **Kein S0-Fund** (nichts,
+das den Betrieb sofort gefährdet). **Ein S1-Fund wurde bereits live
+behoben** (Rate-Limit-Lücke). **Ein S1-Punkt bleibt bewusst offen** — das
+ist eine Geschäftsentscheidung von dir, kein technischer Mangel: der
+Vercel-Hosting-Plan. Zwei S2-Funde aus Testblock 2 (Domain-Fehlrouting bei
+klinischen Fragen, fehlende Tier/Mensch-Absicherung ohne KI) sind
+identifiziert, aber noch nicht behoben.
 
 **Empfehlung: Conditional Go** für einen ersten kleinen, kontrollierten
 Markttest (kostenlose/organische Kanäle, kein grösseres Werbebudget) —

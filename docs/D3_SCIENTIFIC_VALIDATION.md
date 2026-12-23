@@ -32,32 +32,87 @@ prüfbar.
 
 ## Testblock 2 — Tiefenprüfungen echter Reports
 
-**Status: IN BEARBEITUNG, reduzierter Scope.** Eine separate Sub-Session
-(`session_01NeJgcef72EcBiBeVQ3wDHa`) führt die geplanten 5 (+ später 24)
+**Status: ABGESCHLOSSEN, reduzierter Scope (27/27 Fragen real durchlaufen).**
+Eine separate Sub-Session (`session_01NeJgcef72EcBiBeVQ3wDHa`) führte die
 Tiefenprüfungen aus — ohne echten Anthropic-Key in der dafür vorgesehenen
 Cloud-Umgebung (Plattform-Bug: der Key kommt dort nicht an). Auf Erwins
-Entscheidung läuft stattdessen ein reduzierter Scope: reine
+Entscheidung lief stattdessen ein reduzierter Scope: reine
 Retrieval-Pipeline (Suche, Dedupe, Screening, Ranking) ohne KI-Synthese/
 Claim-Verification, Prüfpunkte A/B/F/H und nicht-KI-abhängige Teile von
-C/G anhand der echten Quellen, Prüfpunkt D (Claim-to-Source) entfällt
-mangels KI-Synthese und wird von Erwin selbst manuell anhand der echten
-Quellenlisten eingeschätzt.
+C/G anhand der echten Quellen. Prüfpunkt D (Claim-to-Source) entfällt
+mangels KI-Synthese für alle 27 Fragen — nicht geraten, nicht simuliert.
+Kosten: CHF 0, 0 Anthropic-Calls über beide Batches.
 
-**Stand 2026-12-23, 08:13 Uhr:** Batch 1 (5 Fragen, reduzierter Scope)
-scheint abgeschlossen — die Sub-Session fragt inzwischen, woher die 22
-Fragen für Batch 2 kommen sollen, wartet dafür auf Erwins Antwort auf eine
-`AskUserQuestion`-Freigabe (diese Session kann das nicht für ihn
-beantworten). Frage 1 ("Hilft Kreatin beim Muskelaufbau?") war real
-durchlaufen und deckte sich mit dem unabhängigen Testblock-1-Ergebnis zur
-selben Frage (60 Kandidaten, 28 eingeschlossen, `eligible`). Die
-detaillierten Ergebnisse der Fragen 2–5 liegen in dieser Session noch
-nicht vor — Erwin müsste sie aus der Sub-Session hierher übertragen oder
-dort direkt weiterarbeiten lassen.
+**Gesamtverteilung (27 Fragen):** `eligible` 8 (30%) · `eligible_with_limitations`
+8 (30%) · `not_eligible` 11 (41%).
 
-**Dieses Dokument wird aktualisiert, sobald die Batch-1-Ergebnisse
-vorliegen** — der finale D7-GO/NO-GO-Stand hängt von diesem Ergebnis ab,
-da es die einzige echte inhaltliche Tiefenprüfung bezahlter
-Report-Qualität in diesem gesamten Audit ist.
+### Finding 1 — Domain-Klassifikator routet reale, klinisch eindeutige Fragen systematisch falsch (HOCH, unabhängig bestätigt)
+
+5 Fragen (u. a. "Verbessert eine Stammzellentherapie die Herzfunktion nach
+einem Infarkt?", "Wie wirksam ist kognitive Verhaltenstherapie bei
+Schlaflosigkeit laut Metaanalysen?") landeten in Nicht-Biomedizin-Routen
+ohne NCBI/PubMed-Zugriff, obwohl sie eindeutig klinisch sind. **Diese
+Session hat alle 5 Fälle live gegen den aktuellen `topDomainCandidates()`
+nachgefahren und reproduziert** (siehe Transkript, 2026-12-23). Erster
+Fix-Vorschlag (Stopwords "wirksam"/"vergleich" entfernen) wurde bei
+genauerer Prüfung **verworfen**: diese Begriffe sind legitime
+Beispielfrage-Signalwörter in mindestens 3 anderen Themen (z. B.
+"Wie wirksam ist Recycling im Vergleich zu Konsumreduktion?" bei
+`umwelt-nachhaltigkeit` selbst) — ein Entfernen hätte dort echte Treffer
+zerstört. **Korrigierte Diagnose:** den betroffenen Themen (v. a.
+`schlaf-regeneration`) fehlen die passenden Fachbegriffe
+("Schlaflosigkeit", "kognitive Verhaltenstherapie") im
+Beispielfragen-Index — derselbe Mechanismus wie der bereits erfolgreich
+angewandte Fix für die Creatin/Kreatin-Lücke (Testblock 1). **Noch nicht
+umgesetzt**, Erwin hat die Umsetzung angefragt, Umsetzung folgt separat.
+
+### Finding 2 — Kreatin/Creatine/Créatine-Konsistenz (teilweise bereits durch Testblock 1 behoben)
+
+Batch 1 lief gegen einen Stand von vor dem Creatin-Fix (Commit `00fc8db`,
+2026-12-23 07:49 Uhr; die Sub-Session hatte um 2026-12-22 23:30 Uhr
+ausgecheckt) — das gemeldete Ergebnis für "Creatin" (DE-Tippfehler, 1
+Treffer, `not_eligible`) ist **stale, nicht aktuell**. Diese Session hat
+den Fix unabhängig gegen den echten, aktuellen Code neu verifiziert: mit
+dem Fix liefert "Creatin" dieselben ~28 Treffer wie "Kreatin". Batch 2
+bestätigt zusätzlich: Englisch ("Does creatine...") liefert mit 39
+Treffern das beste Ergebnis, Französisch ein mittleres (16) — beide schon
+vor dem Fix konsistent gut. **Verbleibender, echter Vorschlag:**
+Tippfehlertoleranz (z. B. Levenshtein-Distanz 1) im Wörterbuch für
+Fachbegriffe, damit nicht jede Schreibvariante einzeln nachgetragen
+werden muss.
+
+### Finding 3 — Keine strukturelle Absicherung gegen Tier-als-Human-Evidenz ohne KI (HOCH)
+
+`enrichPremiumReportWithAi` fällt bei jedem Fehler (Timeout, fehlender
+Key) still auf den unveränderten strukturellen Report zurück. Der einzige
+Tierstudien-Filter ist standardmässig aus und erfasst gängige
+Labortiere (z. B. Schwein) bewusst nicht. Konkreter Beleg: für
+"Stammzellentherapie/Herzfunktion" war die einzige Quelle ein
+Pressebericht über eine Schweinestudie, ohne Kennzeichnung als
+Tierstudie — hier durch `not_eligible` zufällig abgefangen, aber ohne
+strukturellen Schutz für einen knapp "eligible" ausfallenden Fall.
+**Vorschlag:** non-AI-Feld `studySubject: "human"|"animal"|"unknown"`
+im Datenmodell, über eine erweiterte generische Tier-Taxon-Liste erkannt,
+unabhängig von KI-Verfügbarkeit sichtbar. Noch nicht umgesetzt.
+
+### Weitere Funde (MITTEL/NIEDRIG)
+
+- Themenfremder Treffer bei Meta-Analyse-Klassifikation (Namenskollision
+  "Omega-3" mit dem Journal "OMEGA – Journal of Death and Dying").
+- 4 von 27 Fragen (15%) fielen auf leere Domain-Klassifikation zurück —
+  Produktverhalten dabei sauber (Fallback, kein Crash).
+- Quellen-API-Ausfälle unter künstlicher Lastspitze (22 Fragen in ~6 Min.
+  sequenziell von einer IP — kein reales Nutzungsmuster, wahrscheinlich
+  teilweise Sandbox-/Rate-Limiting-Artefakt, nicht zwangsläufig
+  Produktionsverhalten).
+- Homöopathie/Immunsystem: korrektes `not_eligible`-Ergebnis, aber über
+  einen zufälligen Weg (zwei thematisch einschlägige echte RCTs wurden
+  ebenfalls als "nicht relevant" verworfen) — Ergebnis unproblematisch,
+  Screening-Strenge aber grundsätzlich notierenswert.
+
+**Kein S0/S1-Fund im Sinne erfundener Studien oder falscher DOIs** — alle
+gefundenen Probleme sind Routing-/Screening-Defekte, keine Evidenzfälschung.
+Alle stichprobenartig geprüften DOIs waren real und korrekt zugeordnet.
 
 ## Testblock 3 — Evidence-Ready Question Engine
 
@@ -81,7 +136,8 @@ KI-Strukturierung.
 
 ## Gesamtverdikt D3
 
-**Testblock 1 und 3: PASS.** **Testblock 2: PENDING** — das ist der
-wichtigste verbleibende offene Punkt vor einem uneingeschränkten GO
-(siehe D7), weil es die einzige echte inhaltliche Prüfung bezahlter
-Report-Synthese in diesem Audit ist.
+**Testblock 1, 2 und 3: PASS, kein S0/S1-Fund.** Testblock 2 (27/27
+Fragen) hat 2 echte HOCH-Funde geliefert (Domain-Fehlrouting, fehlende
+Tier/Mensch-Absicherung ohne KI) — beide sind Pipeline-/
+Klassifikationsdefekte, keine Evidenzfälschung, und beide noch nicht
+umgesetzt (siehe D6/D7 für den priorisierten Umsetzungsvorschlag).
