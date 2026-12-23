@@ -24,6 +24,14 @@ export async function handleClaimAuditRequest(
     return Response.json({ error: "Claim Auditor is not configured" }, { status: 503 });
   }
 
+  // Trustworthy specifically because of how this app is hosted: Vercel
+  // overwrites x-forwarded-for on every plan below Enterprise and never
+  // forwards a client-supplied value ("Custom X-Forwarded-For IP" is a
+  // paid Enterprise-only Trusted Proxy feature) — so this can't be spoofed
+  // to get a fresh rate-limit bucket per request the way it could behind a
+  // reverse proxy that passes the header through untouched. Re-verify this
+  // assumption before ever hosting outside Vercel or adding a proxy in
+  // front of it (2026-12-23, FINAL_LAUNCH_AUDIT_PLAN.md security sweep).
   const clientIdentifier =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   const hashedKey = hashRateLimitKey(`claim-audit:${clientIdentifier}`);

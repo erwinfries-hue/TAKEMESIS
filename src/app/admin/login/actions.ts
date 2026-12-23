@@ -9,6 +9,10 @@ export async function adminLoginAction(formData: FormData): Promise<void> {
   const email = String(formData.get("email") ?? "").trim();
   const secret = String(formData.get("secret") ?? "");
 
+  // See src/lib/ai/claim-decomposition-route-handler.ts for why this is
+  // trustworthy specifically on Vercel (overwrites x-forwarded-for below
+  // Enterprise's paid Trusted Proxy feature) — re-verify before hosting
+  // elsewhere or adding a proxy in front of Vercel.
   const clientIdentifier =
     (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   const { allowed } = await checkAdminLoginRateLimit(clientIdentifier);

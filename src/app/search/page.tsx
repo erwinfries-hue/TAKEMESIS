@@ -182,6 +182,10 @@ export default async function SearchPage({
 
   // Computed early (not just before checkResearchability/checkFreeSearchLimit
   // below) because the single-question check right below also needs it.
+  // See src/lib/ai/claim-decomposition-route-handler.ts for why these
+  // headers are trustworthy specifically on Vercel (overwrites both below
+  // Enterprise's paid Trusted Proxy feature) — re-verify before hosting
+  // elsewhere or adding a proxy in front of Vercel.
   const headerStore = await headers();
   const clientIdentifier =
     headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ??

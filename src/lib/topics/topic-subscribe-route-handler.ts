@@ -42,6 +42,10 @@ export async function handleTopicSubscribeRequest(
   const sendEmail = deps.sendEmail ?? defaultSendEmail;
   const rateLimiter = deps.rateLimiter ?? getRateLimiter();
 
+  // See claim-decomposition-route-handler.ts's identical pattern for why
+  // this is trustworthy specifically on Vercel (overwrites x-forwarded-for
+  // below Enterprise's paid Trusted Proxy feature) — re-verify before
+  // hosting elsewhere or adding a proxy in front of Vercel.
   const clientIdentifier =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   const hashedKey = hashRateLimitKey(`topic-subscribe:${clientIdentifier}`);
