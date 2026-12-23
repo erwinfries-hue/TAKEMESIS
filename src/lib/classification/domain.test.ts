@@ -113,4 +113,32 @@ describe("classifyDomain", () => {
     );
     expect(fr[0]?.slug).toBe("umwelt-nachhaltigkeit");
   });
+
+  it("classifies seed-oil/pro-inflammatory questions as Ernährung & Supplements (content gap closed 2026-12-23, Themenkatalog-Breitenrecherche: no oil/fat vocabulary anywhere in this topic's examples meant the question scored zero overlap and defaulted to schlaf-regeneration)", () => {
+    const de = classifyDomain(
+      "Sind pflanzliche Samenöle entzündungsfördernd?",
+      "de",
+    );
+    expect(de[0]?.slug).toBe("ernaehrung-supplements");
+
+    const fr = classifyDomain(
+      "Les huiles végétales de graines favorisent-elles l'inflammation ?",
+      "fr",
+    );
+    expect(fr[0]?.slug).toBe("ernaehrung-supplements");
+  });
+
+  it("classifies parental-screen-use/language-development questions as Kinder, Erziehung & Entwicklung (content gap closed 2026-12-23, Themenkatalog-Breitenrecherche: 'Bildschirmnutzung' was already indexed for schlaf-regeneration, so this topic lost to it despite sharing 'Sprachentwicklung' too)", () => {
+    const de = classifyDomain(
+      "Beeinträchtigt elterliche Bildschirmnutzung die Sprachentwicklung von Kleinkindern?",
+      "de",
+    );
+    expect(de[0]?.slug).toBe("kinder-erziehung");
+
+    const fr = classifyDomain(
+      "L'utilisation des écrans par les parents nuit-elle au développement du langage chez les jeunes enfants ?",
+      "fr",
+    );
+    expect(fr[0]?.slug).toBe("kinder-erziehung");
+  });
 });

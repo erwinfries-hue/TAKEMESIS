@@ -125,6 +125,14 @@ export const topics: Topic[] = [
         // fix's first iteration) to avoid giving this topic a false point
         // on unrelated questions that happen to share those common words.
         "Kann eine Grapefruitsaft-Diät zum Abnehmen beitragen?",
+        // Added 2026-12-23 (Final-Launch-Audit, Themenkatalog-Breitenrecherche):
+        // real, current scientific debate (seed-oil/pro-inflammatory
+        // controversy) with no prior overlap in this topic's own
+        // vocabulary — without this, the question fell through to
+        // schlaf-regeneration purely on "Bildschirmnutzung"-style noise
+        // (no actual overlap at all; the classifier had nothing to match
+        // against here and defaulted elsewhere).
+        "Sind pflanzliche Samenöle entzündungsfördernd?",
       ],
       limitations:
         "Keine individuellen Dosierungsempfehlungen oder Aussagen zu Wechselwirkungen mit Medikamenten.",
@@ -140,6 +148,7 @@ export const topics: Topic[] = [
         "Are probiotics useful for specific goals?",
         "What role does protein intake play in preserving muscle with age?",
         "Does a grapefruit juice diet lead to weight loss?",
+        "Are plant-based seed oils pro-inflammatory?",
       ],
       limitations:
         "No individual dosing recommendations or statements about drug interactions.",
@@ -155,6 +164,7 @@ export const topics: Topic[] = [
         "Les probiotiques sont-ils utiles pour des objectifs précis ?",
         "Quel rôle joue l'apport en protéines pour le maintien musculaire avec l'âge ?",
         "Un régime au jus de pamplemousse entraîne-t-il une perte de poids ?",
+        "Les huiles végétales de graines favorisent-elles l'inflammation ?",
       ],
       limitations:
         "Aucune recommandation de dosage individuelle ni indication sur les interactions médicamenteuses.",
@@ -476,6 +486,15 @@ export const topics: Topic[] = [
         "Welche Lernumgebung unterstützt Kinder am besten?",
         "Welche Rolle spielt Routine für die kindliche Entwicklung?",
         "Wie wirkt sich Vorlesen auf die Sprachentwicklung aus?",
+        // Added 2026-12-23 (Final-Launch-Audit, Themenkatalog-Breitenrecherche):
+        // "Bildschirmnutzung" is already an indexed term for
+        // schlaf-regeneration ("Wie beeinflusst Bildschirmnutzung den
+        // Schlaf?"), so without a matching example here this topic lost
+        // to schlaf-regeneration purely on that shared noun despite
+        // "Sprachentwicklung" being this topic's own term too — adding
+        // the term here as well rebalances the classifier for this exact,
+        // real, current debate (parental phone use / "technoference").
+        "Beeinträchtigt elterliche Bildschirmnutzung die Sprachentwicklung von Kleinkindern?",
       ],
       limitations:
         "Keine individuelle Einschätzung oder Behandlung einzelner Kinder; erhöhte Sorgfalt bei sensiblen Themen (Safeguarding).",
@@ -490,6 +509,7 @@ export const topics: Topic[] = [
         "Which learning environment best supports children?",
         "What role does routine play in child development?",
         "How does reading aloud affect language development?",
+        "Does parental screen use impair toddlers' language development?",
       ],
       limitations:
         "No individual assessment or treatment of specific children; heightened safeguarding care for sensitive topics.",
@@ -504,6 +524,7 @@ export const topics: Topic[] = [
         "Quel environnement d'apprentissage soutient le mieux les enfants ?",
         "Quel rôle joue la routine dans le développement de l'enfant ?",
         "Comment la lecture à voix haute influence-t-elle le développement du langage ?",
+        "L'utilisation des écrans par les parents nuit-elle au développement du langage chez les jeunes enfants ?",
       ],
       limitations:
         "Aucune évaluation ou traitement individuel d'enfants spécifiques ; vigilance accrue pour les sujets sensibles (protection de l'enfance).",

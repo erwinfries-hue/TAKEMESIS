@@ -34,6 +34,9 @@ const BASELINE: Record<string, string[]> = {
   "Welche Vorteile von Omega-3 sind gut belegt?": ["omega", "3"],
   "Quels bénéfices des oméga-3 sont bien étayés ?": ["oméga", "3"],
   "La créatine améliore-t-elle la performance mentale ou physique ?": ["performance"],
+  // "inflammation" is identical in French and English (same limitation
+  // as "performance"/"influence" above).
+  "Les huiles végétales de graines favorisent-elles l'inflammation ?": ["inflammation"],
   "Quels sont les effets du jeûne intermittent ?": ["intermittent"],
   "Welche Wirkung hat Melatonin bei verschiedenen Gruppen?": ["melatonin"],
   "Comment l'utilisation des écrans influence-t-elle le sommeil ?": ["influence"],
@@ -64,6 +67,12 @@ const BASELINE: Record<string, string[]> = {
   "Welche Rolle spielt Routine für die kindliche Entwicklung?": ["routine"],
   "Quel rôle joue la routine dans le développement de l'enfant ?": ["routine"],
   "Comment la lecture à voix haute influence-t-elle le développement du langage ?": ["influence"],
+  // Added 2026-12-23 (Final-Launch-Audit, Themenkatalog-Breitenrecherche):
+  // "parents" is identical in French and English — an identity mapping
+  // can never satisfy findUntranslatedTerms's "translated !== original"
+  // check, same limitation already documented above for "influence" etc.
+  "L'utilisation des écrans par les parents nuit-elle au développement du langage chez les jeunes enfants ?":
+    ["parents"],
   "Welche Labels beeinflussen das Kaufverhalten nachweislich?": ["labels"],
   "Quelle influence la durabilité a-t-elle sur le comportement d'achat ?": ["influence"],
   "Comment l'emballage influence-t-il le comportement d'achat ?": ["influence"],

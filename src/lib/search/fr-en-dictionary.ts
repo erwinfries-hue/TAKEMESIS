@@ -384,4 +384,19 @@ export const FR_EN_DICTIONARY: Record<string, string> = {
   passe: "password",
   efficaces: "effective",
   numériques: "digital",
+  // Added 2026-12-23 (Final-Launch-Audit, Themenkatalog-Breitenrecherche):
+  // real gaps found while adding new topics.ts examples for canonical_questions
+  // candidates (seed-oils/ernaehrung-supplements, screen-time/kinder-erziehung).
+  huile: "oil",
+  huiles: "oils",
+  végétale: "plant-based",
+  végétales: "plant-based",
+  graine: "seed",
+  graines: "seeds",
+  parent: "parent",
+  parents: "parents",
+  nuire: "harm",
+  nuit: "harms",
+  jeune: "young",
+  jeunes: "young",
 };
