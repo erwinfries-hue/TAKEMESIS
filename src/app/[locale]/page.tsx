@@ -251,7 +251,6 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       <section className="flex flex-col items-center gap-6 border-t border-brand-neutral-200 bg-white px-6 py-10 text-center sm:px-10 sm:py-16">
         <h2 className="text-2xl font-semibold text-brand-navy-900">{dict.home.trustHeading}</h2>
         <p className="max-w-xl text-brand-neutral-600">{dict.home.trustBody}</p>
-        <p className="max-w-xl font-medium text-brand-teal-700">{dict.home.betaPositioning}</p>
         <ul className="flex flex-wrap justify-center gap-3 text-sm text-brand-neutral-600">
           {dict.home.trustPoints.map((point) => (
             <li
