@@ -113,7 +113,7 @@ export default async function TopicsPage({
             <article
               key={topic.slug}
               id={topic.slug}
-              className="scroll-mt-20 rounded-xl border border-brand-neutral-200 bg-white p-6"
+              className="flex scroll-mt-20 flex-col rounded-xl border border-brand-neutral-200 bg-white p-6"
             >
               <div className="mb-2 flex flex-wrap items-center gap-3">
                 <TopicIcon slug={topic.slug} className="h-6 w-6 shrink-0 text-brand-teal-600" />
@@ -140,7 +140,7 @@ export default async function TopicsPage({
                 ))}
               </div>
 
-              <div className="mt-4 border-t border-brand-neutral-100 pt-4">
+              <div className="mt-auto border-t border-brand-neutral-100 pt-4">
                 <TopicDigestSignup dict={dict.topicDigestSignup} locale={locale} topicSlug={topic.slug} />
               </div>
 
