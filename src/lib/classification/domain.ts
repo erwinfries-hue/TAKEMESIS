@@ -11,11 +11,26 @@ import { topics } from "@/content/topics";
  */
 
 const STOPWORDS_DE = new Set([
-  "welche", "welcher", "welches", "wie", "was", "ist", "sind", "für", "und",
+  // "welchen"/"welchem" (accusative/dative case forms) added 2026-12-23
+  // (Final-Launch-Audit Testblock 2, BUG-03 fix): only the nominative/
+  // genitive forms were stopworded before, so a taxonomy example starting
+  // with "Welchen Effekt hat ...?" (a phrasing this fix's new examples
+  // deliberately use to avoid other connector-word pollution — see
+  // "nach"/"beim" below) tipped a self-consistency test for an unrelated
+  // topic purely on the inflected form surviving tokenization.
+  "welche", "welcher", "welches", "welchen", "welchem", "wie", "was", "ist", "sind", "für", "und",
   "oder", "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen",
   "einem", "im", "in", "auf", "zu", "bei", "von", "mit", "nicht", "sich",
   "werden", "wird", "kann", "können", "am", "an", "als", "um", "durch",
-  "haben", "hat", "hatte", "hatten",
+  "haben", "hat", "hatte", "hatten", "nach",
+  // Contracted preposition+article fusions, same word class as "im"/"am"
+  // above but missing until now (Final-Launch-Audit Testblock 2, BUG-03):
+  // adding a taxonomy example containing "beim" gave an unrelated topic a
+  // false term-overlap point against any other question containing
+  // "beim" ("Hilft ein Nahrungsergänzungsmittel ... beim Abnehmen?"),
+  // purely on this grammatical contraction, not real subject-matter
+  // overlap.
+  "beim", "zum", "zur", "vom", "ins", "ans",
   // Live bug found 2026-08-05 (same root cause as relevance.ts's fix from
   // the same day): "warum" ("why") was missing here too — this classifier
   // has its own independent stopword set, not shared with relevance.ts's —

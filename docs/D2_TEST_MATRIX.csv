@@ -8,7 +8,7 @@ TB1-06,"1 - Trefferqualitaet","Retraction-Erkennung mit bekannt zurueckgezogenem
 TB1-07,"1 - Trefferqualitaet","Unabhaengige Precision/Recall-Referenzbasis",N/A,NOT_RUN,"Ausserhalb des Scopes - eigene Literaturrecherche pro Frage noetig"
 TB2-01,"2 - Tiefenpruefungen","Batch 1, 5 Fragen, reduzierter Scope - Retrieval only",N/A,PASS,"27 Kandidaten/28 eingeschlossen/eligible fuer Kreatin, 5/5 real durchgelaufen"
 TB2-02,"2 - Tiefenpruefungen","Batch 2, 22 Fragen, reduzierter Scope",N/A,PASS,"22/22 real durchgelaufen, 2 HOCH-Funde (Routing, studySubject)"
-TB2-03,"2 - Tiefenpruefungen","Domain-Fehlrouting bei klinischen Fragen",S2,CONFIRMED,"Von dieser Session unabhaengig live reproduziert, Fix nicht umgesetzt"
+TB2-03,"2 - Tiefenpruefungen","Domain-Fehlrouting bei klinischen Fragen",S2,FIXED,"Von dieser Session unabhaengig live reproduziert, 2026-12-23 behoben (fehlende Fachvokabeln in topics.ts ergaenzt + welchen/welchem/beim/zum/zur/vom/ins/ans/nach-Stopwords), alle 5 Faelle + 1503 Unit-Tests gruen, noch nicht in Produktionsbranch gemerged"
 TB2-04,"2 - Tiefenpruefungen","Fehlende studySubject human/animal Absicherung ohne KI",S2,CONFIRMED,"Fix-Vorschlag dokumentiert, nicht umgesetzt"
 TB2-05,"2 - Tiefenpruefungen","Claim-to-Source-Traceability (Pruefpunkt D)",N/A,NOT_APPLICABLE,"Entfaellt mangels KI-Synthese im reduzierten Scope; Erwin prueft manuell"
 TB3-01,"3 - Question Engine","Duplikaten-Vorfilter (P0.3), mechanisch",N/A,PASS,"duplicate-check.test.ts, 7 Tests"

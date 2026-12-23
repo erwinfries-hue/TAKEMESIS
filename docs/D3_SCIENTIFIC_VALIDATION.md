@@ -63,8 +63,25 @@ zerstört. **Korrigierte Diagnose:** den betroffenen Themen (v. a.
 `schlaf-regeneration`) fehlen die passenden Fachbegriffe
 ("Schlaflosigkeit", "kognitive Verhaltenstherapie") im
 Beispielfragen-Index — derselbe Mechanismus wie der bereits erfolgreich
-angewandte Fix für die Creatin/Kreatin-Lücke (Testblock 1). **Noch nicht
-umgesetzt**, Erwin hat die Umsetzung angefragt, Umsetzung folgt separat.
+angewandte Fix für die Creatin/Kreatin-Lücke (Testblock 1). **Behoben am
+2026-12-23** (`src/content/topics.ts`: fehlende Fachvokabeln für
+`gesundheit-praevention` [Stammzellentherapie/Herzfunktion/Infarkt],
+`ernaehrung-supplements` [Grapefruitsaft-Diät/Abnehmen],
+`schlaf-regeneration` [Schlaflosigkeit/kognitive Verhaltenstherapie,
+Schichtarbeit/Schlafmangel] und `psychologie-wohlbefinden`
+[Achtsamkeitstraining/Stressresilienz] ergänzt; `src/lib/classification/domain.ts`:
+Stopword-Liste um die fehlenden Flexionsformen "welchen"/"welchem" sowie
+die kontrahierten Präpositionen "beim"/"zum"/"zur"/"vom"/"ins"/"ans" und
+"nach" erweitert, um Pollution durch generische Verbindungswörter zu
+vermeiden). Alle 5 ursprünglich reproduzierten Fälle liefern jetzt
+klar das richtige Zieldomain mit 1-3 Punkten Vorsprung. 10 Benchmark-
+Fixtures in `benchmark-questions.ts` entsprechend mit dem neuen,
+verifizierten `topDomainCandidates()`-Output aktualisiert (5 davon die
+ursprünglichen Fälle, 5 weitere positive Nebeneffekte — u. a. korrigiert
+dies denselben Fehlrouting-Bug an 2 weiteren, bisher nicht benannten
+Fragen). Vollständiger Regressionsdurchlauf grün: 1503/1503 Unit-Tests,
+Lint, Typecheck, Build. **Noch nicht in den Produktionsbranch gemerged**
+(liegt auf `claude/final-launch-audit-20261223`).
 
 ### Finding 2 — Kreatin/Creatine/Créatine-Konsistenz (teilweise bereits durch Testblock 1 behoben)
 

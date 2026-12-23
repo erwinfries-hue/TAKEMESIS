@@ -47,6 +47,17 @@ export const topics: Topic[] = [
         "Welche Massnahmen zeigen die stärkste präventive Wirkung bei gesunden Erwachsenen?",
         "Welchen Einfluss hat regelmässige Bewegung auf das allgemeine Erkrankungsrisiko?",
         "Welche Massnahmen unterstützen ein gesundes Immunsystem im Alltag?",
+        // Added 2026-12-23 (Final-Launch-Audit Testblock 2, BUG-03): this
+        // topic had no vocabulary at all for clinical/cardiac therapy
+        // questions, so "Verbessert eine Stammzellentherapie die
+        // Herzfunktion nach einem Herzinfarkt?" scored 0 here and fell
+        // through to an unrelated topic purely on the generic connector
+        // word "verbessert". Fixing the missing vocabulary, not removing
+        // connector words — see domain.ts's own stopword-removal caveat.
+        // Phrased with "Effekt" (an already-stopworded effect-noun)
+        // instead of "verbessert" so this fix doesn't newly entangle this
+        // topic with every other "verbessert ...?" question elsewhere.
+        "Welchen Effekt hat eine Stammzellentherapie auf die Herzfunktion nach einem Infarkt?",
       ],
       limitations:
         "Fragen zu Diagnosen, Medikamenten, Dosierungen, akuten Symptomen oder anderen Hochrisiko-Themen werden nicht individuell beantwortet und ersetzen keine fachärztliche Beratung.",
@@ -61,6 +72,7 @@ export const topics: Topic[] = [
         "Which measures show the strongest preventive effect for healthy adults?",
         "What effect does regular exercise have on general disease risk?",
         "Which everyday measures support a healthy immune system?",
+        "What effect does stem cell therapy have on heart function after a heart attack?",
       ],
       limitations:
         "Questions about diagnosis, medication, dosing, acute symptoms, or other high-risk topics are not answered individually and do not replace professional medical advice.",
@@ -75,6 +87,7 @@ export const topics: Topic[] = [
         "Quelles mesures montrent l'effet préventif le plus marqué chez les adultes en bonne santé ?",
         "Quel est l'effet de l'activité physique régulière sur le risque général de maladie ?",
         "Quelles mesures soutiennent un système immunitaire sain au quotidien ?",
+        "Quel effet a la thérapie par cellules souches sur la fonction cardiaque après un infarctus ?",
       ],
       limitations:
         "Les questions portant sur des diagnostics, médicaments, dosages, symptômes aigus ou autres thèmes à risque élevé ne reçoivent pas de réponse individuelle et ne remplacent pas un avis médical spécialisé.",
@@ -100,6 +113,18 @@ export const topics: Topic[] = [
         "Welche Effekte hat Intervallfasten?",
         "Sind Probiotika für bestimmte Ziele sinnvoll?",
         "Welche Rolle spielt Proteinzufuhr für den Muskelerhalt im Alter?",
+        // Added 2026-12-23 (Final-Launch-Audit Testblock 2, BUG-03): "Kann
+        // eine Grapefruitsaft-Diät beim Abnehmen helfen?" had no overlap
+        // with this topic's own vocabulary ("diät"/"abnehmen" weren't
+        // indexed anywhere) and fell through to an unrelated topic.
+        // Phrased without "beim"/"helfen"/"führt" (all three already
+        // shared with other examples/questions elsewhere — "führt" in
+        // particular turned a deliberately unresearchable benchmark case,
+        // "Führt hoher Zuckerkonsum bei Kindern zu
+        // Verhaltensauffälligkeiten?", into a false match during this
+        // fix's first iteration) to avoid giving this topic a false point
+        // on unrelated questions that happen to share those common words.
+        "Kann eine Grapefruitsaft-Diät zum Abnehmen beitragen?",
       ],
       limitations:
         "Keine individuellen Dosierungsempfehlungen oder Aussagen zu Wechselwirkungen mit Medikamenten.",
@@ -114,6 +139,7 @@ export const topics: Topic[] = [
         "What effects does intermittent fasting have?",
         "Are probiotics useful for specific goals?",
         "What role does protein intake play in preserving muscle with age?",
+        "Does a grapefruit juice diet lead to weight loss?",
       ],
       limitations:
         "No individual dosing recommendations or statements about drug interactions.",
@@ -128,6 +154,7 @@ export const topics: Topic[] = [
         "Quels sont les effets du jeûne intermittent ?",
         "Les probiotiques sont-ils utiles pour des objectifs précis ?",
         "Quel rôle joue l'apport en protéines pour le maintien musculaire avec l'âge ?",
+        "Un régime au jus de pamplemousse entraîne-t-il une perte de poids ?",
       ],
       limitations:
         "Aucune recommandation de dosage individuelle ni indication sur les interactions médicamenteuses.",
@@ -146,6 +173,19 @@ export const topics: Topic[] = [
         "Wie beeinflusst Bildschirmnutzung den Schlaf?",
         "Welchen Effekt hat Koffeinkonsum am Nachmittag auf den Schlaf?",
         "Wie wirkt sich ein regelmässiger Schlafrhythmus auf die Erholung aus?",
+        // Both added 2026-12-23 (Final-Launch-Audit Testblock 2, BUG-03):
+        // the specific terms ("Schlaflosigkeit"/"kognitive
+        // Verhaltenstherapie", "Schichtarbeit"/"Schlafmangel") weren't
+        // indexed anywhere here, so both questions lost to unrelated
+        // topics on generic connector words alone. Phrased with "Effekt"/
+        // "Einfluss" (already-stopworded effect-nouns) instead of
+        // "wirksam"/"wirkt", which this topic's existing examples already
+        // use once each — reusing them again would have inflated this
+        // topic's score on every other "wirksam"/"wirkt ... aus" question
+        // too (that inflation is exactly what caused a regression on the
+        // unrelated Intervallfasten benchmark case during this fix).
+        "Welchen Effekt hat kognitive Verhaltenstherapie bei Schlaflosigkeit?",
+        "Welchen Einfluss hat Schichtarbeit auf Schlafmangel?",
       ],
       limitations:
         "Keine Bewertung diagnostizierter Schlafstörungen oder individueller Medikation.",
@@ -159,6 +199,8 @@ export const topics: Topic[] = [
         "How does screen use affect sleep?",
         "What effect does afternoon caffeine intake have on sleep?",
         "How does a regular sleep schedule affect recovery?",
+        "What effect does cognitive behavioral therapy have on insomnia?",
+        "What effect does shift work have on sleep deprivation?",
       ],
       limitations:
         "No assessment of diagnosed sleep disorders or individual medication.",
@@ -172,6 +214,8 @@ export const topics: Topic[] = [
         "Comment l'utilisation des écrans influence-t-elle le sommeil ?",
         "Quel effet a la consommation de caféine l'après-midi sur le sommeil ?",
         "Comment un rythme de sommeil régulier influence-t-il la récupération ?",
+        "Quel effet a la thérapie cognitivo-comportementale sur l'insomnie ?",
+        "Quel effet a le travail posté sur le manque de sommeil ?",
       ],
       limitations:
         "Aucune évaluation des troubles du sommeil diagnostiqués ni de la médication individuelle.",
@@ -329,6 +373,18 @@ export const topics: Topic[] = [
         "Wie wirksam sind Achtsamkeitsübungen?",
         "Welche Faktoren begünstigen das Durchhalten neuer Gewohnheiten?",
         "Wie hängen soziale Kontakte und allgemeines Wohlbefinden zusammen?",
+        // Added 2026-12-23 (Final-Launch-Audit Testblock 2, BUG-03):
+        // "Verbessert Achtsamkeitstraining die Stressresilienz bei
+        // Berufstätigen?" uses different exact wording than the existing
+        // "Achtsamkeitsübungen" example (this classifier does no stemming,
+        // so "achtsamkeitstraining" and "achtsamkeitsübungen" don't
+        // overlap as tokens) and "Stressresilienz" wasn't indexed anywhere
+        // either. Phrased with "Effekt" instead of "verbessert" (this
+        // topic didn't previously use "verbessert" at all — reusing it
+        // would have given this topic a false point on every other
+        // "verbessert ...?" question elsewhere, which is exactly what
+        // caused collateral regressions during this fix).
+        "Welchen Effekt hat Achtsamkeitstraining auf die Stressresilienz bei Berufstätigen?",
       ],
       limitations:
         "Akute psychische Krisen oder klinische Fragestellungen werden nicht individuell behandelt; es erfolgt ein Verweis auf Fachstellen.",
@@ -342,6 +398,7 @@ export const topics: Topic[] = [
         "How effective are mindfulness exercises?",
         "What factors favor sticking with new habits?",
         "How are social contact and general well-being related?",
+        "What effect does mindfulness training have on stress resilience in working adults?",
       ],
       limitations:
         "Acute mental-health crises or clinical questions are not addressed individually; users are pointed to qualified support instead.",
@@ -355,6 +412,7 @@ export const topics: Topic[] = [
         "Dans quelle mesure les exercices de pleine conscience sont-ils efficaces ?",
         "Quels facteurs favorisent le maintien de nouvelles habitudes ?",
         "Quel est le lien entre les contacts sociaux et le bien-être général ?",
+        "Quel effet a l'entraînement à la pleine conscience sur la résilience au stress chez les actifs ?",
       ],
       limitations:
         "Les crises psychiques aiguës ou les questions cliniques ne sont pas traitées individuellement ; un renvoi vers des services spécialisés est proposé.",
