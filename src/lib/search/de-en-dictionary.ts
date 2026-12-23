@@ -507,6 +507,12 @@ export const DE_EN_DICTIONARY: Record<string, string> = {
   // same class as "ab sofort"/"Montag ab" — see that file for the "ab" entry).
   schneiden: "perform",
   zeigen: "show",
+  // Test-Sprint, zweite Nicht-Gesundheits-Domain (23.12.2026): proaktiv vor
+  // dem Entwurf geprüft (findUntranslatedTerms), statt erst live zu finden.
+  produktiv: "productive",
+  produktiver: "more productive",
+  büro: "office",
+  büroarbeit: "office work",
   gesunden: "healthy",
   gesundes: "healthy",
   grössten: "largest",
