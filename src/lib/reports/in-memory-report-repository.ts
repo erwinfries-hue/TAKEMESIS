@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { ReportRepository } from "./report-repository";
+import type { FindReusableSourceParams, ReportRepository } from "./report-repository";
 import type { CreateReportInput, Report } from "./types";
 
 /** In-process implementation for tests and local development without a database. */
@@ -59,6 +59,22 @@ export class InMemoryReportRepository implements ReportRepository {
       }
     }
     return null;
+  }
+
+  async findReusableSource(params: FindReusableSourceParams): Promise<Report | null> {
+    const normalizedQuestion = params.originalQuestion.trim().toLowerCase();
+    const matches = Array.from(this.reports.values()).filter(
+      (report) =>
+        report.status === "ready" &&
+        report.claimAuditorSubClaims === null &&
+        report.domainSlug === params.domainSlug &&
+        report.locale === params.locale &&
+        report.reportVersion === params.reportVersion &&
+        report.createdAt >= params.createdAfter &&
+        report.originalQuestion.trim().toLowerCase() === normalizedQuestion,
+    );
+    matches.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return matches[0] ?? null;
   }
 
   async update(id: string, patch: Partial<Omit<Report, "id" | "createdAt">>): Promise<Report> {

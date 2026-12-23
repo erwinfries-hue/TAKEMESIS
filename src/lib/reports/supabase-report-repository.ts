@@ -1,6 +1,6 @@
 import "server-only";
 import { getSupabaseClient } from "@/lib/db/supabase-client";
-import type { ReportRepository } from "./report-repository";
+import type { FindReusableSourceParams, ReportRepository } from "./report-repository";
 import type { CreateReportInput, Report } from "./types";
 
 /**
@@ -152,6 +152,26 @@ export class SupabaseReportRepository implements ReportRepository {
       .from("reports")
       .select()
       .eq("stripe_checkout_session_id", sessionId)
+      .maybeSingle();
+    if (error) throw error;
+    return data ? toDomain(data as ReportRow) : null;
+  }
+
+  async findReusableSource(params: FindReusableSourceParams): Promise<Report | null> {
+    // ilike with no wildcards is an exact, case-insensitive match — trimmed
+    // here since the DB column isn't itself trimmed.
+    const { data, error } = await getSupabaseClient()
+      .from("reports")
+      .select()
+      .eq("status", "ready")
+      .is("claim_auditor_sub_claims", null)
+      .eq("domain_slug", params.domainSlug)
+      .eq("locale", params.locale)
+      .eq("report_version", params.reportVersion)
+      .gte("created_at", params.createdAfter)
+      .ilike("original_question", params.originalQuestion.trim())
+      .order("created_at", { ascending: false })
+      .limit(1)
       .maybeSingle();
     if (error) throw error;
     return data ? toDomain(data as ReportRow) : null;

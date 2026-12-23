@@ -10,6 +10,7 @@ vi.mock("@/lib/env/client", () => ({
 import { generateReportContent } from "./generate-report-content";
 import { InMemoryReportRepository } from "./in-memory-report-repository";
 import { transitionReportStatus } from "./report-service";
+import { buildPremiumReportData } from "./premium-report";
 import type { SearchRunResult } from "@/lib/search/run-search";
 import type { EligibilityAssessment } from "@/lib/eligibility/eligibility";
 
@@ -38,10 +39,9 @@ const FAKE_TEASER = {
   excludedByFilterCount: 0,
 };
 
-async function setUpPaidReport() {
-  const reportRepository = new InMemoryReportRepository();
+async function setUpPaidReport(reportRepository: InMemoryReportRepository = new InMemoryReportRepository()) {
   const report = await reportRepository.create({
-    tokenHash: "hash",
+    tokenHash: `hash-${Math.random()}`,
     originalQuestion: "Hilft Kreatin beim Muskelaufbau?",
     locale: "de",
     domainSlug: "fitness-leistungsfaehigkeit",
@@ -80,6 +80,20 @@ const FAKE_ELIGIBILITY: EligibilityAssessment = {
   reviewOrMetaCount: 0,
   estimatedReportDepthSections: 9,
 };
+
+/** A real, correctly-typed PremiumReportData for report-reuse tests — not a hand-rolled partial. */
+function buildFakeFinalPayload(overrides: Partial<ReturnType<typeof buildPremiumReportData>> = {}) {
+  return {
+    ...buildPremiumReportData({
+      searchResult: { ...FAKE_SEARCH_RESULT, query: "Hilft Kreatin beim Muskelaufbau?" },
+      eligibility: FAKE_ELIGIBILITY,
+      locale: "de",
+    }),
+    originalQuestion: "Hilft Kreatin beim Muskelaufbau?",
+    interpretedQuestion: null,
+    ...overrides,
+  };
+}
 
 describe("generateReportContent", () => {
   it("builds the report and transitions paid → processing → ready", async () => {
@@ -338,6 +352,206 @@ describe("generateReportContent", () => {
       const updated = await reportRepository.findById(report.id);
       expect(updated?.finalPayload?.originalQuestion).toBe("Hilft Kreatin beim Muskelaufbau?");
       expect(updated?.finalPayload?.interpretedQuestion).toBeNull();
+    });
+  });
+
+  describe("report reuse (REPORT_REUSE_TTL_DAYS, Erwin 2026-12-23)", () => {
+    it("reuses a matching prior ready report's finalPayload instead of re-searching/re-synthesizing", async () => {
+      const reportRepository = new InMemoryReportRepository();
+      const { report: firstReport } = await setUpPaidReport(reportRepository);
+      const priorFinalPayload = buildFakeFinalPayload({
+        searchDate: "2026-11-01T00:00:00.000Z",
+        reportDate: "2026-11-01T00:00:00.000Z",
+        keyFindings: ["Dieser Befund stammt aus dem wiederverwendeten Report."],
+      });
+      await transitionReportStatus(reportRepository, firstReport.id, "processing");
+      await transitionReportStatus(reportRepository, firstReport.id, "ready", {
+        finalPayload: priorFinalPayload,
+        reportVersion: priorFinalPayload.reportVersion,
+      });
+
+      const { report: secondReport } = await setUpPaidReport(reportRepository);
+      const runSearch = vi.fn();
+      const enrichPremiumReportWithAi = vi.fn();
+
+      await generateReportContent(
+        {
+          reportRepository,
+          runSearch,
+          enrichPremiumReportWithAi,
+          sendEmail: vi.fn().mockResolvedValue(undefined),
+          reportUrlFor: (token) => `https://tekmesis.com/report/${token}`,
+        },
+        secondReport.id,
+        "raw-token-456",
+      );
+
+      expect(runSearch).not.toHaveBeenCalled();
+      expect(enrichPremiumReportWithAi).not.toHaveBeenCalled();
+      const updatedSecond = await reportRepository.findById(secondReport.id);
+      expect(updatedSecond?.status).toBe("ready");
+      // The honest part: the reused payload's own searchDate (when the
+      // evidence was actually gathered) is preserved, not replaced with now.
+      expect(updatedSecond?.finalPayload?.searchDate).toBe("2026-11-01T00:00:00.000Z");
+      expect(updatedSecond?.finalPayload?.keyFindings).toEqual([
+        "Dieser Befund stammt aus dem wiederverwendeten Report.",
+      ]);
+    });
+
+    it("falls back to a full regeneration when the only matching prior report is older than the TTL", async () => {
+      const reportRepository = new InMemoryReportRepository();
+      const { report: firstReport } = await setUpPaidReport(reportRepository);
+      await transitionReportStatus(reportRepository, firstReport.id, "processing");
+      await transitionReportStatus(reportRepository, firstReport.id, "ready", {
+        finalPayload: buildFakeFinalPayload(),
+        reportVersion: "premium-v1",
+      });
+      // Back-date the prior report's createdAt past the 30-day TTL window —
+      // bypasses the repository API deliberately, there is no public setter
+      // for createdAt (immutable by design), to simulate real elapsed time.
+      const stale = await reportRepository.findById(firstReport.id);
+      // @ts-expect-error — reaching into the private in-memory store for this one test's time-travel setup.
+      reportRepository["reports"].set(firstReport.id, { ...stale, createdAt: "2026-01-01T00:00:00.000Z" });
+
+      const { report: secondReport } = await setUpPaidReport(reportRepository);
+      const runSearch = vi.fn().mockResolvedValue(FAKE_SEARCH_RESULT);
+      const enrichPremiumReportWithAi = vi.fn().mockImplementation(async ({ report: baseReport }) => baseReport);
+
+      await generateReportContent(
+        {
+          reportRepository,
+          runSearch,
+          assessEligibility: vi.fn().mockReturnValue(FAKE_ELIGIBILITY),
+          enrichPremiumReportWithAi,
+          sendEmail: vi.fn().mockResolvedValue(undefined),
+          reportUrlFor: (token) => `https://tekmesis.com/report/${token}`,
+          now: () => new Date("2026-12-23T00:00:00.000Z"),
+        },
+        secondReport.id,
+        "raw-token-456",
+      );
+
+      expect(runSearch).toHaveBeenCalled();
+      expect(enrichPremiumReportWithAi).toHaveBeenCalled();
+    });
+
+    it("falls back to a full regeneration when the prior ready report was built under a different reportVersion", async () => {
+      const reportRepository = new InMemoryReportRepository();
+      const { report: firstReport } = await setUpPaidReport(reportRepository);
+      await transitionReportStatus(reportRepository, firstReport.id, "processing");
+      await transitionReportStatus(reportRepository, firstReport.id, "ready", {
+        finalPayload: buildFakeFinalPayload(),
+        reportVersion: "premium-v0-old",
+      });
+
+      const { report: secondReport } = await setUpPaidReport(reportRepository);
+      const runSearch = vi.fn().mockResolvedValue(FAKE_SEARCH_RESULT);
+      const enrichPremiumReportWithAi = vi.fn().mockImplementation(async ({ report: baseReport }) => baseReport);
+
+      await generateReportContent(
+        {
+          reportRepository,
+          runSearch,
+          assessEligibility: vi.fn().mockReturnValue(FAKE_ELIGIBILITY),
+          enrichPremiumReportWithAi,
+          sendEmail: vi.fn().mockResolvedValue(undefined),
+          reportUrlFor: (token) => `https://tekmesis.com/report/${token}`,
+        },
+        secondReport.id,
+        "raw-token-456",
+      );
+
+      expect(runSearch).toHaveBeenCalled();
+      expect(enrichPremiumReportWithAi).toHaveBeenCalled();
+    });
+
+    it("never reuses a Claim Auditor report, even with matching text, and never considers a Claim Auditor purchase for reuse either", async () => {
+      const reportRepository = new InMemoryReportRepository();
+      const claimReport = await reportRepository.create({
+        tokenHash: "hash-claim",
+        originalQuestion: "Hilft Kreatin beim Muskelaufbau?",
+        locale: "de",
+        domainSlug: "fitness-leistungsfaehigkeit",
+        sourceRoute: null,
+        eligibility: "eligible",
+        priceVersion: "MVP-01",
+        searchStats: FAKE_SEARCH_STATS,
+        previewPayload: FAKE_TEASER,
+        claimAuditorSubClaims: ["Kreatin baut Muskeln auf."],
+      });
+      await transitionReportStatus(reportRepository, claimReport.id, "preview_ready");
+      await transitionReportStatus(reportRepository, claimReport.id, "checkout_started");
+      await transitionReportStatus(reportRepository, claimReport.id, "paid", { email: "buyer@example.com" });
+      await transitionReportStatus(reportRepository, claimReport.id, "processing");
+      await transitionReportStatus(reportRepository, claimReport.id, "ready", {
+        finalPayload: buildFakeFinalPayload(),
+        reportVersion: "premium-v1",
+      });
+
+      const { report: secondReport } = await setUpPaidReport(reportRepository);
+      const runSearch = vi.fn().mockResolvedValue(FAKE_SEARCH_RESULT);
+      const enrichPremiumReportWithAi = vi.fn().mockImplementation(async ({ report: baseReport }) => baseReport);
+
+      await generateReportContent(
+        {
+          reportRepository,
+          runSearch,
+          assessEligibility: vi.fn().mockReturnValue(FAKE_ELIGIBILITY),
+          enrichPremiumReportWithAi,
+          sendEmail: vi.fn().mockResolvedValue(undefined),
+          reportUrlFor: (token) => `https://tekmesis.com/report/${token}`,
+        },
+        secondReport.id,
+        "raw-token-456",
+      );
+
+      // The Claim Auditor "ready" report must never be picked up as a reuse source.
+      expect(runSearch).toHaveBeenCalled();
+      expect(enrichPremiumReportWithAi).toHaveBeenCalled();
+    });
+
+    it("does not reuse across different domains/locales, only an exact match", async () => {
+      const reportRepository = new InMemoryReportRepository();
+      const { report: firstReport } = await setUpPaidReport(reportRepository);
+      await transitionReportStatus(reportRepository, firstReport.id, "processing");
+      await transitionReportStatus(reportRepository, firstReport.id, "ready", {
+        finalPayload: buildFakeFinalPayload(),
+        reportVersion: "premium-v1",
+      });
+
+      const secondReport = await reportRepository.create({
+        tokenHash: "hash-other-locale",
+        originalQuestion: "Hilft Kreatin beim Muskelaufbau?",
+        locale: "en", // different locale — must not match the German prior report
+        domainSlug: "fitness-leistungsfaehigkeit",
+        sourceRoute: null,
+        eligibility: "eligible",
+        priceVersion: "MVP-01",
+        searchStats: FAKE_SEARCH_STATS,
+        previewPayload: FAKE_TEASER,
+      });
+      await transitionReportStatus(reportRepository, secondReport.id, "preview_ready");
+      await transitionReportStatus(reportRepository, secondReport.id, "checkout_started");
+      await transitionReportStatus(reportRepository, secondReport.id, "paid", { email: "buyer2@example.com" });
+
+      const runSearch = vi.fn().mockResolvedValue(FAKE_SEARCH_RESULT);
+      const enrichPremiumReportWithAi = vi.fn().mockImplementation(async ({ report: baseReport }) => baseReport);
+
+      await generateReportContent(
+        {
+          reportRepository,
+          runSearch,
+          assessEligibility: vi.fn().mockReturnValue(FAKE_ELIGIBILITY),
+          enrichPremiumReportWithAi,
+          sendEmail: vi.fn().mockResolvedValue(undefined),
+          reportUrlFor: (token) => `https://tekmesis.com/report/${token}`,
+        },
+        secondReport.id,
+        "raw-token-456",
+      );
+
+      expect(runSearch).toHaveBeenCalled();
+      expect(enrichPremiumReportWithAi).toHaveBeenCalled();
     });
   });
 });
