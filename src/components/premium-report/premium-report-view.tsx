@@ -134,7 +134,11 @@ export function PremiumReportView({
             ))}
           </ul>
         ) : (
-          <PendingAiNotice dict={dict} noStudiesIncluded={report.includedCount === 0} />
+          <PendingAiNotice
+            dict={dict}
+            noStudiesIncluded={report.includedCount === 0}
+            synthesisFailed={report.includedCount > 0 && report.aiSynthesisAttempted}
+          />
         )}
       </section>
 

@@ -103,7 +103,15 @@ export async function synthesizeReport(
   const { response, durationMs } = await timeAiCall("report_synthesis", () =>
     client.create({
       model: serverEnv.AI_MODEL,
-      max_tokens: 1536,
+      // Final-Launch-Audit finding, 2026-12-23: a real paid report with 36
+      // included studies produced a malformed tool-use response (keyFindings
+      // came back as a string, and separately practicalInterpretation came
+      // back missing) — most likely truncated mid-response by the previous
+      // 1536-token ceiling on a larger-than-usual study set. Raised with
+      // headroom; this call is already capped to a few sentences/bullets by
+      // its own tool-schema descriptions, so a larger ceiling doesn't invite
+      // a longer response, only protects against truncation on big inputs.
+      max_tokens: 3072,
       system: SYSTEM_PROMPT,
       tools: [SYNTHESIS_TOOL],
       tool_choice: { type: "tool", name: SYNTHESIS_TOOL_NAME },

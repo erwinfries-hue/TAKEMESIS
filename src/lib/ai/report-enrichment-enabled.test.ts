@@ -80,6 +80,7 @@ describe("enrichPremiumReportWithAi (AI_EXTRACTION_ENABLED=true, mocked env)", (
     expect(enriched.comparison[0].keyFinding).toBe(FIELDS.result);
     expect(enriched.comparison[0].limitations).toBe(FIELDS.limitations);
     expect(enriched.keyFindings).toEqual(SYNTHESIS.keyFindings);
+    expect(enriched.aiSynthesisAttempted).toBe(true);
     expect(enriched.synthesisAvailable).toBe(true);
     expect(enriched.synthesisText).toBe(SYNTHESIS.synthesis);
     expect(enriched.practicalInterpretationAvailable).toBe(true);
@@ -107,9 +108,38 @@ describe("enrichPremiumReportWithAi (AI_EXTRACTION_ENABLED=true, mocked env)", (
       { extractStudyFields, synthesizeReport },
     );
 
-    expect(enriched).toEqual(report);
+    // Everything else falls back unchanged, but aiSynthesisAttempted must
+    // still flip to true: a genuine attempt was made (and failed) here, so
+    // the report must not read as "AI never configured" (Final-Launch-Audit
+    // finding, 2026-12-23 — PendingAiNotice's synthesisFailed reason depends
+    // on this distinction).
+    expect(enriched).toEqual({ ...report, aiSynthesisAttempted: true });
     expect(enriched.keyFindings).toBeNull();
     expect(enriched.synthesisAvailable).toBe(false);
+  });
+
+  it("flips aiSynthesisAttempted to true even when the synthesis call itself returns null (malformed AI response, schema validation failed) — the exact failure mode a real paid report with 36 included studies hit (Final-Launch-Audit, 2026-12-23)", async () => {
+    const { result, record } = fakeSearchResult();
+    const report = buildPremiumReportData({
+      searchResult: result,
+      eligibility: assessEligibility(result),
+      locale: "de",
+    });
+
+    const extractStudyFields = vi.fn().mockResolvedValue(FIELDS);
+    // synthesizeReport itself never throws on a malformed model response —
+    // it catches the schema-validation failure internally and resolves null
+    // (see report-synthesis.ts) — so this mock mirrors that real contract.
+    const synthesizeReport = vi.fn().mockResolvedValue(null);
+
+    const enriched = await enrichPremiumReportWithAi(
+      { report, detailedRecords: [record] },
+      { extractStudyFields, synthesizeReport },
+    );
+
+    expect(enriched.aiSynthesisAttempted).toBe(true);
+    expect(enriched.synthesisAvailable).toBe(false);
+    expect(enriched.keyFindings).toBeNull();
   });
 
   it("never touches the structural studySubject signal — AI extraction has no concept of it (Final-Launch-Audit L-10/BUG-04)", async () => {

@@ -151,6 +151,7 @@ export async function enrichPremiumReportWithAi(
       comparison,
       keyFindings: synthesis?.keyFindings ?? report.keyFindings,
       claimVerifications,
+      aiSynthesisAttempted: true,
       synthesisAvailable: synthesis !== null,
       synthesisText: synthesis?.synthesis ?? null,
       practicalInterpretationAvailable: synthesis !== null,
@@ -158,6 +159,9 @@ export async function enrichPremiumReportWithAi(
     };
   } catch (error) {
     console.error("AI enrichment failed — falling back to the structural-only report:", error);
-    return report;
+    // Still true: we got past the config check and genuinely tried before
+    // this exception struck (timeout, API error, ...) — the report must not
+    // read as "AI never configured" just because this attempt failed.
+    return { ...report, aiSynthesisAttempted: true };
   }
 }

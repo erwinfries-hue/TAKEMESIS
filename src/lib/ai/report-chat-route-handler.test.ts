@@ -49,6 +49,7 @@ const FAKE_FINAL_PAYLOAD: PremiumReportData = {
   claimVerifications: null,
   comparison: [],
   profiles: [{ citation: "Author (2022). A trial.", design: "rct", source: "openalex", sourceUrl: null, doi: null, dataCompleteness: "abstract", studySubject: "unknown", population: null, intervention: null, outcome: null, result: null, uncertainty: null, limitations: null, fundingConflicts: null }],
+  aiSynthesisAttempted: false,
   synthesisAvailable: false,
   synthesisText: null,
   practicalInterpretationAvailable: false,

@@ -701,6 +701,7 @@
     "pendingAiHeading": "Not yet available",
     "pendingAiNote": "This section requires AI-based extraction or synthesis that isn't connected yet (no Anthropic API key configured). It will be filled in once that capability is available — until then, nothing here is invented.",
     "pendingAiNoteNoStudies": "No study was included for this question, so there is nothing to synthesize. This isn't a matter of a missing AI connection.",
+    "pendingAiNoteSynthesisFailed": "AI-based synthesis was attempted but failed — likely because the response grew too large with this many included studies. This isn't a matter of a missing AI connection; we're working on it. Please try again later or contact support.",
     "pendingAiShort": "Coming with AI-based synthesis once available.",
     "exportCitationsHeading": "Export study list",
     "exportBibtexCta": "As BibTeX",

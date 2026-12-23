@@ -704,6 +704,7 @@
     "pendingAiHeading": "Noch nicht verfügbar",
     "pendingAiNote": "Dieser Abschnitt erfordert KI-gestützte Extraktion bzw. Synthese, die noch nicht angebunden ist (kein Anthropic-API-Schlüssel hinterlegt). Er wird ergänzt, sobald diese Funktion verfügbar ist — bis dahin werden keine Inhalte erfunden.",
     "pendingAiNoteNoStudies": "Für diese Frage wurde keine Studie eingeschlossen — es gibt daher nichts zu synthetisieren. Das liegt nicht an einer fehlenden KI-Anbindung.",
+    "pendingAiNoteSynthesisFailed": "Die KI-gestützte Synthese wurde versucht, ist aber fehlgeschlagen — vermutlich, weil bei vielen eingeschlossenen Studien die Antwort zu umfangreich wurde. Das liegt nicht an einer fehlenden KI-Anbindung; wir arbeiten daran. Bitte versuche es später erneut oder wende dich an den Support.",
     "pendingAiShort": "Folgt mit KI-gestützter Synthese, sobald verfügbar.",
     "printCta": "Als PDF speichern / drucken",
     "exportCitationsHeading": "Studienliste exportieren",

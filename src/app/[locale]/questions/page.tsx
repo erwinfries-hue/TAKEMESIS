@@ -69,7 +69,7 @@ export default async function QuestionCataloguePage({ params }: PageParams) {
                     return (
                       <li key={question.id}>
                         <Link
-                          href={`/${locale}/search?q=${encodeURIComponent(questionText)}`}
+                          href={`/search?q=${encodeURIComponent(questionText)}&locale=${locale}`}
                           className="block rounded-xl border border-brand-neutral-200 bg-white p-4 text-left transition-colors hover:border-brand-teal-500"
                         >
                           <p className="font-medium text-brand-navy-900">{questionText}</p>

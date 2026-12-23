@@ -21,4 +21,18 @@ describe("PendingAiNotice", () => {
     render(<PendingAiNotice dict={dict} variant="short" noStudiesIncluded />);
     expect(screen.getByText(dict.premiumReportPage.pendingAiShort)).toBeInTheDocument();
   });
+
+  it("reports a failed synthesis attempt instead of blaming a missing AI connection (Final-Launch-Audit, 2026-12-23: a real paid report with 36 included studies hit this)", () => {
+    render(<PendingAiNotice dict={dict} synthesisFailed />);
+    expect(screen.getByText(dict.premiumReportPage.pendingAiNoteSynthesisFailed)).toBeInTheDocument();
+    expect(screen.queryByText(dict.premiumReportPage.pendingAiNote)).not.toBeInTheDocument();
+  });
+
+  it("prefers the no-studies reason over synthesisFailed when both are somehow passed — with zero studies there was nothing to attempt in the first place", () => {
+    render(<PendingAiNotice dict={dict} noStudiesIncluded synthesisFailed />);
+    expect(screen.getByText(dict.premiumReportPage.pendingAiNoteNoStudies)).toBeInTheDocument();
+    expect(
+      screen.queryByText(dict.premiumReportPage.pendingAiNoteSynthesisFailed),
+    ).not.toBeInTheDocument();
+  });
 });

@@ -78,6 +78,7 @@ function makeFinalPayload(sources: PremiumSourceEntry[]): PremiumReportData {
     claimVerifications: null,
     comparison: [],
     profiles: [],
+    aiSynthesisAttempted: false,
     synthesisAvailable: false,
     synthesisText: null,
     practicalInterpretationAvailable: false,

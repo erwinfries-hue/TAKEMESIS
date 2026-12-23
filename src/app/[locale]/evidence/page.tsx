@@ -5,6 +5,7 @@ import { buildLocaleAlternates } from "@/lib/i18n/metadata";
 import type { Locale } from "@/lib/i18n/config";
 import { evidenceChecks, evidenceCheckCopy } from "@/content/evidence-checks";
 import { EvidenceVerdictBadge } from "@/components/evidence-verdict-badge";
+import { RecencyIcon } from "@/components/icons/evidence-passport-icons";
 
 type PageParams = { params: Promise<{ locale: Locale }> };
 
@@ -46,8 +47,13 @@ export default async function EvidenceLibraryPage({ params }: PageParams) {
                   className="block rounded-xl border border-brand-neutral-200 bg-white p-4 text-left transition-colors hover:border-brand-teal-500"
                 >
                   <p className="font-medium text-brand-navy-900">{copy.question}</p>
-                  <div className="mt-2">
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
                     <EvidenceVerdictBadge label={dict.premiumReportPage.evidenceVerdictLabels[check.verdict]} />
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-neutral-600">
+                      <RecencyIcon className="h-3.5 w-3.5" />
+                      {dict.evidenceCheckPage.lastUpdatedLabel}{" "}
+                      {new Date(check.lastUpdated).toLocaleDateString(locale === "de" ? "de-CH" : locale)}
+                    </span>
                   </div>
                 </Link>
               </li>

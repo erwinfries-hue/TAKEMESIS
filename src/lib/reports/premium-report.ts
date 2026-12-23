@@ -54,6 +54,17 @@ export interface PremiumReportData {
   claimVerifications: ClaimVerificationItem[] | null;
   comparison: PremiumComparisonRow[];
   profiles: PremiumStudyProfile[];
+  /**
+   * True once enrichPremiumReportWithAi got past its config check and genuinely
+   * attempted a synthesis call — regardless of whether that call then
+   * succeeded. Distinct from synthesisAvailable: a malformed AI response or a
+   * thrown API error both leave synthesisAvailable false, but this still
+   * needs to read true so the UI can tell "AI never configured" apart from
+   * "AI configured and tried, but this attempt failed" (PendingAiNotice must
+   * not blame a missing API key for the latter — Final-Launch-Audit finding,
+   * 2026-12-23: a real paid report with 36 included studies hit exactly this).
+   */
+  aiSynthesisAttempted: boolean;
   synthesisAvailable: boolean;
   /** The actual synthesis prose — null until AI-based synthesis exists; never fabricated. */
   synthesisText: string | null;
@@ -220,6 +231,7 @@ export function buildPremiumReportData(params: BuildPremiumReportParams): Premiu
       limitations: null,
       fundingConflicts: null,
     })),
+    aiSynthesisAttempted: false,
     synthesisAvailable: false,
     synthesisText: null,
     practicalInterpretationAvailable: false,
