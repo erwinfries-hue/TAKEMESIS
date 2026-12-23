@@ -1,5 +1,6 @@
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import { InfoIcon } from "@/components/icons/notice-icons";
+import { TekmesisSpinner } from "@/components/brand/tekmesis-spinner";
 
 export function ReportStatusNotice({
   heading,
@@ -21,10 +22,7 @@ export function ReportStatusNotice({
     >
       <div className="flex items-start gap-2">
         {pending ? (
-          <span
-            aria-hidden="true"
-            className="mt-1 h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-brand-neutral-200 border-t-brand-teal-600"
-          />
+          <TekmesisSpinner size="sm" className="shrink-0" />
         ) : (
           <InfoIcon className="mt-1 h-5 w-5 shrink-0 text-brand-teal-600" />
         )}
