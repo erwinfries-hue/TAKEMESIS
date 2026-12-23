@@ -6,6 +6,7 @@ import { SupabaseReportRepository } from "@/lib/reports/supabase-report-reposito
 import type { Report } from "@/lib/reports/types";
 import type { ReportStatus } from "@/lib/reports/lifecycle";
 import { isReportStuck, STUCK_REPORT_THRESHOLD_MINUTES } from "@/lib/reports/stuck-report";
+import { isMissingConfirmationEmail } from "@/lib/reports/missing-confirmation-email";
 import { adminLogoutAction } from "./login/actions";
 import { DELETE_REPORT_CONFIRMATION_PHRASE } from "@/lib/admin/report-actions";
 import {
@@ -55,6 +56,9 @@ export default async function AdminOverviewPage() {
 
   const now = new Date();
   const stuckReports = reports.filter((report) => isReportStuck(report, now));
+  const missingConfirmationEmails = reports.filter((report) =>
+    isMissingConfirmationEmail(report, now),
+  );
 
   return (
     <main className="flex flex-1 flex-col gap-8 px-6 py-12 sm:px-10">
@@ -107,6 +111,22 @@ export default async function AdminOverviewPage() {
           &quot;Erneut versuchen&quot; zur Verfügung. Bei &quot;processing&quot; gibt es aktuell keinen
           sicheren automatischen Neustart (kein gültiger Status-Übergang) — dort zunächst
           &quot;Blockieren&quot; und die Rückerstattung prüfen.
+        </div>
+      )}
+
+      {missingConfirmationEmails.length > 0 && (
+        <div
+          role="alert"
+          className="rounded-lg border border-brand-warning-500 bg-brand-warning-100 p-4 text-sm text-brand-warning-600"
+        >
+          {missingConfirmationEmails.length} fertige{missingConfirmationEmails.length === 1 ? "r" : ""}{" "}
+          Report{missingConfirmationEmails.length === 1 ? "" : "s"} mit hinterlegter E-Mail, aber ohne
+          bestätigt gesendete &quot;Report fertig&quot;-Benachrichtigung — trotz E-Mail-Adresse und trotz
+          des täglichen Nachsende-Laufs (03:15 UTC). Das ist genau die Lücke, die am 23.12.2026 real
+          2 von 3 echten Bestätigungs-Mails verschluckt hat (Resend meldete einen Fehler, ohne eine
+          Exception zu werfen — inzwischen behoben, siehe send.ts). Bleibt dieser Hinweis trotzdem
+          bestehen, hat entweder der ursprüngliche Versand oder der Nachsende-Lauf selbst ein echtes
+          Problem (z.&nbsp;B. Resend-Ausfall, CRON_SECRET fehlt) — bitte einmalig prüfen.
         </div>
       )}
 
